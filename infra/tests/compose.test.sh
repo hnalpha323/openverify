@@ -182,6 +182,8 @@ app_env_vars=(
   OPENVERIFY_RATE_LIMIT_API_PER_MINUTE OPENVERIFY_DASHBOARD_PUBLIC_URL OPENVERIFY_DASHBOARD_BFF_TOKEN
   OPENVERIFY_WEBAUTHN_RP_ID OPENVERIFY_WEBAUTHN_RP_NAME OPENVERIFY_WEBAUTHN_ORIGIN
   OPENVERIFY_SMTP_URL OPENVERIFY_MAIL_FROM
+  # C4, C246.1 (fix/ci-pipeline): the console login limits per client address and per email.
+  OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL
   # Workflow 2C (C21): how many proxies in front of the dashboard append X-Forwarded-For.
   OPENVERIFY_DASHBOARD_TRUSTED_PROXY_HOPS
   # Phase 5 (C55.7, C55.10, C57.5): the OTP SMS ceiling, Twilio and the EVM node URLs.
@@ -488,6 +490,15 @@ for v in OPENVERIFY_RATE_LIMIT_API_PER_MINUTE OPENVERIFY_DASHBOARD_PUBLIC_URL OP
   expect "api reads $v from the env file" \
     jq -e --arg v "$v" --arg want "$(envval "$v" | sed 's/^"//; s/"$//')" \
     '.services.api.environment[$v] == $want' <<<"$app_config"
+done
+# C4, C246.1 (fix/ci-pipeline): the login limits reach the API, at C246.1's defaults when unset.
+for pair in OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP:50 OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL:10; do
+  v=${pair%%:*}
+  expect_eq ".env.example sets $v to its default" "${pair#*:}" "$(envval "$v")"
+  expect "api reads $v from the env file" \
+    jq -e --arg v "$v" --arg want "$(envval "$v")" '.services.api.environment[$v] == $want' <<<"$app_config"
+  expect "compose keeps $v at its default when unset" \
+    grep -qF "$v: \${$v:-${pair#*:}}" "$repo_root/infra/docker-compose.yml"
 done
 for v in "${seed_env_vars[@]}"; do
   expect "migrate passes $v to seed:dev" app_has migrate ".environment | has(\"$v\")"

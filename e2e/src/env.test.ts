@@ -5,6 +5,7 @@ import {
   E2E_API_RATE_LIMIT_PER_MINUTE,
   E2E_COMPOSE_PROJECT,
   E2E_DASHBOARD_DIST_DIR,
+  E2E_LOGIN_RATE_LIMIT_PER_IP,
   dashboardOrigin,
   formatEnvFile,
   generateE2eEnv,
@@ -144,6 +145,15 @@ describe('generateE2eEnv', () => {
       String(E2E_API_RATE_LIMIT_PER_MINUTE),
     );
     expect(E2E_API_RATE_LIMIT_PER_MINUTE).toBe(1200);
+  });
+
+  // CI run 46301274558: every sign-in of the suite comes from 127.0.0.1, and late in the run the
+  // sign-ins answered 429 (C246.1's 50 an address in 15 minutes). The per-email limit keeps its 10.
+  it("raises only the per-address login limit, for the suite's sign-ins from one address (C246.1)", () => {
+    const env = generateE2eEnv(PORTS, counting);
+    expect(env.OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP).toBe(String(E2E_LOGIN_RATE_LIMIT_PER_IP));
+    expect(E2E_LOGIN_RATE_LIMIT_PER_IP).toBe(1000);
+    expect(env).not.toHaveProperty('OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL');
   });
 
   it('names one seeded operator per built-in role, plus the TOTP-enrolled admin', () => {

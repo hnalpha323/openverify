@@ -362,6 +362,8 @@ export function createContainer(config: ApiConfig, overrides: ContainerOverrides
           redisUrl: config.redisUrl,
           blindIndexKey: config.blindIndexKey,
           clock,
+          // C4: the install's limits (OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP and _PER_EMAIL).
+          limits: config.loginLimits,
         })
       : { limiter: overrides.loginRateLimiter, close: () => Promise.resolve() };
   // One operator auth for the dashboard routes, so login limits and MFA share their state.

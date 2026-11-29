@@ -24,7 +24,7 @@
     "locales": ["default", "enabled"],
     "organization-display-name": [],
     "position": ["previous-step-id", "retry-after-ms", "state", "step-id"],
-    "signals": ["integrity", "next-sequence", "recognition"],
+    "signals": ["integrity", "location", "next-sequence", "recognition"],
     "spec-version": [],
     "step": [],
     "theme": [

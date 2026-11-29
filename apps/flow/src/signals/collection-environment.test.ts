@@ -58,6 +58,14 @@ afterEach(() => {
 });
 
 describe('startSignalCollection: environment (12L wave 2)', () => {
+  it('asks for the WebGL renderer only under the device-recognition tier (C94.4, P14)', async () => {
+    const environment = fakeEnvironment();
+    collect(environment);
+    await vi.waitFor(() => {
+      expect(environment.start).toHaveBeenCalledWith(expect.any(Function), false);
+    });
+  });
+
   it('sends it with the first screen body, then only after a change', async () => {
     const environment = fakeEnvironment();
     const { bodies, collection } = collect(environment);

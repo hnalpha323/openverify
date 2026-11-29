@@ -54,6 +54,7 @@ export interface SignalCollectionOptions {
    */
   readonly startEnvironment?: (
     onChange: () => void,
+    readRenderer: boolean,
   ) => Promise<EnvironmentTracker> | EnvironmentTracker;
 }
 
@@ -81,8 +82,8 @@ const lazySampleMotion = async (permission: MotionPermission | undefined, signal
     ...(permission === undefined ? {} : { permission }),
   });
 
-const lazyStartEnvironment = async (onChange: () => void) =>
-  (await import('./environment')).startEnvironment(undefined, onChange);
+const lazyStartEnvironment = async (onChange: () => void, readRenderer: boolean) =>
+  (await import('./environment')).startEnvironment(undefined, onChange, readRenderer);
 
 /**
  * Starts collection for one session under its reported tiers. The collector's handle is the
@@ -92,6 +93,7 @@ export function startSignalCollection(options: SignalCollectionOptions): SignalC
   const { tiers, send } = options;
   const integrity = tiers?.integrity === true;
   const locationTier = tiers?.location === true;
+  const recognitionTier = tiers?.recognition === true;
   const sample = options.sampleMotion ?? lazySampleMotion;
   const inflight = new Set<Promise<void>>();
   const motionWindow = new AbortController();
@@ -186,7 +188,9 @@ export function startSignalCollection(options: SignalCollectionOptions): SignalC
     stopCameraFacts = onCameraFacts(changed);
     let starting: Promise<EnvironmentTracker>;
     try {
-      starting = Promise.resolve((options.startEnvironment ?? lazyStartEnvironment)(changed));
+      starting = Promise.resolve(
+        (options.startEnvironment ?? lazyStartEnvironment)(changed, recognitionTier),
+      );
     } catch (error: unknown) {
       starting = Promise.reject(error instanceof Error ? error : new Error('environment'));
     }

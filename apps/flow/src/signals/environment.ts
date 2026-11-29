@@ -73,12 +73,17 @@ export function mobileWithoutTouch(navigator: MobileNavigatorLike): boolean {
   return isMobileDevice(navigator) && navigator.maxTouchPoints === 0;
 }
 
-/** Reads the static facts once and counts shortcuts until `stop`; `onChange` hears each one. */
+/**
+ * Reads the static facts once and counts shortcuts until `stop`; `onChange` hears each one. The
+ * WebGL renderer is a device-recognition read (C94.4, P14): it is read only when `readRenderer` is
+ * set, which the collector does only under that tier; otherwise `software-renderer` is null.
+ */
 export function startEnvironment(
   win: EnvironmentWindow = globalThis,
   onChange: () => void = () => undefined,
+  readRenderer = false,
 ): EnvironmentTracker {
-  const renderer = softwareRenderer(win.document);
+  const renderer = readRenderer ? softwareRenderer(win.document) : null;
   const mobile = mobileWithoutTouch(win.navigator);
   let shortcuts = 0;
   const listener = (event: Event) => {

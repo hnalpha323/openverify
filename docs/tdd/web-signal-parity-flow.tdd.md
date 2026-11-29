@@ -215,3 +215,19 @@ $ (cd packages/sdk-js && ./node_modules/.bin/vitest run --coverage && pnpm run t
 ```
 
 `packages/sdk-react` is untouched: the iframe comes from `@openverify/js`'s `embed`. Its suite has three failures on this host, all in the release-pack tests, which shell out to `pnpm pack` (`Test Files 2 failed | 2 passed`, `Tests 3 failed | 48 passed | 4 skipped`). None of its tests reads `allow`.
+
+## Follow-up: CI findings on PR #1 (2026-11-29)
+
+CI's e2e `signals.spec.ts` ("reads no recognition API after a declined tick") caught the environment
+probe reading a WebGL context under session integrity alone. The WebGL renderer is a
+device-recognition read (C94.4, P14), so `software-renderer` is now read only under that tier and is
+`null` otherwise.
+
+- RED (`apps/flow`, `pnpm exec vitest run src/signals/environment.test.ts src/signals/collection-environment.test.ts`):
+  `Tests  2 failed | 7 passed (9)`. The failures were "reads no WebGL context unless the
+  device-recognition tier asks" and "asks for the WebGL renderer only under the device-recognition tier".
+- GREEN (`pnpm exec vitest run src/signals`): `Tests  64 passed (64)`. `tsc --noEmit` and `eslint src/signals` are clean.
+
+The same CI run also fixed:
+- `infra/tests/flow-headers.test.sh`, which now joins an entry Prettier wraps after its `'Name':`.
+- The integration count in `signals-races.integration.test.ts` (18 → 31 default signals).

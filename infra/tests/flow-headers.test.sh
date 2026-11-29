@@ -90,8 +90,10 @@ for variable in OPENVERIFY_FLOW_SERVER_TOKEN OPENVERIFY_FLOW_SERVER_API_URL \
   fi
 done
 
-# The module's entries, as `'Name': 'value',` or `'Name': "value",` lines.
-declared=$(grep -E "^[[:space:]]*'[A-Za-z-]+':[[:space:]]*['\"]" "$headers_file" |
+# The module's entries, as `'Name': 'value',` or `'Name': "value",` lines; an entry Prettier
+# wraps after its `'Name':` (a long value) is joined back onto one line first.
+declared=$(awk '/^[[:space:]]*\047[A-Za-z-]+\047:[[:space:]]*$/ { printf "%s ", $0; next } { print }' "$headers_file" |
+  grep -E "^[[:space:]]*'[A-Za-z-]+':[[:space:]]*['\"]" |
   sed -E "s/^[[:space:]]*'([A-Za-z-]+)':[[:space:]]*['\"](.*)['\"],?[[:space:]]*$/\1|\2/")
 if [ "$declared" = "$(expected_headers)" ]; then
   ok "FLOW_RESPONSE_HEADERS holds exactly the four C107.9 headers (development)"

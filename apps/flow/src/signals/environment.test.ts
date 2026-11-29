@@ -112,7 +112,7 @@ describe('startEnvironment: the shortcut count', () => {
   it('counts Ctrl and Meta combinations only, tells each change, and stops listening', () => {
     const { win, key, listeners } = fakeWindow();
     const changed = vi.fn();
-    const environment = startEnvironment(win, changed);
+    const environment = startEnvironment(win, changed, true);
     expect(environment.read()).toEqual({
       'software-renderer': false,
       'mobile-without-touch': false,
@@ -128,5 +128,14 @@ describe('startEnvironment: the shortcut count', () => {
     expect(listeners.size).toBe(0);
     key({ key: 'v', ctrlKey: true });
     expect(environment.read()['shortcut-count']).toBe(2);
+  });
+
+  it('reads no WebGL context unless the device-recognition tier asks (C94.4, P14)', () => {
+    const { win } = fakeWindow();
+    const createElement = vi.spyOn(win.document, 'createElement');
+    const environment = startEnvironment(win);
+    expect(environment.read()['software-renderer']).toBeNull();
+    expect(createElement).not.toHaveBeenCalled();
+    environment.stop();
   });
 });

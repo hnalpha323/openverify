@@ -283,3 +283,54 @@ src/components/flow-preview`) failed only in the Markdown-reading tests (`aamva`
 `database-business`, `database`, `document`, `government-id-nfc`, `report`, `crypto-wallet`,
 `email-address`, `phone-number`, `report-type` words, and `workflow-words`' source-list case), every
 one on this checkout's CRLF line endings, none in this slice's files.
+
+## e2e follow-up: the 320 px signals view and the preview's `Language` select (CI run 46289651144)
+
+The e2e job failed 12 specs. Three were real; the other nine were a cascade.
+
+- `ui-a11y-analytics.spec.ts` (1.4.10): `/analytics/signals` at 320 CSS px scrolled sideways by
+  18 px. Each signal's section is a `PageSection` whose `<h2>` (18 px, semibold) is the signal code,
+  a word with no space in it. `inquiry/language_country_mismatch` measures about 314 px in
+  Liberation Sans (Arial metrics), 18 px wider than the 272 px column (320 - 2 x 24). The widest code
+  before this PR, `inquiry/automation_artefact_count`, measured about 296 px and just fitted. Fix:
+  the section heading may break inside a word (`break-words`, as `PageHeader`'s `<h1>` already
+  does).
+- `ui-preview.spec.ts` and `ui-a11y-preview.spec.ts`: `getByLabel('Language')` is a substring match,
+  so it also found the simulate panel's new `inquiry/language_country_mismatch: Simulated value`
+  select (the flow-provisional signals went from 17 to 30). The specs now ask for the exact label.
+- The rest (`ui-reviewer`, `ui-settings`, `ui-signals`, `ui-template-forms`) never reached their
+  assertions: sign-in answered 429. Each failed test restarts Playwright's worker, and the restarted
+  worker loses the kept sessions (`e2e/tests/support/ui.ts`) and signs in again. Three restarts used
+  up the per-email limit (C4: 10 in 15 minutes). The PR changes nothing under `e2e/`, so it adds no
+  sign-ins of its own.
+
+RED, then GREEN (`src/components/lifecycle/page-section.test.tsx`, new):
+
+```text
+$ pnpm --filter @openverify/dashboard exec vitest run --coverage.enabled=false src/components/lifecycle/page-section.test.tsx
+ ❯ src/components/lifecycle/page-section.test.tsx (2 tests | 1 failed)
+     × lets a title with no space in it (a signal code) wrap, so it never scrolls a 320 px page sideways (1.4.10)
+Expected the element to have class:
+  break-words
+Received:
+  text-lg font-semibold
+ Tests  1 failed | 1 passed (2)
+
+# after adding break-words to PageSection's <h2>
+$ pnpm --filter @openverify/dashboard exec vitest run --coverage.enabled=false src/components/lifecycle/page-section.test.tsx
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+$ pnpm --filter @openverify/dashboard exec vitest run --coverage.enabled=false src/components/lifecycle src/components/analytics
+ Test Files  32 passed (32)
+      Tests  242 passed (242)
+$ pnpm --filter @openverify/dashboard typecheck
+exit=0
+$ (apps/dashboard) pnpm exec eslint src/components/lifecycle/page-section.tsx src/components/lifecycle/page-section.test.tsx
+exit=0
+$ (e2e) pnpm exec tsc --noEmit -p . && pnpm exec eslint tests/ui-a11y-preview.spec.ts tests/ui-preview.spec.ts
+exit=0
+$ pnpm exec prettier --check <the four changed files>
+All matched files use Prettier code style!
+```
+
+The full-stack suite does not run on this machine; the e2e job in CI checks the fix.

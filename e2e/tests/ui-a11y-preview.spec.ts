@@ -76,7 +76,7 @@ test('the preview workbench and the simulate panel by keyboard only (C171.3, C15
   await tabTo(page, page.getByLabel('Step'), covered);
   await page.keyboard.type('details');
   await expect(frame.getByText(DETAILS_TEXT, { exact: true })).toBeVisible();
-  await tabTo(page, page.getByLabel('Language'), covered);
+  await tabTo(page, page.getByLabel('Language', { exact: true }), covered);
   await page.keyboard.type('en-XA');
   await expect(frame.getByText(/^\[.+\]$/u).first()).toBeVisible();
 

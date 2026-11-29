@@ -409,6 +409,24 @@ export const CONFIG_REGISTRY: readonly ConfigVariable[] = [
     processes: ['api', 'worker', 'migrate'],
   },
   {
+    name: 'OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL',
+    description:
+      'Console sign-in attempts per normalised email in each 15-minute window (C4, C246.1; 1-1,000). Raising it weakens brute-force protection; production warns at start when it is above 10.',
+    default: '10',
+    secret: false,
+    fileForm: false,
+    processes: ['api'],
+  },
+  {
+    name: 'OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP',
+    description:
+      'Console sign-in attempts per client address in each 15-minute window (C4, C246.1; 1-100,000). Raising it weakens brute-force protection; production warns at start when it is above 50.',
+    default: '50',
+    secret: false,
+    fileForm: false,
+    processes: ['api'],
+  },
+  {
     name: 'OPENVERIFY_LOG_LEVEL',
     description: 'The pino log level (fatal, error, warn, info, debug, trace, silent).',
     default: 'info',

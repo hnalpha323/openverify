@@ -5,6 +5,7 @@
 import { isIPv6 } from 'node:net';
 import {
   CONSOLE_SESSION_TIMEOUTS,
+  LOGIN_LIMITS,
   MIGRATE_LOCK,
   OTP_SMS_MAX_PER_HOUR,
   QUEUE_IN_FLIGHT_CAP,
@@ -280,6 +281,20 @@ export interface ApiConfig {
   /** C249.1, C249.2: what the process logs once at start (never a value). */
   startupWarnings: readonly StartupWarning[];
   // foundation-11b: end
+  /** C4, C246.1: the console login limiter's limits per 15-minute window. */
+  loginLimits: LoginLimitSettings;
+}
+
+/**
+ * C4, C246.1: the login limiter's two limits in each of its fixed 15-minute windows
+ * (`LOGIN_LIMITS.windowSeconds`, not configurable). Raising either weakens the console's
+ * brute-force protection; production mode warns at start when one is above its default.
+ */
+export interface LoginLimitSettings {
+  /** `OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP` (1-100,000, default 50): attempts per client address. */
+  perAddress: number;
+  /** `OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL` (1-1,000, default 10): attempts per normalised email. */
+  perEmail: number;
 }
 
 /** C245.1 (decision 9): the console's session limits, in seconds. */
@@ -650,6 +665,12 @@ const absolutePathSchema = z
   .trim()
   .refine((value) => value.startsWith('/') && !value.includes('\0'), 'must be an absolute path');
 
+/**
+ * C4, C246.1: the most the login limits take in one window. Well above any real sign-in load (an
+ * office NAT, the disposable e2e stack's one address); per email, far past what guessing needs.
+ */
+const LOGIN_LIMIT_MAX = Object.freeze({ perAddress: 100_000, perEmail: 1000 });
+
 /** C255.1: two years, the most `OPENVERIFY_HSTS_MAX_AGE` takes. */
 const HSTS_MAX_AGE_MAX = 63_072_000;
 
@@ -927,6 +948,9 @@ const SCHEMAS = {
   // C255.1: the optional HSTS header's max-age; 0 sends none.
   OPENVERIFY_HSTS_MAX_AGE: wholeNumber(0, HSTS_MAX_AGE_MAX),
   // foundation-11b: end
+  // C4, C246.1: the login limiter's limits per window, per client address and per email.
+  OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP: wholeNumber(1, LOGIN_LIMIT_MAX.perAddress),
+  OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL: wholeNumber(1, LOGIN_LIMIT_MAX.perEmail),
 } as const;
 
 type Variable = keyof typeof SCHEMAS;
@@ -1539,6 +1563,10 @@ export function loadConfig(
   );
   const hstsMaxAge = read.optional('OPENVERIFY_HSTS_MAX_AGE', 0);
   // foundation-11b: end
+  const loginLimits = readLoginLimits(read);
+  if (mode === 'production' && readFor === 'api') {
+    startupWarnings.push(...loginLimitWarnings(loginLimits));
+  }
 
   if (read.issues.length > 0) {
     throw new ConfigError(read.issues);
@@ -1600,6 +1628,7 @@ export function loadConfig(
     hstsMaxAge,
     startupWarnings,
     // foundation-11b: end
+    loginLimits,
   };
 }
 
@@ -1623,6 +1652,32 @@ function readerFor(
     read.issues.push(`OPENVERIFY_MODE: must be one of ${APP_MODES.join(', ')}`);
   }
   return { mode, read };
+}
+
+/** C4, C246.1: the login limits, each defaulting to C246.1's `LOGIN_LIMITS`. */
+function readLoginLimits(read: Reader): LoginLimitSettings {
+  return {
+    perAddress: read.optional('OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP', LOGIN_LIMITS.perAddress),
+    perEmail: read.optional('OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL', LOGIN_LIMITS.perEmail),
+  };
+}
+
+/**
+ * C4, C246.1: in production, one start-up warning per login limit raised above its default; it
+ * names the variable and the default, never the value set.
+ */
+function loginLimitWarnings(limits: LoginLimitSettings): StartupWarning[] {
+  const raised: [string, number, number][] = [
+    ['OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP', limits.perAddress, LOGIN_LIMITS.perAddress],
+    ['OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL', limits.perEmail, LOGIN_LIMITS.perEmail],
+  ];
+  return raised
+    .filter(([, value, fallback]) => value > fallback)
+    .map(([variable, , fallback]) => ({
+      code: 'login_limit_raised',
+      variable,
+      reason: `${variable} is above its default of ${String(fallback)} sign-in attempts per 15 minutes, which weakens the console's brute-force protection`,
+    }));
 }
 
 /** C245.1: both limits, the absolute one never below the idle one. */

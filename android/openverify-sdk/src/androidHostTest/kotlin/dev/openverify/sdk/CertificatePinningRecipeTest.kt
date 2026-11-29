@@ -51,12 +51,21 @@ internal class CertificatePinningRecipeTest {
     fun stop() = api.close()
 
     /** The host's client as the recipe builds it: the platform's trust (here, the synthetic root) and the pins. */
-    private fun hostClient(vararg pins: String): OkHttpClient {
+    private fun hostClient(vararg pins: String): OkHttpClient = trustingClient()
+        .certificatePinner(CertificatePinner.Builder().add(api.hostName, *pins).build())
+        .build()
+
+    /**
+     * The platform's trust (here, the synthetic root), and `localhost` resolved to the one address the server
+     * listens on. Without that, a runner whose `localhost` is also `::1` gives OkHttp a second route: fast
+     * fallback tries IPv6 first, `::1` refuses the connection, and that refusal becomes the thrown exception
+     * with the pin refusal only suppressed under it (CI 46294996794, docs/tdd/ci-pipeline-android.tdd.md).
+     */
+    private fun trustingClient(): OkHttpClient.Builder {
         val trust = HandshakeCertificates.Builder().addTrustedCertificate(root.certificate).build()
         return OkHttpClient.Builder()
             .sslSocketFactory(trust.sslSocketFactory(), trust.trustManager)
-            .certificatePinner(CertificatePinner.Builder().add(api.hostName, *pins).build())
-            .build()
+            .dns { listOf(api.socketAddress.address) }
     }
 
     /** The flow API client over the transport [OpenVerifyAndroidTransport.okHttp] makes of [host]. */
@@ -85,15 +94,14 @@ internal class CertificatePinningRecipeTest {
 
         // The SDK reports a network error; its cause is OkHttp's pin refusal, and the server read no request.
         assertInstanceOf(FlowApiException.Network::class.java, refused)
-        assertTrue(generateSequence(refused) { it.cause }.any { it is SSLPeerUnverifiedException }, "$refused")
+        assertTrue(generateSequence(refused) { it.cause }.any { it is SSLPeerUnverifiedException }) { "${refused?.stackTraceToString()}" }
         assertEquals(0, api.requestCount)
     }
 
     @Test
     fun `without pins the same client reaches the API, so the refusal above is the pins' own`() = runTest {
         api.enqueue(MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(SESSION).build())
-        val trust = HandshakeCertificates.Builder().addTrustedCertificate(root.certificate).build()
-        val unpinned = OkHttpClient.Builder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build()
+        val unpinned = trustingClient().build()
 
         flowClient(unpinned).getSession()
 

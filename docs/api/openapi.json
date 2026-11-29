@@ -23048,7 +23048,22 @@
                               "xposed_in_stack_trace",
                               "unexpected_native_library",
                               "android_debugger_connected",
-                              "android_app_debuggable"
+                              "android_app_debuggable",
+                              "gps_identical_readings",
+                              "gps_accurate_without_altitude",
+                              "gps_implausible_jump",
+                              "gps_stale_reading",
+                              "motion_handheld",
+                              "motion_flat_constant",
+                              "virtual_camera_label",
+                              "software_renderer",
+                              "mobile_without_touch",
+                              "webview_ua_token",
+                              "in_app_browser_marker",
+                              "x_requested_with",
+                              "address_changed",
+                              "off_hours_local_time",
+                              "language_country_mismatch"
                             ]
                           }
                         }
@@ -23112,7 +23127,22 @@
                               "xposed_in_stack_trace",
                               "unexpected_native_library",
                               "android_debugger_connected",
-                              "android_app_debuggable"
+                              "android_app_debuggable",
+                              "gps_identical_readings",
+                              "gps_accurate_without_altitude",
+                              "gps_implausible_jump",
+                              "gps_stale_reading",
+                              "motion_handheld",
+                              "motion_flat_constant",
+                              "virtual_camera_label",
+                              "software_renderer",
+                              "mobile_without_touch",
+                              "webview_ua_token",
+                              "in_app_browser_marker",
+                              "x_requested_with",
+                              "address_changed",
+                              "off_hours_local_time",
+                              "language_country_mismatch"
                             ]
                           }
                         }
@@ -23437,6 +23467,11 @@
                         "integrity_token_unavailable",
                         "integrity_unevaluated",
                         "integrity_decode_failed",
+                        "permission_denied",
+                        "sensor_unavailable",
+                        "insufficient_samples",
+                        "device_resting",
+                        "not_web",
                         "tor_exit_listed",
                         "provider_range",
                         "hosting_asn",
@@ -23484,7 +23519,22 @@
                         "xposed_in_stack_trace",
                         "unexpected_native_library",
                         "android_debugger_connected",
-                        "android_app_debuggable"
+                        "android_app_debuggable",
+                        "gps_identical_readings",
+                        "gps_accurate_without_altitude",
+                        "gps_implausible_jump",
+                        "gps_stale_reading",
+                        "motion_handheld",
+                        "motion_flat_constant",
+                        "virtual_camera_label",
+                        "software_renderer",
+                        "mobile_without_touch",
+                        "webview_ua_token",
+                        "in_app_browser_marker",
+                        "x_requested_with",
+                        "address_changed",
+                        "off_hours_local_time",
+                        "language_country_mismatch"
                       ]
                     }
                   },
@@ -60011,7 +60061,22 @@
                               "xposed_in_stack_trace",
                               "unexpected_native_library",
                               "android_debugger_connected",
-                              "android_app_debuggable"
+                              "android_app_debuggable",
+                              "gps_identical_readings",
+                              "gps_accurate_without_altitude",
+                              "gps_implausible_jump",
+                              "gps_stale_reading",
+                              "motion_handheld",
+                              "motion_flat_constant",
+                              "virtual_camera_label",
+                              "software_renderer",
+                              "mobile_without_touch",
+                              "webview_ua_token",
+                              "in_app_browser_marker",
+                              "x_requested_with",
+                              "address_changed",
+                              "off_hours_local_time",
+                              "language_country_mismatch"
                             ]
                           }
                         }
@@ -60075,7 +60140,22 @@
                               "xposed_in_stack_trace",
                               "unexpected_native_library",
                               "android_debugger_connected",
-                              "android_app_debuggable"
+                              "android_app_debuggable",
+                              "gps_identical_readings",
+                              "gps_accurate_without_altitude",
+                              "gps_implausible_jump",
+                              "gps_stale_reading",
+                              "motion_handheld",
+                              "motion_flat_constant",
+                              "virtual_camera_label",
+                              "software_renderer",
+                              "mobile_without_touch",
+                              "webview_ua_token",
+                              "in_app_browser_marker",
+                              "x_requested_with",
+                              "address_changed",
+                              "off_hours_local_time",
+                              "language_country_mismatch"
                             ]
                           }
                         }
@@ -60400,6 +60480,11 @@
                         "integrity_token_unavailable",
                         "integrity_unevaluated",
                         "integrity_decode_failed",
+                        "permission_denied",
+                        "sensor_unavailable",
+                        "insufficient_samples",
+                        "device_resting",
+                        "not_web",
                         "tor_exit_listed",
                         "provider_range",
                         "hosting_asn",
@@ -60447,7 +60532,22 @@
                         "xposed_in_stack_trace",
                         "unexpected_native_library",
                         "android_debugger_connected",
-                        "android_app_debuggable"
+                        "android_app_debuggable",
+                        "gps_identical_readings",
+                        "gps_accurate_without_altitude",
+                        "gps_implausible_jump",
+                        "gps_stale_reading",
+                        "motion_handheld",
+                        "motion_flat_constant",
+                        "virtual_camera_label",
+                        "software_renderer",
+                        "mobile_without_touch",
+                        "webview_ua_token",
+                        "in_app_browser_marker",
+                        "x_requested_with",
+                        "address_changed",
+                        "off_hours_local_time",
+                        "language_country_mismatch"
                       ]
                     }
                   },
@@ -74884,9 +74984,15 @@
                                     "required": ["signal"],
                                     "additionalProperties": false
                                   }
-                                }
+                                },
+                                "collect-location": { "type": "boolean" }
                               },
-                              "required": ["collect", "on-signal", "review-rules"],
+                              "required": [
+                                "collect",
+                                "on-signal",
+                                "review-rules",
+                                "collect-location"
+                              ],
                               "additionalProperties": false
                             },
                             "list-config": {
@@ -75811,9 +75917,15 @@
                                     "required": ["signal"],
                                     "additionalProperties": false
                                   }
-                                }
+                                },
+                                "collect-location": { "type": "boolean" }
                               },
-                              "required": ["collect", "on-signal", "review-rules"],
+                              "required": [
+                                "collect",
+                                "on-signal",
+                                "review-rules",
+                                "collect-location"
+                              ],
                               "additionalProperties": false
                             },
                             "list-config": {
@@ -76421,7 +76533,8 @@
                                   "required": ["signal"],
                                   "additionalProperties": false
                                 }
-                              }
+                              },
+                              "collect-location": { "type": "boolean" }
                             },
                             "additionalProperties": false
                           },
@@ -76819,9 +76932,15 @@
                                     "required": ["signal"],
                                     "additionalProperties": false
                                   }
-                                }
+                                },
+                                "collect-location": { "type": "boolean" }
                               },
-                              "required": ["collect", "on-signal", "review-rules"],
+                              "required": [
+                                "collect",
+                                "on-signal",
+                                "review-rules",
+                                "collect-location"
+                              ],
                               "additionalProperties": false
                             },
                             "list-config": {
@@ -77463,9 +77582,15 @@
                                       "required": ["signal"],
                                       "additionalProperties": false
                                     }
-                                  }
+                                  },
+                                  "collect-location": { "type": "boolean" }
                                 },
-                                "required": ["collect", "on-signal", "review-rules"],
+                                "required": [
+                                  "collect",
+                                  "on-signal",
+                                  "review-rules",
+                                  "collect-location"
+                                ],
                                 "additionalProperties": false
                               },
                               "list-config": {
@@ -78074,9 +78199,15 @@
                                     "required": ["signal"],
                                     "additionalProperties": false
                                   }
-                                }
+                                },
+                                "collect-location": { "type": "boolean" }
                               },
-                              "required": ["collect", "on-signal", "review-rules"],
+                              "required": [
+                                "collect",
+                                "on-signal",
+                                "review-rules",
+                                "collect-location"
+                              ],
                               "additionalProperties": false
                             },
                             "list-config": {
@@ -78632,7 +78763,8 @@
                                   "required": ["signal"],
                                   "additionalProperties": false
                                 }
-                              }
+                              },
+                              "collect-location": { "type": "boolean" }
                             },
                             "additionalProperties": false
                           },
@@ -79040,9 +79172,15 @@
                                     "required": ["signal"],
                                     "additionalProperties": false
                                   }
-                                }
+                                },
+                                "collect-location": { "type": "boolean" }
                               },
-                              "required": ["collect", "on-signal", "review-rules"],
+                              "required": [
+                                "collect",
+                                "on-signal",
+                                "review-rules",
+                                "collect-location"
+                              ],
                               "additionalProperties": false
                             },
                             "list-config": {
@@ -79694,9 +79832,15 @@
                                     "required": ["signal"],
                                     "additionalProperties": false
                                   }
-                                }
+                                },
+                                "collect-location": { "type": "boolean" }
                               },
-                              "required": ["collect", "on-signal", "review-rules"],
+                              "required": [
+                                "collect",
+                                "on-signal",
+                                "review-rules",
+                                "collect-location"
+                              ],
                               "additionalProperties": false
                             },
                             "list-config": {
@@ -172238,6 +172382,7 @@
                           "properties": {
                             "integrity": { "type": "boolean" },
                             "recognition": { "type": "boolean" },
+                            "location": { "type": "boolean" },
                             "next-sequence": {
                               "type": "integer",
                               "minimum": 0,
@@ -175387,6 +175532,113 @@
                     ],
                     "additionalProperties": false
                   },
+                  "location": {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "enum": ["fix", "denied", "unavailable", "timeout", "unsupported"]
+                      },
+                      "readings": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+                            "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+                            "accuracy-meters": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "altitude-present": { "type": "boolean" },
+                            "age-seconds": { "type": "number", "minimum": 0, "maximum": 86400 },
+                            "source": {
+                              "type": "string",
+                              "enum": ["high-accuracy", "coarse-fallback"]
+                            }
+                          },
+                          "required": [
+                            "latitude",
+                            "longitude",
+                            "accuracy-meters",
+                            "altitude-present",
+                            "age-seconds",
+                            "source"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "prompt-seconds": {
+                        "anyOf": [
+                          { "type": "number", "minimum": 0, "maximum": 3600 },
+                          { "type": "null" }
+                        ]
+                      }
+                    },
+                    "required": ["outcome", "readings", "prompt-seconds"],
+                    "additionalProperties": false
+                  },
+                  "motion": {
+                    "type": "object",
+                    "properties": {
+                      "verdict": {
+                        "type": "string",
+                        "enum": [
+                          "handheld",
+                          "resting",
+                          "flat-constant",
+                          "insufficient",
+                          "unsupported",
+                          "denied"
+                        ]
+                      },
+                      "motion-sample-count": { "type": "integer", "minimum": 0, "maximum": 10000 },
+                      "orientation-sample-count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "acceleration-noise": {
+                        "type": "string",
+                        "enum": ["zero", "low", "normal", "high"]
+                      },
+                      "rotation-noise": {
+                        "type": "string",
+                        "enum": ["zero", "low", "normal", "high"]
+                      },
+                      "gravity-present": { "type": "boolean" }
+                    },
+                    "required": [
+                      "verdict",
+                      "motion-sample-count",
+                      "orientation-sample-count",
+                      "acceleration-noise",
+                      "rotation-noise",
+                      "gravity-present"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "environment": {
+                    "type": "object",
+                    "properties": {
+                      "software-renderer": { "type": ["boolean", "null"] },
+                      "mobile-without-touch": { "type": "boolean" },
+                      "shortcut-count": { "type": "integer", "minimum": 0, "maximum": 10000 },
+                      "virtual-camera-suspected": { "type": ["boolean", "null"] },
+                      "camera-capture": { "type": "string", "enum": ["selfie", "document", "none"] }
+                    },
+                    "required": [
+                      "software-renderer",
+                      "mobile-without-touch",
+                      "shortcut-count",
+                      "virtual-camera-suspected",
+                      "camera-capture"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "client-epoch-ms": { "type": "integer", "minimum": 0, "maximum": 8640000000000 },
                   "android-integrity": {
                     "type": "object",
                     "properties": {
@@ -176237,6 +176489,7 @@
                           "properties": {
                             "integrity": { "type": "boolean" },
                             "recognition": { "type": "boolean" },
+                            "location": { "type": "boolean" },
                             "next-sequence": {
                               "type": "integer",
                               "minimum": 0,
@@ -177781,6 +178034,7 @@
                           "properties": {
                             "integrity": { "type": "boolean" },
                             "recognition": { "type": "boolean" },
+                            "location": { "type": "boolean" },
                             "next-sequence": {
                               "type": "integer",
                               "minimum": 0,
@@ -179319,6 +179573,7 @@
                           "properties": {
                             "integrity": { "type": "boolean" },
                             "recognition": { "type": "boolean" },
+                            "location": { "type": "boolean" },
                             "next-sequence": {
                               "type": "integer",
                               "minimum": 0,
@@ -181504,6 +181759,7 @@
                           "properties": {
                             "integrity": { "type": "boolean" },
                             "recognition": { "type": "boolean" },
+                            "location": { "type": "boolean" },
                             "next-sequence": {
                               "type": "integer",
                               "minimum": 0,

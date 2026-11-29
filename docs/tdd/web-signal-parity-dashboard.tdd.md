@@ -334,3 +334,20 @@ All matched files use Prettier code style!
 ```
 
 The full-stack suite does not run on this machine; the e2e job in CI checks the fix.
+
+Second CI run (46295200399, after 02763f7): `ui-a11y-analytics` and `ui-preview` passed. One real
+failure was left, in `ui-a11y-preview.spec.ts`: "Tab never reached getByLabel('Language', { exact:
+true })". The preview's Language select comes before its Step select, so Tab goes from the step
+round the whole page to reach it. That path passes the simulate panel, which now has 13 more
+signal selects (17 to 30 flow-provisional signals). The failure screenshot shows focus on the
+template's "Flow" tab, a few stops short of the select, when the spec's budget of 80 presses ran
+out. The spec now allows 160 presses for that one wrap-around; every other Tab path in it stays at
+80. The three sign-in 429s after it (`ui-settings` :163, `ui-signals`, `ui-template-forms`,
+`ui-themes-copy`) were again the restarted worker signing in once more and exceeding the
+per-address login limit (50 in 15 minutes from 127.0.0.1); a fresh operator was refused too.
+
+```text
+$ (e2e) pnpm exec prettier --check tests/ui-a11y-preview.spec.ts && pnpm exec tsc --noEmit -p . && pnpm exec eslint tests/ui-a11y-preview.spec.ts
+All matched files use Prettier code style!
+exit=0
+```

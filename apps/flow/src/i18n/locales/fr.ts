@@ -46,6 +46,9 @@ export const fr: Messages = {
       'Pour protéger votre vérification contre la fraude, cette page vérifie la façon dont elle est utilisée, par exemple si un navigateur est automatisé. Elle ne lit ni vos frappes au clavier ni ce que vous saisissez.',
     'device-recognition':
       'Ce service reconnaît l’appareil que vous utilisez, pour protéger les comptes contre les abus.',
+    // Workflow 12L: the location screen's notice (a template opt-in, `collect-location`).
+    location:
+      'Avec votre autorisation, cette page demande une fois à votre navigateur la position de cet appareil, pour la comparer à l’endroit d’où votre connexion semble provenir. Votre position est conservée chiffrée avec cette vérification et supprimée avec elle.',
     'play-integrity':
       'Pour protéger votre vérification contre la fraude, l’application que vous utilisez demande à Google Play de confirmer qu’il s’agit de l’application authentique, sur un appareil qui n’a pas été modifié. Pour cela, Google reçoit le nom du paquet de l’application, sa version et son certificat de signature, l’état de sa licence et une attestation de l’intégrité de cet appareil.',
   },
@@ -64,6 +67,30 @@ export const fr: Messages = {
       'session-integrity':
         'Pour protéger votre vérification contre la fraude, cette application vérifie la façon dont elle est utilisée : si un débogueur est connecté, et les signes d’un émulateur, d’un appareil rooté ou d’un outil de modification. Pour cela, elle lit les propriétés de build de l’appareil, le processus propre de l’application (sa carte mémoire, les noms de ses threads et les classes chargées), la table des montages et la présence de fichiers connus, et n’envoie que les noms des signes trouvés. Elle ne lit pas ce que vous saisissez ni les autres applications installées.',
     },
+  },
+  // Workflow 12L (web signal parity): the location screen, after consent, when the template opts in.
+  location: {
+    title: 'Partagez votre position',
+    intro:
+      'Pour aider à protéger votre vérification, nous comparons la position de votre appareil à celle de votre réseau.',
+    'notice-title': 'Utilisation de votre position',
+    optional: 'Le partage de votre position est facultatif.',
+    share: 'Partager ma position',
+    skip: 'Continuer sans position',
+    continue: 'Continuer',
+    retry: 'Réessayer',
+    waiting:
+      'En attente de votre autorisation. Choisissez Autoriser lorsque votre navigateur le demande.',
+    locating: 'Recherche de votre position…',
+    'locating-accuracy': 'Recherche de votre position… précision de {{meters}} m pour l’instant.',
+    located: 'Position partagée, précision de {{meters}} m.',
+    denied:
+      'L’accès à la position n’a pas été autorisé. Vous pouvez l’autoriser dans les réglages de votre navigateur et réessayer, ou continuer sans.',
+    unavailable:
+      'Votre position n’est pas disponible pour le moment. Vous pouvez réessayer ou continuer sans.',
+    timeout:
+      'La recherche de votre position a pris trop de temps. Vous pouvez réessayer ou continuer sans.',
+    unsupported: 'Ce navigateur ne peut pas partager de position. Vous pouvez continuer sans.',
   },
   camera: {
     title: 'Accès à la caméra',

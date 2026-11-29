@@ -37,6 +37,7 @@ import {
 } from '../selfie/capture-protocol';
 import { CaptureTimeWarning } from '../selfie/capture-time-warning';
 import { deviceSnapshot, type CameraTrackLike } from '../selfie/device-snapshot';
+import { reportCaptureCamera } from '../signals/camera-facts';
 import { useCameraStream } from '../selfie/use-camera-stream';
 import { useGuidance, type DetectorSlot, type GuidancePrompt } from '../selfie/use-guidance';
 
@@ -238,6 +239,10 @@ export function SelfieCaptureStep({
     const signal = renew();
     setActivity({ kind: 'submitting', run, retrying });
     const track = cameraTrack(camera);
+    if (using === 'camera' && track !== null) {
+      // 12L wave 2: the selfie camera's facts, for the environment member (verdicts only).
+      reportCaptureCamera('selfie', track);
+    }
     let device;
     try {
       device = using === 'camera' && track !== null ? deviceSnapshot(track, navigator) : undefined;

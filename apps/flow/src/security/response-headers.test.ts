@@ -10,10 +10,11 @@ import viteConfig from '../../vite.config';
 import { FLOW_RESPONSE_HEADERS } from './response-headers';
 
 describe('the flow’s response headers (C107.9)', () => {
-  it('forbid framing, the camera beyond this origin, geolocation, the microphone, referrers and sniffing', () => {
+  it('forbid framing, the camera, location and motion sensors beyond this origin (12L), the microphone, referrers and sniffing', () => {
     expect(FLOW_RESPONSE_HEADERS).toEqual({
       'Content-Security-Policy': "frame-ancestors 'none'",
-      'Permissions-Policy': 'camera=(self), geolocation=(), microphone=()',
+      'Permissions-Policy':
+        'camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()',
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
     });

@@ -46,6 +46,9 @@ export const de: Messages = {
       'Um Ihre Verifizierung vor Betrug zu schützen, prüft diese Seite, wie sie genutzt wird, etwa ob ein Browser automatisiert ist. Sie liest weder Ihre Tastenanschläge noch das, was Sie eingeben.',
     'device-recognition':
       'Dieser Dienst erkennt das Gerät, das Sie nutzen, wieder, um Konten vor Missbrauch zu schützen.',
+    // Workflow 12L: the location screen's notice (a template opt-in, `collect-location`).
+    location:
+      'Mit Ihrer Erlaubnis fragt diese Seite Ihren Browser einmal nach dem Standort dieses Geräts, um ihn mit dem Ort zu vergleichen, von dem Ihre Verbindung zu kommen scheint. Ihr Standort wird verschlüsselt mit dieser Verifizierung gespeichert und mit ihr gelöscht.',
     'play-integrity':
       'Um Ihre Verifizierung vor Betrug zu schützen, bittet die App, die Sie verwenden, Google Play zu bestätigen, dass sie die echte App auf einem unveränderten Gerät ist. Dazu erhält Google den Paketnamen, die Version und das Signaturzertifikat der App, ihren Lizenzstatus und eine Bestätigung der Integrität dieses Geräts.',
   },
@@ -64,6 +67,29 @@ export const de: Messages = {
       'session-integrity':
         'Um Ihre Verifizierung vor Betrug zu schützen, prüft diese App, wie sie genutzt wird: ob ein Debugger verbunden ist und ob es Anzeichen für einen Emulator, ein gerootetes Gerät oder ein Manipulationswerkzeug gibt. Dazu liest sie die Build-Eigenschaften des Geräts, den eigenen Prozess der App (seine Speicherzuordnung, Thread-Namen und geladenen Klassen), die Mount-Tabelle und ob bekannte Dateien vorhanden sind, und sendet nur die Namen der gefundenen Anzeichen. Sie liest nicht, was Sie eingeben, und nicht, welche anderen Apps Sie haben.',
     },
+  },
+  // Workflow 12L (web signal parity): the location screen, after consent, when the template opts in.
+  location: {
+    title: 'Standort teilen',
+    intro:
+      'Zum Schutz Ihrer Verifizierung vergleichen wir den Standort Ihres Geräts mit dem Standort Ihres Netzwerks.',
+    'notice-title': 'Wie Ihr Standort verwendet wird',
+    optional: 'Das Teilen Ihres Standorts ist freiwillig.',
+    share: 'Standort freigeben',
+    skip: 'Ohne Standort fortfahren',
+    continue: 'Weiter',
+    retry: 'Erneut versuchen',
+    waiting: 'Warten auf Ihre Erlaubnis. Wählen Sie „Zulassen“, wenn Ihr Browser fragt.',
+    locating: 'Ihr Standort wird ermittelt…',
+    'locating-accuracy': 'Ihr Standort wird ermittelt… bisher auf {{meters}} m genau.',
+    located: 'Standort geteilt, auf {{meters}} m genau.',
+    denied:
+      'Der Zugriff auf den Standort wurde nicht erlaubt. Sie können ihn in den Browsereinstellungen erlauben und es erneut versuchen oder ohne Standort fortfahren.',
+    unavailable:
+      'Ihr Standort ist gerade nicht verfügbar. Sie können es erneut versuchen oder ohne Standort fortfahren.',
+    timeout:
+      'Die Ermittlung Ihres Standorts hat zu lange gedauert. Sie können es erneut versuchen oder ohne Standort fortfahren.',
+    unsupported: 'Dieser Browser kann keinen Standort teilen. Sie können ohne Standort fortfahren.',
   },
   camera: {
     title: 'Kamerazugriff',

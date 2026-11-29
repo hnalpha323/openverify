@@ -145,12 +145,18 @@ describe('POST /api/v1/flow/signals body (C94.2)', () => {
 });
 
 describe('signal-config (C90.6)', () => {
-  it('collects the default set unless named, with on-signal off and no rules', () => {
+  it('collects the default set unless named, with on-signal off, no rules and no location', () => {
     expect(resolveSignalConfig({})).toEqual({
       collect: 'default',
       'on-signal': 'none',
       'review-rules': [],
+      'collect-location': false,
     });
+  });
+
+  it('takes the 12L location opt-in and resolves it as given', () => {
+    expect(resolveSignalConfig({ 'collect-location': true })['collect-location']).toBe(true);
+    expect(signalConfigSchema.safeParse({ 'collect-location': 'yes' }).success).toBe(false);
   });
 
   it('takes unique names, on-signal and rules with exactly one comparison and on-null', () => {

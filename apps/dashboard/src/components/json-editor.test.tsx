@@ -119,3 +119,19 @@ describe('describeJsonError', () => {
     );
   });
 });
+
+describe('JsonEditor, controlled (12L)', () => {
+  it('shows the value its owner passes, and reports edits to it', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <JsonEditor label="Flow" name="flow" value={VALID} onChange={onChange} />,
+    );
+
+    fireEvent.change(editor(), { target: { value: '{}' } });
+    expect(onChange).toHaveBeenCalledWith('{}');
+    expect(editor()).toHaveValue(VALID);
+
+    rerender(<JsonEditor label="Flow" name="flow" value="[]" onChange={onChange} />);
+    expect(editor()).toHaveValue('[]');
+  });
+});

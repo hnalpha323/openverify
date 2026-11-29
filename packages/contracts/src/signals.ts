@@ -76,6 +76,15 @@ export const SIGNAL_NULL_REASONS = [
   'integrity_token_unavailable',
   'integrity_unevaluated',
   'integrity_decode_failed',
+  // device location and motion (Workflow 12L, web signal parity; a labelled C90.3 amendment): the
+  // person refused the browser's prompt; the sensor or the fix was unavailable (a timeout, no
+  // hardware, an unsupported browser); too few motion samples; a device lying still.
+  'permission_denied',
+  'sensor_unavailable',
+  'insufficient_samples',
+  'device_resting',
+  // Workflow 12L wave 2: a web-only signal read on an Android SDK session.
+  'not_web',
 ] as const;
 export const signalNullReasonSchema = z.enum(SIGNAL_NULL_REASONS);
 export type SignalNullReason = z.infer<typeof signalNullReasonSchema>;
@@ -142,6 +151,25 @@ export const SIGNAL_EVIDENCE_REASONS = [
   // the Android debugger facts (Workflow 10B; Phase 7 C94.7, C94.8 amended): medium and weak evidence
   'android_debugger_connected',
   'android_app_debuggable',
+  // device location (Workflow 12L): the mock-location indicators of `inquiry/gps_mock_suspected`
+  'gps_identical_readings',
+  'gps_accurate_without_altitude',
+  'gps_implausible_jump',
+  'gps_stale_reading',
+  // device motion (Workflow 12L): the verdict `inquiry/device_motion_plausible` read
+  'motion_handheld',
+  'motion_flat_constant',
+  // Workflow 12L wave 2: the environment member, the WebView markers, the request address, the
+  // device-local hour and the browser languages against the IP country
+  'virtual_camera_label',
+  'software_renderer',
+  'mobile_without_touch',
+  'webview_ua_token',
+  'in_app_browser_marker',
+  'x_requested_with',
+  'address_changed',
+  'off_hours_local_time',
+  'language_country_mismatch',
 ] as const;
 export const signalEvidenceReasonSchema = z.enum(SIGNAL_EVIDENCE_REASONS);
 export type SignalEvidenceReason = z.infer<typeof signalEvidenceReasonSchema>;
@@ -193,6 +221,12 @@ export const ON_NULL_DEFAULTS: Readonly<Record<SignalNullReason, SignalOnNullAct
     // C211.5 (V09): Play's UNEVALUATED has an adverse cause, and a failed decode is a data gap.
     integrity_unevaluated: 'needs_review',
     integrity_decode_failed: 'needs_review',
+    // Workflow 12L: the person's choice and the device's own facts, not data gaps.
+    permission_denied: 'ignore',
+    sensor_unavailable: 'ignore',
+    insufficient_samples: 'ignore',
+    device_resting: 'ignore',
+    not_web: 'ignore',
   });
 
 /**

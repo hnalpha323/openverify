@@ -32,7 +32,12 @@ beforeEach(() => {
     200,
     single(
       version({
-        'signal-config': { collect: 'default', 'on-signal': 'none', 'review-rules': [] },
+        'signal-config': {
+          collect: 'default',
+          'on-signal': 'none',
+          'review-rules': [],
+          'collect-location': false,
+        },
         'list-config': { screen: 'all', 'on-list-match': 'needs_review' },
       }),
     ),

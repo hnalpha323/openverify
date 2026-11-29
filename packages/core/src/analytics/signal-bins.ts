@@ -63,6 +63,22 @@ export const SIGNAL_BINS: Readonly<Record<string, SignalBins>> = Object.freeze({
   'inquiry/device_hooked': fixed('true'),
   'inquiry/device_integrity_level': fixed('strong', 'device', 'basic', 'none'),
   'inquiry/app_recognized': fixed('true', 'false'),
+  // Workflow 12L (web signal parity): metres of accuracy and kilometres of distance as stored (their
+  // registry unit is not `meters`, so neither is divided); a never-false flag; seconds of skew.
+  'inquiry/gps_precision_meters': fixed('0-9', '10-49', '50-199', '200-999', '1000+'),
+  'inquiry/gps_ip_distance_km': fixed('0-49', '50-499', '500-1999', '2000+'),
+  'inquiry/gps_mock_suspected': fixed('true'),
+  'inquiry/device_motion_plausible': fixed('true', 'false'),
+  'inquiry/clock_skew_seconds': fixed('0-4', '5-59', '60-599', '600+'),
+  'inquiry/timezone_ip_mismatch': fixed('true', 'false'),
+  // Workflow 12L wave 2: never-false flags, booleans and a count.
+  'inquiry/virtual_camera_suspected': fixed('true'),
+  'inquiry/web_emulator_suspected': fixed('true'),
+  'inquiry/webview_detected': fixed('true'),
+  'inquiry/ip_changed_mid_session': fixed('true', 'false'),
+  'inquiry/shortcut_usage': fixed('0', '1-4', '5-19', '20+'),
+  'inquiry/off_hours_activity': fixed('true', 'false'),
+  'inquiry/language_country_mismatch': fixed('true', 'false'),
 });
 
 /** An integer bin's bounds, both included; `high` is `null` for the open end. */

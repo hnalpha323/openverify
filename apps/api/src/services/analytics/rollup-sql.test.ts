@@ -671,7 +671,7 @@ describe('the contribution of one inquiry (C163.4)', () => {
     expect(rows.inquiry).toHaveLength(1);
     expect(rows.inquiry[0]).toMatchObject({ day: person?.day, source: 'redacted', created: 1 });
     // Workflow 10B: 19 registry signals (the five device-integrity ones joined).
-    expect(rows.signal.reduce((total, row) => total + row.count, 0)).toBe(19);
+    expect(rows.signal.reduce((total, row) => total + row.count, 0)).toBe(32);
   });
 });
 

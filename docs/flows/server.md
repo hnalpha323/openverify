@@ -12,7 +12,7 @@ The compose `app` profile runs it as the `flow` service (`--hostname 0.0.0.0 --p
 
 | Entry | Path | Headers |
 |---|---|---|
-| hosted | `/`, `/index.html`, every extensionless route | `Content-Security-Policy`: the flow policy of `security-meta.ts` plus `frame-ancestors 'none'`; `X-Frame-Options: DENY` (for browsers that ignore CSP); `Permissions-Policy: camera=(self), geolocation=(), microphone=()`; `Referrer-Policy: no-referrer`; `X-Content-Type-Options: nosniff`; `Cache-Control: no-store` |
+| hosted | `/`, `/index.html`, every extensionless route | `Content-Security-Policy`: the flow policy of `security-meta.ts` plus `frame-ancestors 'none'`; `X-Frame-Options: DENY` (for browsers that ignore CSP); `Permissions-Policy: camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()`; `Referrer-Policy: no-referrer`; `X-Content-Type-Options: nosniff`; `Cache-Control: no-store` |
 | preview | `/preview`, `/preview.html` | `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; frame-ancestors <console origin>; base-uri 'none'; form-action 'none'`; `Permissions-Policy: camera=(), microphone=(), geolocation=()`; the console origin also in a `<meta>` the preview reads |
 | embed | `/embed/<inquiry id>` | the hosted policy with `frame-ancestors` set to the inquiry's embed policy, or `'none'` when the list is empty, the inquiry is unknown, its template inactive, or the lookup fails |
 | files | `dist/` | known extensions only, `nosniff`, `immutable` caching for hashed assets; a traversal is refused |

@@ -1,8 +1,9 @@
-import type { FlowSessionResponse } from '@openverify/contracts';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import type { FlowLocationSignals, FlowSessionResponse } from '@openverify/contracts';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { FlowApiClient } from '../api/flow-api-client';
 import { startSignalCollection, type SignalCollection } from '../signals';
 import { flushBeforeSubmission } from '../signals/flush-before-submission';
+import type { MotionPermission } from '../signals/motion-permission';
 import type { FlowPosition } from './flow-position';
 
 /** The step a position shows, or `null` for one without a step (an expired inquiry). */
@@ -19,6 +20,16 @@ function isFinished(position: FlowPosition | null): boolean {
   return (
     position?.kind === 'completion' || position?.kind === 'failure' || position?.kind === 'expired'
   );
+}
+
+/** What the flow's screens reach the collection with. */
+export interface SignalHandle {
+  /** The client the steps use: submissions first send the open screen's body (C90.5). */
+  readonly client: FlowApiClient;
+  /** 12L: sends the location screen's result once, under the location tier only. */
+  readonly sendLocation: (member: FlowLocationSignals) => void;
+  /** 12L: the location tap's answer to the motion permission (iOS). */
+  readonly motionPermission: (permission: MotionPermission) => void;
 }
 
 /**
@@ -42,7 +53,7 @@ export function useSignalCollection(
   client: FlowApiClient,
   session: FlowSessionResponse | null,
   position: FlowPosition | null,
-): FlowApiClient {
+): SignalHandle {
   const consented = session !== null && session.consent !== null;
   const finished = isFinished(position);
   const signals = session?.signals ?? null;
@@ -53,7 +64,12 @@ export function useSignalCollection(
       ? JSON.stringify(
           signals === null
             ? null
-            : { integrity: signals.integrity, recognition: signals.recognition },
+            : {
+                integrity: signals.integrity,
+                recognition: signals.recognition,
+                // 12L: the location tier (a template opt-in); absent means off.
+                ...(signals.location === true ? { location: true } : {}),
+              },
         )
       : null;
   const collection = useRef<SignalCollection | null>(null);
@@ -104,5 +120,18 @@ export function useSignalCollection(
     };
   }, []);
 
-  return useMemo(() => flushBeforeSubmission(client, () => collection.current?.flush()), [client]);
+  const stepClient = useMemo(
+    () => flushBeforeSubmission(client, () => collection.current?.flush()),
+    [client],
+  );
+  const sendLocation = useCallback((member: FlowLocationSignals) => {
+    collection.current?.location(member);
+  }, []);
+  const motionPermission = useCallback((permission: MotionPermission) => {
+    collection.current?.motionPermission(permission);
+  }, []);
+  return useMemo(
+    () => ({ client: stepClient, sendLocation, motionPermission }),
+    [stepClient, sendLocation, motionPermission],
+  );
 }

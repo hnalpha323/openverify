@@ -140,7 +140,7 @@ fetch / hosted
 check "hosted: 200" "$(status_of "$work/hosted.h")" 200
 check "hosted: frame-ancestors 'none'" "$(frame_ancestors "$work/hosted.h")" "frame-ancestors 'none'"
 check "hosted: X-Frame-Options DENY" "$(header "$work/hosted.h" X-Frame-Options)" DENY
-check "hosted: Permissions-Policy" "$(header "$work/hosted.h" Permissions-Policy)" 'camera=(self), geolocation=(), microphone=()'
+check "hosted: Permissions-Policy" "$(header "$work/hosted.h" Permissions-Policy)" 'camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()'
 check "hosted: Referrer-Policy" "$(header "$work/hosted.h" Referrer-Policy)" no-referrer
 check "hosted: nosniff" "$(header "$work/hosted.h" X-Content-Type-Options)" nosniff
 check "hosted: no-store" "$(header "$work/hosted.h" Cache-Control)" no-store

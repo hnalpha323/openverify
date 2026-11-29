@@ -1,7 +1,7 @@
 {
   "locale": "es",
-  "catalog-version": "web-f753624327cec872",
-  "catalog-sha256": "efa59e0dbb9e7e3270289baec8449459e8c2a1d9205a60643a02190c24b99de7",
+  "catalog-version": "web-f3749768e68072b3",
+  "catalog-sha256": "1ba22399c11238ba3061b19007ab70e3299411fcdbd892dc5aa676d2900f0e38",
   "review-status": {
     "status": "machine-drafted"
   },
@@ -27,6 +27,7 @@
     "notice": {
       "session-integrity": "Para proteger tu verificación contra el fraude, esta página comprueba cómo se usa, por ejemplo si un navegador está automatizado. No lee tus pulsaciones de teclas ni lo que escribes.",
       "device-recognition": "Este servicio reconoce el dispositivo que usas, para proteger las cuentas de usos indebidos.",
+      "location": "Con tu permiso, esta página pide a tu navegador la ubicación de este dispositivo una vez, para compararla con el lugar del que parece venir tu conexión. Tu ubicación se guarda cifrada con esta verificación y se elimina con ella.",
       "play-integrity": "Para proteger tu verificación contra el fraude, la aplicación que usas pide a Google Play que confirme que es la aplicación auténtica en un dispositivo que no ha sido manipulado. Para ello, Google recibe el nombre del paquete de la aplicación, su versión y su certificado de firma, el estado de su licencia y una atestación de la integridad de este dispositivo."
     },
     "nativeApp": {
@@ -39,6 +40,24 @@
       "notice": {
         "session-integrity": "Para proteger tu verificación contra el fraude, esta aplicación comprueba cómo se usa: si hay un depurador conectado y si hay indicios de un emulador, un dispositivo rooteado o una herramienta de manipulación. Para ello lee las propiedades de compilación del dispositivo, el propio proceso de la aplicación (su mapa de memoria, los nombres de sus hilos y las clases cargadas), la tabla de montaje y si existen archivos conocidos, y solo envía los nombres de los indicios que encuentra. No lee lo que escribes ni qué otras aplicaciones tienes."
       }
+    },
+    "location": {
+      "title": "Comparte tu ubicación",
+      "intro": "Para ayudar a proteger tu verificación, comparamos la ubicación de tu dispositivo con la ubicación de tu red.",
+      "notice-title": "Cómo se usa tu ubicación",
+      "optional": "Compartir tu ubicación es opcional.",
+      "share": "Compartir ubicación",
+      "skip": "Continuar sin ubicación",
+      "continue": "Continuar",
+      "retry": "Intentar de nuevo",
+      "waiting": "Esperando tu permiso. Elige Permitir cuando tu navegador lo pregunte.",
+      "locating": "Buscando tu ubicación…",
+      "locating-accuracy": "Buscando tu ubicación… precisión de {{meters}} m por ahora.",
+      "located": "Ubicación compartida, con una precisión de {{meters}} m.",
+      "denied": "No se permitió el acceso a la ubicación. Puedes permitirlo en los ajustes de tu navegador e intentarlo de nuevo, o continuar sin ella.",
+      "unavailable": "Tu ubicación no está disponible en este momento. Puedes intentarlo de nuevo o continuar sin ella.",
+      "timeout": "Buscar tu ubicación tardó demasiado. Puedes intentarlo de nuevo o continuar sin ella.",
+      "unsupported": "Este navegador no puede compartir una ubicación. Puedes continuar sin ella."
     },
     "camera": {
       "title": "Acceso a la cámara",

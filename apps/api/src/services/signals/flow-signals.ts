@@ -15,6 +15,7 @@ import {
   deviceIdentifierInputs,
   getEnvironment,
   getInquiry,
+  getInquirySession,
   getEffectiveConsent,
   getInquiryTemplateVersion,
   linkSessionDevice,
@@ -26,7 +27,7 @@ import type { FlowSession } from '../../auth/flow-session.js';
 import { SignalProblemError } from '../../errors.js';
 import type { ApiDependencies } from '../context.js';
 import { storedFlowView } from '../stored-flow.js';
-import { collectedTiersOf, collectionTiersOf } from './flow-session.js';
+import { collectedTiersOf, collectionTiersOf, collectsLocation } from './flow-session.js';
 
 /** What the route hands the service besides the body: the request's bounded header facts (V13). */
 export interface FlowSignalsRequest {
@@ -34,6 +35,11 @@ export interface FlowSignalsRequest {
   acceptLanguages: readonly string[];
   /** The low-entropy `Sec-CH-UA`, `Sec-CH-UA-Mobile` and `Sec-CH-UA-Platform` values, capped. */
   clientHints: Readonly<Record<string, string>>;
+  /**
+   * Workflow 12L wave 2: the request's client address, as the session's start recorded its own;
+   * compared, never stored with the body.
+   */
+  address?: string | undefined;
 }
 
 /** The members a body keeps under the session's tiers, before sealing. */
@@ -51,11 +57,18 @@ export interface KeptSignals {
  * recognition member; anything a tier does not allow is dropped, never stored. `device-class` (a
  * phone or a tablet, which sets an SDK session's device type as the user agent does a browser's)
  * and the sandbox outcome ride with whichever tier applies.
+ *
+ * Workflow 12L (ADR 0006 amendment): the `location` member only under the location tier (the
+ * template's `collect-location` opt-in after consent), dropped silently otherwise like
+ * `recognition`; it is personal data, sealed with the other components and never logged. `motion`
+ * and the body's `client-epoch-ms` (beside `receivedAt`, the server's receive time) ride session
+ * integrity.
  */
 export function keptSignals(
   body: FlowSignals,
   tiers: FlowSessionSignals,
   request: FlowSignalsRequest,
+  receivedAt?: Date,
 ): KeptSignals {
   const components: Record<string, unknown> = {};
   if (tiers.integrity) {
@@ -69,6 +82,21 @@ export function keptSignals(
     if (body['android-integrity'] !== undefined) {
       components['android-integrity'] = body['android-integrity'];
     }
+    if (body.motion !== undefined) {
+      components.motion = body.motion;
+    }
+    if (body.environment !== undefined) {
+      components.environment = body.environment;
+    }
+    if (body['client-epoch-ms'] !== undefined && receivedAt !== undefined) {
+      components.clock = {
+        'client-epoch-ms': body['client-epoch-ms'],
+        'received-at-ms': receivedAt.getTime(),
+      };
+    }
+  }
+  if (tiers.location === true && body.location !== undefined) {
+    components.location = body.location;
   }
   if (tiers.recognition) {
     if (body.recognition !== undefined) {
@@ -140,15 +168,25 @@ export async function recordFlowSignals(
                 textKeys: consent.textKeys,
                 optionalTextKeys: consent.optionalTextKeys ?? [],
               },
+          collectsLocation(version.signalConfig),
         );
-  if (tiers === null || (!tiers.integrity && !tiers.recognition)) {
+  if (tiers === null || (!tiers.integrity && !tiers.recognition && tiers.location !== true)) {
     throw new SignalProblemError(
       'consent_required',
       'The session may not send signals: no collection tier applies to it yet.',
     );
   }
-  const kept = keptSignals(body, tiers, request);
   const at = clock.now();
+  const kept = keptSignals(body, tiers, request, at);
+  // Workflow 12L wave 2: whether this body came from another address than the session's start;
+  // a boolean only, so the address itself is never copied into the body.
+  const address = request.address?.slice(0, 64);
+  const startIp =
+    address === undefined ? null : ((await getInquirySession(db, environmentId, session.id))?.ip ?? null);
+  const components =
+    startIp === null || address === undefined
+      ? kept.components
+      : { ...kept.components, 'address-changed': startIp !== address };
   await db.transaction(async (tx) => {
     const outcome = await storeSessionSignalBody(tx, environmentId, {
       inquirySessionId: session.id,
@@ -156,7 +194,7 @@ export async function recordFlowSignals(
       screen: body.screen,
       platform: body.platform,
       collectorVersion: body['collector-version'],
-      components: kept.components,
+      components,
       behaviour: kept.behaviour,
       at,
     });

@@ -491,6 +491,62 @@ export function SessionHandoff({ session }: { readonly session: InquirySessionRe
   );
 }
 
+/**
+ * 12L: a `gps-*` member as a number, or `null`. Read through `unknown` because the contract typed
+ * them `null` (Phase 7, decision 9) until the web signal parity slice widens them.
+ */
+const gpsNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+function deviceLocationOf(session: InquirySessionResource) {
+  const attributes: Readonly<Record<string, unknown>> = session.attributes;
+  return {
+    latitude: gpsNumber(attributes['gps-latitude']),
+    longitude: gpsNumber(attributes['gps-longitude']),
+    precision: gpsNumber(attributes['gps-precision']),
+  };
+}
+
+/** 12L: whether the session carries a device-reported location (coordinates or a precision). */
+export const hasDeviceLocation = (session: InquirySessionResource) =>
+  Object.values(deviceLocationOf(session)).some((value) => value !== null);
+
+/** Five decimals: about a metre, finer than any fix the Geolocation API reports. */
+const coordinate = (value: number | null, masked: boolean): ReactNode =>
+  value === null ? <MaskedValue value={null} masked={masked} /> : value.toFixed(5);
+
+/**
+ * 12L: the location the device reported after consent (Geolocation API), as a compact block: no
+ * map and no external tiles. The coordinates are PII, stored encrypted and hidden without
+ * `pii:view` as the API hides them; the precision is not PII and always shows.
+ */
+export function SessionLocation({
+  session,
+  masked,
+}: {
+  readonly session: InquirySessionResource;
+  readonly masked: boolean;
+}) {
+  const { latitude, longitude, precision } = deviceLocationOf(session);
+  return (
+    <CardPart id={`${session.id}-location`} title="Device location">
+      <dl className={grid}>
+        <Detail term="Latitude">{coordinate(latitude, masked)}</Detail>
+        <Detail term="Longitude">{coordinate(longitude, masked)}</Detail>
+        <Detail term="Precision">
+          {precision === null
+            ? UNKNOWN
+            : `±${precision.toLocaleString('en-US', { maximumFractionDigits: 0 })} m`}
+        </Detail>
+      </dl>
+      <p className="text-xs text-ink-muted">
+        Reported by the device after consent, not derived from the IP address. The device can be
+        told to report a false location; see the mock location signal.
+      </p>
+    </CardPart>
+  );
+}
+
 /** Whether the session shows an IP location or a distance from one (C92.8). */
 export const showsIpLocation = (session: InquirySessionResource) => {
   const { attributes } = session;

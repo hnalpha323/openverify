@@ -11,9 +11,11 @@ A production build carries its Content-Security-Policy in a `<meta>` element, wi
 
 | Entry | `frame-ancestors` | Other headers |
 |---|---|---|
-| hosted (`/` and its routes) | `'none'` | `X-Frame-Options: DENY`, `Permissions-Policy: camera=(self), geolocation=(), microphone=()`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` |
+| hosted (`/` and its routes) | `'none'` | `X-Frame-Options: DENY`, `Permissions-Policy: camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` |
 | preview (`/preview`) | the console origin (`OPENVERIFY_DASHBOARD_PUBLIC_URL`) | `connect-src 'none'`, no camera |
 | embed (`/embed/<inquiry id>`) | the inquiry's allowed origins, `'none'` when there are none or the lookup fails | as hosted, without `X-Frame-Options` |
+
+Workflow 12L opened `geolocation`, `accelerometer` and `gyroscope` to the flow's own origin: the location screen (shown only when the template sets `signal-config.collect-location: true`) and the session-integrity motion aggregates need them. An embedding page must also allow them on its iframe (`allow="camera; geolocation; accelerometer; gyroscope"`) for an embedded flow to ask.
 
 `infra/tests/flow-headers.test.sh` checks that compose runs the flow server and, in its live half, each entry's headers on the apps image; it then runs `infra/tests/flow-server.test.sh` against that container.
 
@@ -24,7 +26,7 @@ A production build carries its Content-Security-Policy in a `<meta>` element, wi
 ```nginx
 add_header Content-Security-Policy "frame-ancestors 'none'" always;
 add_header X-Frame-Options "DENY" always;
-add_header Permissions-Policy "camera=(self), geolocation=(), microphone=()" always;
+add_header Permissions-Policy "camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()" always;
 add_header Referrer-Policy "no-referrer" always;
 add_header X-Content-Type-Options "nosniff" always;
 ```

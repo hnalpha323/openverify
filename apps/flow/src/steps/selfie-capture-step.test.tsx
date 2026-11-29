@@ -23,6 +23,7 @@ import { FakeFlowApi } from '../testing/fake-flow-api';
 import { pngFile } from '../testing/flow-fixtures';
 import { syntheticFace } from '../testing/synthetic-faces';
 import type { HeldFrame, SampledFrame } from '../lib/sample-frame';
+import { currentCameraFacts } from '../signals/camera-facts';
 import { renderWithFlow } from '../test-utils';
 import { SelfieCaptureStep, type SelfieCapturePosition } from './selfie-capture-step';
 
@@ -291,6 +292,11 @@ describe('SelfieCaptureStep: the capture protocol (C40)', () => {
       expect(onSubmitted).toHaveBeenCalledTimes(1);
     });
     expect(api.uploadedKinds()).toEqual(['selfie-center', 'selfie-left', 'selfie-right']);
+    // 12L wave 2: the selfie camera's facts feed the environment member.
+    expect(currentCameraFacts()).toEqual({
+      'virtual-camera-suspected': false,
+      'camera-capture': 'selfie',
+    });
     const [capture] = api.captures;
     expect(api.submits).toEqual([
       {

@@ -5,7 +5,8 @@
 # Since Workflow 9A the app profile's flow service is the flow server (apps/flow/server.ts), which
 # computes each entry's headers per request (C157.1):
 #   hosted  /            Content-Security-Policy = the flow policy plus frame-ancestors 'none',
-#                        X-Frame-Options: DENY, Permissions-Policy: camera=(self), geolocation=(),
+#                        X-Frame-Options: DENY, Permissions-Policy: camera=(self), geolocation=(self),
+#                        accelerometer=(self), gyroscope=(self),
 #                        microphone=(), Referrer-Policy: no-referrer, X-Content-Type-Options: nosniff
 #   preview /preview     connect-src 'none', frame-ancestors the console origin only, no camera
 #   embed   /embed/<id>  frame-ancestors 'none' here, since no flow-server token is configured
@@ -58,7 +59,7 @@ flow_command=(node server.ts --hostname 0.0.0.0 --port 4173 --dist dist)
 expected_headers() {
   printf '%s\n' \
     "Content-Security-Policy|frame-ancestors 'none'" \
-    'Permissions-Policy|camera=(self), geolocation=(), microphone=()' \
+    'Permissions-Policy|camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()' \
     'Referrer-Policy|no-referrer' \
     'X-Content-Type-Options|nosniff'
 }

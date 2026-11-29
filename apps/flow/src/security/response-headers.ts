@@ -7,7 +7,10 @@
  */
 export const FLOW_RESPONSE_HEADERS: Readonly<Record<string, string>> = Object.freeze({
   'Content-Security-Policy': "frame-ancestors 'none'",
-  'Permissions-Policy': 'camera=(self), geolocation=(), microphone=()',
+  // Workflow 12L: the location screen (a template opt-in) and the motion aggregates need the
+  // geolocation and motion sensors of this origin; no other origin gets them, nor the microphone.
+  'Permissions-Policy':
+    'camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()',
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
 });

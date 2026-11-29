@@ -77,3 +77,15 @@ describe('the request facts of POST /flow/signals (C94.8, V13)', () => {
     ).toEqual({ brands: [{ brand: 'Chromium', version: '130' }], mobile: null, platform: null });
   });
 });
+
+describe('X-Requested-With (Workflow 12L wave 2)', () => {
+  it('keeps a bounded package-like value, and nothing else', () => {
+    expect(
+      parseSignalRequestHeaders({ 'x-requested-with': 'com.example.host' }).requestedWith,
+    ).toBe('com.example.host');
+    expect(parseSignalRequestHeaders({ 'x-requested-with': 'a b<c>' })).not.toHaveProperty(
+      'requestedWith',
+    );
+    expect(parseSignalRequestHeaders({})).not.toHaveProperty('requestedWith');
+  });
+});

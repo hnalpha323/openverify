@@ -229,6 +229,21 @@ describe('computeInquirySignals (C90.2, C90.4, C90.5)', () => {
       'inquiry/device_hooked': null,
       'inquiry/device_integrity_level': null,
       'inquiry/app_recognized': null,
+      // Workflow 12L: no opt-in, no motion, no clock, no time zone.
+      'inquiry/gps_precision_meters': null,
+      'inquiry/gps_ip_distance_km': null,
+      'inquiry/gps_mock_suspected': null,
+      'inquiry/device_motion_plausible': null,
+      'inquiry/clock_skew_seconds': null,
+      'inquiry/timezone_ip_mismatch': null,
+      // Workflow 12L wave 2
+      'inquiry/virtual_camera_suspected': null,
+      'inquiry/web_emulator_suspected': null,
+      'inquiry/webview_detected': null,
+      'inquiry/ip_changed_mid_session': null,
+      'inquiry/shortcut_usage': null,
+      'inquiry/off_hours_activity': null,
+      'inquiry/language_country_mismatch': null,
     });
     for (const { name, value } of result.signals) {
       if (value === null) {
@@ -267,6 +282,21 @@ describe('computeInquirySignals (C90.2, C90.4, C90.5)', () => {
       'inquiry/device_hooked': null,
       'inquiry/device_integrity_level': null,
       'inquiry/app_recognized': null,
+      // Workflow 12L: no opt-in, no motion, no clock, no time zone.
+      'inquiry/gps_precision_meters': null,
+      'inquiry/gps_ip_distance_km': null,
+      'inquiry/gps_mock_suspected': null,
+      'inquiry/device_motion_plausible': null,
+      'inquiry/clock_skew_seconds': null,
+      'inquiry/timezone_ip_mismatch': null,
+      // Workflow 12L wave 2
+      'inquiry/virtual_camera_suspected': null,
+      'inquiry/web_emulator_suspected': null,
+      'inquiry/webview_detected': null,
+      'inquiry/ip_changed_mid_session': null,
+      'inquiry/shortcut_usage': null,
+      'inquiry/off_hours_activity': null,
+      'inquiry/language_country_mismatch': null,
     });
     const sessions = (reason: string | null) => [{ 'session-id': 'iqse_a', 'null-reason': reason }];
     expect(detailOf(result, 'inquiry/bot_score')).toEqual({

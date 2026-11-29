@@ -49,6 +49,9 @@ export const en = {
       'To protect your verification against fraud, this page checks how it is being used, such as whether a browser is automated. It does not read your keystrokes or what you type.',
     'device-recognition':
       'This service recognises the device you use, to protect accounts from misuse.',
+    // Workflow 12L: the location screen's notice (a template opt-in, `collect-location`).
+    location:
+      "With your permission, this page asks your browser for this device's location once, to compare it with where your connection appears to come from. Your location is stored encrypted with this verification and deleted with it.",
     'play-integrity':
       "To protect your verification against fraud, the app you are using asks Google Play to confirm that it is the genuine app on a device that has not been tampered with. For this, Google receives the app's package name, version and signing certificate, its licence status and an attestation of this device's integrity.",
   },
@@ -70,6 +73,28 @@ export const en = {
       'session-integrity':
         "To protect your verification against fraud, this app checks how it is being used: whether a debugger is attached, and signs of an emulator, a rooted device or a tampering tool. For this it reads the device's build properties, the app's own process (its memory map, thread names and loaded classes), the mount table and whether known files are present, and sends only the names of the signs it finds. It does not read what you type or which other apps you have.",
     },
+  },
+  // Workflow 12L (web signal parity): the location screen, after consent, when the template opts in.
+  location: {
+    title: 'Share your location',
+    intro:
+      'To help protect your verification, we compare your device’s location with the location of your network.',
+    'notice-title': 'How your location is used',
+    optional: 'Sharing your location is optional.',
+    share: 'Share location',
+    skip: 'Continue without location',
+    continue: 'Continue',
+    retry: 'Try again',
+    waiting: 'Waiting for your permission. Choose Allow when your browser asks.',
+    locating: 'Finding your location…',
+    'locating-accuracy': 'Finding your location… accurate to {{meters}} m so far.',
+    located: 'Location shared, accurate to {{meters}} m.',
+    denied:
+      'Location access was not allowed. You can allow it in your browser’s settings and try again, or continue without it.',
+    unavailable:
+      'Your location is not available right now. You can try again or continue without it.',
+    timeout: 'Finding your location took too long. You can try again or continue without it.',
+    unsupported: 'This browser cannot share a location. You can continue without it.',
   },
   camera: {
     title: 'Camera access',

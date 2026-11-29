@@ -85,7 +85,10 @@ describe('the flow’s signal collection with the real collector (C94.3, C94.6, 
 
     await giveConsent();
     await screen.findByRole('heading', { level: 1, name: ID_TITLE });
-    expect(collectorListeners(listeners).sort()).toEqual([...COLLECTOR_EVENTS].sort());
+    // The collector's events; 12L wave 2's shortcut count may add a second `keydown` listener.
+    expect([...new Set(collectorListeners(listeners))].sort()).toEqual(
+      [...COLLECTOR_EVENTS].sort(),
+    );
     expect(api.signalBodies).toEqual([]);
 
     unmount();

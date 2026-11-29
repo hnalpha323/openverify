@@ -19,15 +19,25 @@ import { dependenciesOf, type ApiDependencies } from '../../services/context.js'
 import { recordFlowSignals, type FlowSignalsRequest } from '../../services/signals/flow-signals.js';
 import { FLOW_TAGS, SESSION_TOKEN_SECURITY } from './openapi.js';
 
-/** The low-entropy client hints the route records (C94.8, V13). */
-const CLIENT_HINTS = ['sec-ch-ua', 'sec-ch-ua-mobile', 'sec-ch-ua-platform'] as const;
+/**
+ * The low-entropy client hints the route records (C94.8, V13), and since Workflow 12L wave 2
+ * `X-Requested-With` (an Android WebView's host package), bounded the same way.
+ */
+const CLIENT_HINTS = [
+  'sec-ch-ua',
+  'sec-ch-ua-mobile',
+  'sec-ch-ua-platform',
+  'x-requested-with',
+] as const;
 const MAX_HINT_LENGTH = 128;
 const MAX_LANGUAGES = 5;
 // eslint-disable-next-line security/detect-unsafe-regex -- safe-regex counts star height; eslint-plugin-regexp's ReDoS analysis finds no super-linear path
 const LANGUAGE_TAG = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 
 /** The request's bounded header facts. */
-export function signalsRequestOf(request: Pick<FastifyRequest, 'headers'>): FlowSignalsRequest {
+export function signalsRequestOf(
+  request: Pick<FastifyRequest, 'headers'> & Partial<Pick<FastifyRequest, 'ip'>>,
+): FlowSignalsRequest {
   const header = (name: string): string | undefined => {
     const value = request.headers[name];
     return Array.isArray(value) ? value[0] : value;
@@ -44,7 +54,11 @@ export function signalsRequestOf(request: Pick<FastifyRequest, 'headers'>): Flow
       clientHints[name] = value.slice(0, MAX_HINT_LENGTH);
     }
   }
-  return { acceptLanguages, clientHints };
+  return {
+    acceptLanguages,
+    clientHints,
+    ...(request.ip === undefined ? {} : { address: request.ip }),
+  };
 }
 
 export const signalRoutes: FastifyPluginAsyncZod<ApiDependencies> = (app, options) => {

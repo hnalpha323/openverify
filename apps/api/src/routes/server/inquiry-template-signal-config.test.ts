@@ -110,6 +110,8 @@ describe('C90.6: signal-config on inquiry template versions', () => {
       collect: 'default',
       'on-signal': 'none',
       'review-rules': [],
+      // Workflow 12L: the location opt-in, off unless set.
+      'collect-location': false,
     });
     expect(await storedConfig(versionId)).toEqual({});
   });
@@ -119,7 +121,10 @@ describe('C90.6: signal-config on inquiry template versions', () => {
 
     const created = await draft(id, RULES);
 
-    expect(created.data.attributes['signal-config']).toEqual(RULES);
+    expect(created.data.attributes['signal-config']).toEqual({
+      ...RULES,
+      'collect-location': false,
+    });
     expect(await storedConfig(created.data.id)).toEqual(RULES);
   });
 
@@ -140,6 +145,8 @@ describe('C90.6: signal-config on inquiry template versions', () => {
       collect: 'default',
       'on-signal': 'none',
       'review-rules': [],
+      // Workflow 12L: the location opt-in, off unless set.
+      'collect-location': false,
     });
 
     expectStatus(

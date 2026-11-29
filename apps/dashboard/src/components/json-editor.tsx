@@ -8,6 +8,11 @@ export interface JsonEditorProps {
   /** The form field the text is posted as; the server action parses it. */
   readonly name: string;
   readonly defaultValue?: string;
+  /**
+   * The text, when the owner keeps it (12L: a control beside the editor also writes it); edits
+   * then reach the owner through `onChange` only.
+   */
+  readonly value?: string | undefined;
   readonly description?: ReactNode;
   /**
    * The API's errors for this document, by JSON Pointer (from the action's problem), each with
@@ -58,6 +63,7 @@ export function JsonEditor({
   label,
   name,
   defaultValue = '',
+  value: controlled,
   description,
   errors = [],
   rows = 16,
@@ -65,7 +71,8 @@ export function JsonEditor({
   onChange,
 }: JsonEditorProps) {
   const id = useId();
-  const [value, setValue] = useState(defaultValue);
+  const [own, setValue] = useState(defaultValue);
+  const value = controlled ?? own;
   const [verdict, setVerdict] = useState<Verdict>(null);
   const descriptionId = description === undefined ? undefined : `${id}-description`;
   const verdictId = `${id}-verdict`;

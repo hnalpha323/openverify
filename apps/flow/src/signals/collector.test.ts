@@ -8,6 +8,16 @@ import { COLLECTOR_VERSION } from '@openverify/core';
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { startSignalCollection, type SignalCollectionOptions } from './collector';
 
+// 12L wave 2: the environment facts (WebGL's renderer, the shortcut count) have their own tests
+// (`environment.test.ts`, `collection-environment.test.ts`); here the collector's own reads and
+// listeners are counted, so the lazily loaded module reads and listens to nothing.
+vi.mock('./environment', () => ({
+  startEnvironment: () => ({
+    read: () => ({ 'software-renderer': null, 'mobile-without-touch': false, 'shortcut-count': 0 }),
+    stop: () => undefined,
+  }),
+}));
+
 /**
  * C94.2-C94.4, C94.6 (P14): the flow's signal hook runs the browser collector of
  * `@openverify/signals/browser` for one session. With `tiers: null` it reads, listens to and sends

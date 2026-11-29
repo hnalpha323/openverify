@@ -7,6 +7,7 @@ import type {
   ResolvedTemplateSettings,
   VerificationConfig,
 } from '@openverify/contracts';
+import { useState } from 'react';
 import type { ActionResult, ActionState, DisplayProblem } from '../../lib/action-state';
 import { JsonEditor } from '../json-editor';
 import { withoutFieldErrors } from '../field-errors';
@@ -14,6 +15,7 @@ import { ProblemDisplay } from '../problem-display';
 import { SubmitButton } from '../submit-button';
 import { useToast } from '../toasts';
 import { useFormAction } from '../use-form-action';
+import { CollectLocationSwitch } from './collect-location-switch';
 import { describeConfigPointer } from './verification-config-pointers';
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionResult>;
@@ -122,21 +124,37 @@ export function VersionEditor({
     'signal-config': JSON.stringify(signalConfig ?? {}, null, 2),
     'list-config': JSON.stringify(listConfig ?? {}, null, 2),
   };
+  // 12L: the Signal config text is kept here, so the location switch can read and write it.
+  const [signalText, setSignalText] = useState(initial['signal-config']);
 
   return (
     <form {...formProps} aria-label="Edit the draft" className="flex flex-col gap-6">
       <input type="hidden" name="inquiry-template-id" value={templateId} />
       <input type="hidden" name="version-id" value={versionId} />
-      {DOCUMENTS.map((document) => (
-        <JsonEditor
-          key={document.name}
-          label={document.label}
-          name={document.name}
-          rows={document.rows}
-          defaultValue={initial[document.name]}
-          errors={errors.documents[document.name]}
-        />
-      ))}
+      {DOCUMENTS.map((document) =>
+        document.name === 'signal-config' ? (
+          <div key={document.name} className="flex flex-col gap-3">
+            <JsonEditor
+              label={document.label}
+              name={document.name}
+              rows={document.rows}
+              value={signalText}
+              onChange={setSignalText}
+              errors={errors.documents[document.name]}
+            />
+            <CollectLocationSwitch text={signalText} onChange={setSignalText} />
+          </div>
+        ) : (
+          <JsonEditor
+            key={document.name}
+            label={document.label}
+            name={document.name}
+            rows={document.rows}
+            defaultValue={initial[document.name]}
+            errors={errors.documents[document.name]}
+          />
+        ),
+      )}
       {/* Always announced (Workflow 2D F006); errors in a document are listed under it. */}
       <ProblemDisplay
         problem={withoutFieldErrors(

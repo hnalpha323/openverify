@@ -12,7 +12,9 @@ import { DbIpAttribution } from '../signals/db-ip-attribution';
 import {
   SessionDevice,
   SessionHandoff,
+  SessionLocation,
   SessionNetwork,
+  hasDeviceLocation,
   isHandoffSession,
   sessionAnchor,
   showsIpLocation,
@@ -184,6 +186,7 @@ function SessionCard({
           trust={{ inquiryId, action: trustDevice }}
         />
         <SessionNetwork session={session} network={network} masked={masked} />
+        {hasDeviceLocation(session) && <SessionLocation session={session} masked={masked} />}
       </article>
     </li>
   );

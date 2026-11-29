@@ -66,6 +66,9 @@ export const SIGNAL_COLLECTION_TIERS = [
   'server',
   'session-integrity',
   'device-recognition',
+  // Workflow 12L (ADR 0006 amendment): the template's `collect-location` opt-in, after consent; no
+  // environment setting switches it, so it is not a {@link COLLECTOR_TIERS} member.
+  'device-location',
 ] as const;
 export const signalCollectionTierSchema = z.enum(SIGNAL_COLLECTION_TIERS);
 export type SignalCollectionTier = z.infer<typeof signalCollectionTierSchema>;
@@ -101,8 +104,12 @@ export interface SignalDefinition {
   readonly values: readonly string[] | null;
   /** The bounds of an `integer` or `number` signal. */
   readonly range: Readonly<{ min: number; max: number | null }> | null;
-  /** `meters` for every distance (C95), otherwise `null`. */
-  readonly unit: 'meters' | null;
+  /**
+   * `meters` for every C95 session distance (stored in metres, binned in kilometres); Workflow
+   * 12L's `kilometers` for `inquiry/gps_ip_distance_km`, stored and binned in kilometres; otherwise
+   * `null` (an accuracy radius or a duration names its unit in the signal's name).
+   */
+  readonly unit: 'meters' | 'kilometers' | null;
   /**
    * C90.3: the data is never exhaustive for the question, so the value is `true` or `null` and
    * never `false` (the schemas type it so).
@@ -287,6 +294,83 @@ export const DEVICE_INTEGRITY_CONSTANTS: Readonly<Record<string, ConfigDefault>>
   'confidence-three-families': provisionalDefault(
     0.85,
     `C210.4: three or more families; ${NO_CALIBRATION}`,
+  ),
+});
+
+/**
+ * Workflow 12L (web signal parity, ADR 0006 amendment): the device-location, motion and time-zone
+ * heuristics' constants. Provisional, ours: no calibration exists (ADR 0002 §3f), no reading was
+ * collected to tune them, and a page can be fed any value by a person who controls the browser, so
+ * no confidence reaches certainty and none of these signals decides alone (C210.5).
+ */
+export const LOCATION_SIGNAL_CONSTANTS: Readonly<Record<string, ConfigDefault>> = Object.freeze({
+  'mock-accurate-without-altitude-meters': provisionalDefault(
+    20,
+    `12L: a high-accuracy reading tighter than this with no altitude is a mock-location indicator; a GNSS fix that good usually carries an altitude, a network fix is far coarser; unmeasured; ${NO_CALIBRATION}`,
+  ),
+  'mock-jump-km': provisionalDefault(
+    5,
+    `12L: two readings of one session farther apart than this, within the collector's short window, is a mock-location indicator; unmeasured; ${NO_CALIBRATION}`,
+  ),
+  'mock-stale-seconds': provisionalDefault(
+    60,
+    `12L: a high-accuracy reading (a fresh request, no cached position allowed) older than this is a mock-location indicator; unmeasured; ${NO_CALIBRATION}`,
+  ),
+  'mock-confidence-one-indicator': provisionalDefault(
+    0.4,
+    `12L: one mock-location indicator; each has innocent causes (a stationary phone repeating a fix, a browser without altitude, a cached fix); ${NO_CALIBRATION}`,
+  ),
+  'mock-confidence-two-indicators': provisionalDefault(
+    0.6,
+    `12L: two indicators; ${NO_CALIBRATION}`,
+  ),
+  'mock-confidence-three-indicators': provisionalDefault(
+    0.75,
+    `12L: three or more indicators; a capable spoofer shows none; ${NO_CALIBRATION}`,
+  ),
+  'gps-ip-distance-confidence': provisionalDefault(
+    0.5,
+    `12L: the confidence of a GPS-to-IP distance; the IP point is a coarse city guess (ip-city-uncertainty-meters) and VPNs, mobile carriers and corporate egress move it far from the person; ${NO_CALIBRATION}`,
+  ),
+  'motion-confidence': provisionalDefault(
+    0.5,
+    `12L: the confidence of a motion verdict; a phone on a stand reads resting, an emulator can replay recorded noise; ${NO_CALIBRATION}`,
+  ),
+  'timezone-ip-confidence': provisionalDefault(
+    0.5,
+    `12L: the confidence of a time-zone-to-IP-country comparison; travellers, VPNs and roaming SIMs contradict it honestly; ${NO_CALIBRATION}`,
+  ),
+});
+
+/**
+ * Workflow 12L wave 2: the environment, off-hours and language heuristics' constants. Provisional,
+ * ours, uncalibrated; every input is reported by a page the person controls.
+ */
+export const ENVIRONMENT_SIGNAL_CONSTANTS: Readonly<Record<string, ConfigDefault>> = Object.freeze({
+  'virtual-camera-confidence': provisionalDefault(
+    0.5,
+    `12L: a capture camera whose label names a virtual-camera product, or that lacks every physical capability; a renamed virtual camera shows neither; ${NO_CALIBRATION}`,
+  ),
+  'web-emulator-confidence-one-indicator': provisionalDefault(
+    0.4,
+    `12L: a software WebGL renderer or a mobile user agent without touch; remote desktops, VMs and accessibility setups show them honestly; ${NO_CALIBRATION}`,
+  ),
+  'web-emulator-confidence-two-indicators': provisionalDefault(0.6, `12L: both; ${NO_CALIBRATION}`),
+  'off-hours-start-hour': provisionalDefault(
+    0,
+    '12L: the first device-local hour (inclusive) counted as off hours',
+  ),
+  'off-hours-end-hour': provisionalDefault(
+    5,
+    '12L: the device-local hour (exclusive) off hours end; night-shift workers and insomniacs are honest',
+  ),
+  'off-hours-confidence': provisionalDefault(
+    0.3,
+    `12L: a weak behavioural hint; ${NO_CALIBRATION}`,
+  ),
+  'language-country-confidence': provisionalDefault(
+    0.4,
+    `12L: no browser language with the IP country's region or its likely language (ICU likely subtags); expatriates, multilingual countries and VPNs contradict it honestly; ${NO_CALIBRATION}`,
   ),
 });
 
@@ -600,6 +684,188 @@ export const SIGNAL_REGISTRY: readonly SignalDefinition[] = Object.freeze([
     valueType: 'boolean',
     collectionTier: 'session-integrity',
     inputs: ['integrity-verdict'],
+  }),
+  // Workflow 12L (web signal parity; an ADR 0006 amendment, owner decision 2026-11-29): device
+  // location under the template's `collect-location` opt-in, motion, the client clock and the time
+  // zone under session integrity. None is public. The heuristics never decide alone (C210.5).
+  signal('inquiry/gps_precision_meters', false, {
+    flowProvisional: true,
+    layer: 'device',
+    tier: 'R',
+    stage: 'ga',
+    version: 1,
+    valueType: 'integer',
+    range: COUNT,
+    collectionTier: 'device-location',
+    inputs: ['location'],
+  }),
+  signal('inquiry/gps_ip_distance_km', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'ensemble',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'integer',
+    range: COUNT,
+    unit: 'kilometers',
+    approximate: true,
+    collectionTier: 'device-location',
+    inputs: ['location', 'network', 'dbip-city-lite'],
+    thresholds: Object.freeze({
+      ...pick(LOCATION_SIGNAL_CONSTANTS, 'gps-ip-distance-confidence'),
+      ...pick(NETWORK_SIGNAL_CONSTANTS, 'ip-city-uncertainty-meters'),
+    }),
+  }),
+  signal('inquiry/gps_mock_suspected', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'device',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    neverFalse: true,
+    collectionTier: 'device-location',
+    inputs: ['location'],
+    thresholds: pick(
+      LOCATION_SIGNAL_CONSTANTS,
+      'mock-accurate-without-altitude-meters',
+      'mock-jump-km',
+      'mock-stale-seconds',
+      'mock-confidence-one-indicator',
+      'mock-confidence-two-indicators',
+      'mock-confidence-three-indicators',
+    ),
+  }),
+  signal('inquiry/device_motion_plausible', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'device',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    collectionTier: 'session-integrity',
+    inputs: ['motion'],
+    thresholds: pick(LOCATION_SIGNAL_CONSTANTS, 'motion-confidence'),
+  }),
+  signal('inquiry/clock_skew_seconds', false, {
+    flowProvisional: true,
+    layer: 'device',
+    tier: 'R',
+    stage: 'ga',
+    version: 1,
+    valueType: 'integer',
+    range: COUNT,
+    collectionTier: 'session-integrity',
+    inputs: ['client-clock'],
+  }),
+  signal('inquiry/timezone_ip_mismatch', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'ensemble',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    collectionTier: 'session-integrity',
+    inputs: ['integrity', 'network', 'dbip-country-lite'],
+    thresholds: pick(LOCATION_SIGNAL_CONSTANTS, 'timezone-ip-confidence'),
+  }),
+  // Workflow 12L wave 2: the web environment member (session integrity), the WebView markers and
+  // the request address (server), shortcuts, the device-local hour and the browser languages.
+  signal('inquiry/virtual_camera_suspected', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'device',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    neverFalse: true,
+    collectionTier: 'session-integrity',
+    inputs: ['environment'],
+    thresholds: pick(ENVIRONMENT_SIGNAL_CONSTANTS, 'virtual-camera-confidence'),
+  }),
+  signal('inquiry/web_emulator_suspected', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'device',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    neverFalse: true,
+    collectionTier: 'session-integrity',
+    inputs: ['environment'],
+    thresholds: pick(
+      ENVIRONMENT_SIGNAL_CONSTANTS,
+      'web-emulator-confidence-one-indicator',
+      'web-emulator-confidence-two-indicators',
+    ),
+  }),
+  signal('inquiry/webview_detected', false, {
+    flowProvisional: true,
+    layer: 'device',
+    tier: 'R',
+    stage: 'ga',
+    version: 1,
+    valueType: 'boolean',
+    // A WebView can send an ordinary browser's user agent: no marker is not "not a WebView".
+    neverFalse: true,
+    collectionTier: 'server',
+    inputs: ['user-agent', 'request-headers'],
+  }),
+  signal('inquiry/ip_changed_mid_session', false, {
+    flowProvisional: true,
+    layer: 'network',
+    tier: 'R',
+    stage: 'ga',
+    version: 1,
+    valueType: 'boolean',
+    collectionTier: 'server',
+    inputs: ['request-address'],
+  }),
+  signal('inquiry/shortcut_usage', false, {
+    flowProvisional: true,
+    layer: 'behaviour',
+    tier: 'R',
+    stage: 'ga',
+    version: 1,
+    valueType: 'integer',
+    range: COUNT,
+    collectionTier: 'session-integrity',
+    inputs: ['environment'],
+  }),
+  signal('inquiry/off_hours_activity', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'behaviour',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    collectionTier: 'session-integrity',
+    inputs: ['integrity'],
+    thresholds: pick(
+      ENVIRONMENT_SIGNAL_CONSTANTS,
+      'off-hours-start-hour',
+      'off-hours-end-hour',
+      'off-hours-confidence',
+    ),
+  }),
+  signal('inquiry/language_country_mismatch', false, {
+    flowProvisional: true,
+    decisiveAlone: false,
+    layer: 'ensemble',
+    tier: 'H',
+    stage: 'beta',
+    version: 1,
+    valueType: 'boolean',
+    collectionTier: 'session-integrity',
+    inputs: ['integrity', 'network', 'dbip-country-lite'],
+    thresholds: pick(ENVIRONMENT_SIGNAL_CONSTANTS, 'language-country-confidence'),
   }),
   signal('inquiry/list_match_count', false, {
     layer: 'list',

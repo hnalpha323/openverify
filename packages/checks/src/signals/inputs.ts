@@ -132,6 +132,8 @@ export interface BehaviourInput {
 export interface SignalRequestHeaders {
   readonly acceptLanguages: readonly string[];
   readonly clientHints: ClientHintsInput | null;
+  /** Workflow 12L wave 2: `X-Requested-With` (an Android WebView's host package), bounded. */
+  readonly requestedWith?: string | undefined;
 }
 
 /** C94.2: one stored flow-signal body of a session, opened. */
@@ -154,6 +156,65 @@ export interface SignalBodyInput {
   /** C90.9: honoured only in a sandbox environment. */
   readonly sandboxOutcome?: 'bot' | 'human' | null | undefined;
   readonly requestHeaders?: SignalRequestHeaders | null | undefined;
+  /** Workflow 12L: the location member, kept only under the template's `collect-location` tier. */
+  readonly location?: LocationInput | null | undefined;
+  /** Workflow 12L: the motion aggregates, kept only under session integrity. */
+  readonly motion?: MotionInput | null | undefined;
+  /** Workflow 12L: the body's device clock beside the server's receive time, under integrity. */
+  readonly clock?: ClockInput | null | undefined;
+  /** Workflow 12L wave 2: the web environment member, kept only under session integrity. */
+  readonly environment?: EnvironmentInput | null | undefined;
+  /**
+   * Workflow 12L wave 2: whether the body came from another client address than the session's
+   * first flow call; the address itself is never stored with the body.
+   */
+  readonly addressChanged?: boolean | null | undefined;
+}
+
+/** Workflow 12L wave 2: a body's `environment` member (the contracts' `flowEnvironmentSignalsSchema`). */
+export interface EnvironmentInput {
+  readonly 'software-renderer': boolean | null;
+  readonly 'mobile-without-touch': boolean;
+  readonly 'shortcut-count': number;
+  readonly 'virtual-camera-suspected': boolean | null;
+  readonly 'camera-capture': 'selfie' | 'document' | 'none';
+}
+
+/**
+ * Workflow 12L: one Geolocation API reading (the contracts' `flowLocationReadingSchema`). Personal
+ * data: sealed at rest, never logged, and no signal value or reason carries a coordinate.
+ */
+export interface LocationReadingInput {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly 'accuracy-meters': number;
+  readonly 'altitude-present': boolean;
+  readonly 'age-seconds': number;
+  readonly source: 'high-accuracy' | 'coarse-fallback';
+}
+
+/** Workflow 12L: a body's `location` member (the contracts' `flowLocationSignalsSchema`). */
+export interface LocationInput {
+  readonly outcome: 'fix' | 'denied' | 'unavailable' | 'timeout' | 'unsupported';
+  readonly readings: readonly LocationReadingInput[];
+  readonly 'prompt-seconds': number | null;
+}
+
+/** Workflow 12L: a body's `motion` member (the contracts' `flowMotionSignalsSchema`). */
+export interface MotionInput {
+  readonly verdict:
+    'handheld' | 'resting' | 'flat-constant' | 'insufficient' | 'unsupported' | 'denied';
+  readonly 'motion-sample-count': number;
+  readonly 'orientation-sample-count': number;
+  readonly 'acceleration-noise': 'zero' | 'low' | 'normal' | 'high';
+  readonly 'rotation-noise': 'zero' | 'low' | 'normal' | 'high';
+  readonly 'gravity-present': boolean;
+}
+
+/** Workflow 12L: what `POST /flow/signals` recorded of the body's `client-epoch-ms`. */
+export interface ClockInput {
+  readonly 'client-epoch-ms': number;
+  readonly 'received-at-ms': number;
 }
 
 /** C93.3: the network facts a reason is about (the contracts' `NETWORK_FACT_FIELDS`). */
@@ -237,4 +298,9 @@ export interface InquirySignalsInput {
    * case the two Play Integrity signals read `collector_missing`, never a value.
    */
   readonly deviceIntegrity?: DeviceIntegrityInput | undefined;
+  /**
+   * Workflow 12L: the pinned version's resolved `signal-config.collect-location`. Left out or
+   * `false`, the GPS signals read `collection_disabled`, whatever a body carried.
+   */
+  readonly collectLocation?: boolean | undefined;
 }

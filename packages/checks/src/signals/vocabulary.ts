@@ -40,6 +40,11 @@ export const SIGNAL_NULL_REASONS = [
   'integrity_token_unavailable',
   'integrity_unevaluated',
   'integrity_decode_failed',
+  'permission_denied',
+  'sensor_unavailable',
+  'insufficient_samples',
+  'device_resting',
+  'not_web',
 ] as const;
 export type SignalNullReason = (typeof SIGNAL_NULL_REASONS)[number];
 
@@ -93,6 +98,21 @@ export const SIGNAL_EVIDENCE_REASONS = [
   'unexpected_native_library',
   'android_debugger_connected',
   'android_app_debuggable',
+  'gps_identical_readings',
+  'gps_accurate_without_altitude',
+  'gps_implausible_jump',
+  'gps_stale_reading',
+  'motion_handheld',
+  'motion_flat_constant',
+  'virtual_camera_label',
+  'software_renderer',
+  'mobile_without_touch',
+  'webview_ua_token',
+  'in_app_browser_marker',
+  'x_requested_with',
+  'address_changed',
+  'off_hours_local_time',
+  'language_country_mismatch',
 ] as const;
 export type SignalEvidenceReason = (typeof SIGNAL_EVIDENCE_REASONS)[number];
 

@@ -82,7 +82,7 @@ import {
 import { findInquiry, startInquiry, transitionInquiryInTx } from './inquiries.js';
 import { flowDecisionContestRouteOf } from './decisions/contest-route.js';
 import { flowSessionHandoffOf } from './handoff/flow-session.js';
-import { flowSessionSignalsOf } from './signals/flow-session.js';
+import { collectsLocation, flowSessionSignalsOf } from './signals/flow-session.js';
 import { fileResource, flowVerificationResource, verificationResource } from './resources.js';
 import { storedFlowView } from './stored-flow.js';
 import { advanceFlowInTx, runFlowAfterCommit } from '../flow-engine/advance.js';
@@ -255,6 +255,8 @@ export async function getFlowSession(
             textKeys: consent.textKeys,
             optionalTextKeys: consent.optionalTextKeys ?? [],
           },
+    // Workflow 12L: the device-location tier is the pinned version's opt-in.
+    collectLocation: collectsLocation(pinned.version.signalConfig),
   });
   // C96.3 (Workflow 7A; F01, F30): the handoff step's state and a redeemed session's context.
   const { handoff, handoffContext } = await flowSessionHandoffOf({

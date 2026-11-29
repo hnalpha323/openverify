@@ -52,13 +52,13 @@ const deliver = (data: unknown, origin: string, source: MessageEventSource | nul
 };
 
 describe('the iframe (C159.2)', () => {
-  it('has the fixed sandbox tokens, the camera, no referrer, a title and the frame URL', () => {
+  it('has the fixed sandbox tokens, the camera, the location and motion sensors (12L), no referrer, a title and the frame URL', () => {
     const frame = mount();
 
     expect(frame.getAttribute('sandbox')).toBe(
       'allow-scripts allow-same-origin allow-forms allow-popups',
     );
-    expect(frame.getAttribute('allow')).toBe('camera');
+    expect(frame.getAttribute('allow')).toBe('camera; geolocation; accelerometer; gyroscope');
     expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
     expect(frame.title).toBe('Identity verification');
     const src = new URL(frame.src);

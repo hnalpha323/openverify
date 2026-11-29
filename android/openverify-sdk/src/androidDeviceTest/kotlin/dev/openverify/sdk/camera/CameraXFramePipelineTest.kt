@@ -21,6 +21,7 @@ import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionFilter
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.lifecycle.awaitInstance
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -275,7 +276,7 @@ class CameraXFramePipelineTest {
                         .build(),
                 )
                 .build()
-            val info = provider.getCameraInfo(CameraSelector.DEFAULT_BACK_CAMERA)
+            val info = CameraSelector.DEFAULT_BACK_CAMERA.filter(provider.availableCameraInfos).first()
             supported.set(info.isSessionConfigSupported(SessionConfig(listOf(Preview.Builder().build(), stillCase, analysis))))
         }
         return supported.get()

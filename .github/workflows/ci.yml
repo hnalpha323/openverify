@@ -103,6 +103,21 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-pnpm
+      # lists-benchmark.test.ts measures the fuzzy list with the shipped variant groups (owner
+      # decision 2 after 6B), so the unit shards fetch the data files (cached, as integration does)
+      # and build the groups too.
+      - name: Cache the data files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            data/*
+            !data/manifest.json
+            !data/malicious-feeds.json
+          key: data-v1-${{ hashFiles('data/manifest.json') }}
+      - name: Fetch every data file in data/manifest.json (pinned SHA-256)
+        run: python3 scripts/fetch_data.py
+      - name: Build the shipped variant groups (data/variant-groups.json, its digest checked)
+        run: pnpm --filter @openverify/watchlist build:variant-groups
       - name: Unit tests, one shard, as a blob report with its coverage (the gate is unit-api-coverage's)
         working-directory: apps/api
         run: >-

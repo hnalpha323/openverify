@@ -115,3 +115,68 @@ the job stopped at `validateSigningDebug` before any test task. Section 1's chan
 No SDK source, docs page, fixture or test count changed (still 2747; the floor of 2739 holds). Not run locally: this
 machine has no JDK or Android SDK. CI must show `CertificatePinningRecipeTest` passing (3 of 3) and the job going on to
 `koverVerify`, `assembleDebug`, `:openverify-sdk:assemble` and `lint`.
+
+## 3. `CameraXFramePipelineTest`: "when the camera has it" read from the largest listed size
+
+### RED
+
+CI run 46297619144 (`c3259d0`), job `android-instrumented (emulator)`, its first full run: API 34 `google_apis` x86_64,
+`-camera-back emulated`, no hardware profile (a 320 x 640 display). 13 of the SDK's 14 device tests passed; one failed
+(`android-instrumented-reports`, `TEST-test(AVD) - 14.xml` and the test's logcat):
+
+```
+CameraXFramePipelineTest.theBarcodeSideIsReadAtLeast1280WideAndItsCopyIsMeasuredAgainstAFullResolutionCrop
+java.lang.AssertionError: the barcode side is read at 1,280 px when the camera has it: 640x480, largest 1856x1392
+	at ...CameraXFramePipelineTest.kt:191
+```
+
+The facts the test logs before asserting, and CameraX's own lines from the same logcat:
+
+```
+OpenVerifyCameraTest: barcode analysis 640x480 rotation 90: 1.08 ms a copy; guide crop 1670x1053 of 1856x1392: 2.09 ms
+OpenVerifyCameraTest: barcode side: offered [160x120, 320x240, 640x480, 1280x720, 1856x1392, 176x144, 1024x768]; display 320x640; the preview class allows 640x480; the SDK knows NONE
+SupportedOutputSizesCollector: ... ImageAnalysisConfig ..., candidateSizes = [1856x1392, 1280x720, 1024x768, 640x480, 320x240, 176x144, 160x120]
+CXCP: resolveSpecsBySettings: bestSizes=[1856x1392, 320x240, 640x480]   (still, preview, analysis)
+ImageCapture: ... StreamSpec{resolution=1856x1392 ...}
+ImageAnalysis: ... StreamSpec{resolution=640x480 ...}
+```
+
+### Cause: the emulator, not the SDK
+
+- The SDK asks for 1280 x 960 at 4:3, closest above, then closest below (`CameraXCaptureCamera.analysisUseCase`). CameraX
+  skipped 1856 x 1392 and 1024 x 768 and gave 640 x 480. It took the still at 1856 x 1392, the camera's largest size.
+  CameraX's guaranteed combinations (as `AnalysisSizes` documents) allow a YUV stream beside a preview and a
+  maximum-size JPEG only up to the preview class. On a 320 x 640 display that class is 640 x 480 (the VGA floor).
+- The checks that test the SDK passed: the frame is no smaller than the preview class allows (640 x 480 ≥ 640 x 480),
+  and the SDK knows what it got (`BarcodeRead.NONE` = `AnalysisSizes.barcodeRead(640, 480, 90)`).
+- The failing check compared the frame with the largest size the camera lists (1856 x 1392). That is the still's
+  size, and the camera cannot run that size as a second stream beside the still. The emulator has no 4:3 size between
+  1024 x 768 and 1856 x 1392 either.
+- So this is (b): a property of the emulator's display and size list, not a resolution-selection bug. On the Pixel 9
+  (10C close, `docs/PROGRESS.md`) the same code got 1280 x 960 beside a 4080 x 3072 still.
+
+### GREEN (the change; to be confirmed by CI)
+
+`android/openverify-sdk/src/androidDeviceTest/kotlin/dev/openverify/sdk/camera/CameraXFramePipelineTest.kt`, test code
+only:
+
+- `stillSize(camera)`: one photo through the SDK's own shutter, retried until the still is bound, as the
+  two-use-case test does. It reads the size from `deviceFacts()` (upright) and matches it to the camera's JPEG sizes
+  (sensor orientation). The test asserts that the still is one of those sizes, so the probe cannot pin a size the
+  camera never offers.
+- `barcodeWidthRunsBeside(still)`: CameraX's own answer, `CameraInfo.isSessionConfigSupported(SessionConfig(...))`
+  (CameraX 1.6.2, public; it simulates `bindToLifecycle` with the device's combinations and binds nothing). It checks
+  a preview of any size, an `ImageCapture` filtered to exactly that still, and an RGBA `ImageAnalysis` filtered to
+  sizes whose long side is 1,280 px or more.
+- The 1,280 px assertion and `BarcodeRead.STREAM` now apply wherever that probe says yes. That covers every real phone
+  whose preview class reaches 1,280 px, the Pixel 9 included. Before, they applied wherever the listed sizes had one,
+  including the still's own size. Where the probe says no, the existing checks still hold: the preview-class floor and
+  `BarcodeRead` matching the frame. Every fact, now including the still and the probe's answer, is logged before any
+  assertion (KP10-21).
+- The test count is unchanged (14; `check-connected-results.sh openverify-sdk=14`). No SDK source, CI step or emulator
+  option changed. A larger AVD display (a hardware profile) was not added. With a 1080p preview class the emulator's
+  4:3 sizes stop at 1024 x 768, which the SDK's 4:3-first selector would take, while the probe would find 1280 x 720
+  (16:9). That is a separate question about the 4:3 preference on such a camera, left for the owner, not a CI fix.
+- Not run locally (no JDK, SDK or emulator here). CI must show the test passing on the emulator, with the log line
+  `an analysis of 1280 px or more beside a preview and that still: not supported (CameraX)`. A phone run should log
+  `supported` and pass at 1280 x 960.

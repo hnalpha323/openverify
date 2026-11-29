@@ -12,6 +12,15 @@ import android.hardware.display.DisplayManager
 import android.os.Debug
 import android.util.Log
 import android.view.Display
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.Preview
+import androidx.camera.core.SessionConfig
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionFilter
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -27,6 +36,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -154,6 +164,15 @@ class CameraXFramePipelineTest {
      * ([AnalysisSizes.beside]), what the SDK knows a read on the frame can carry, and both copy costs.
      * The 1,280 px requirement is unchanged. The SDK must also know what it got: its [BarcodeRead] is
      * the frame's, and the frame is no smaller than the preview class allows.
+     *
+     * fix/ci-pipeline (CI run 46297619144, the emulator's first full run): "when the camera has it" is
+     * CameraX's own answer for this session, not the largest size the camera lists. The camera listed
+     * 1856 x 1392, but that is the size the still was bound at, and beside a preview and a still of that
+     * size CameraX runs a YUV stream only inside the preview class (640 x 480 on the emulator's 320 x 640
+     * display). So the test takes one photo to learn the still's size, then asks
+     * [androidx.camera.core.CameraInfo.isSessionConfigSupported] whether an analysis of the barcode width
+     * or more runs beside any preview and that still ([barcodeWidthRunsBeside]). Where it does, as on the
+     * Pixel 9 (1280 x 960 beside a 4080 x 3072 still), the frame must be 1,280 px or more and a stream.
      */
     @Test
     fun theBarcodeSideIsReadAtLeast1280WideAndItsCopyIsMeasuredAgainstAFullResolutionCrop() {
@@ -181,19 +200,97 @@ class CameraXFramePipelineTest {
         val cropMs = copyCpuMs(cropWidth, cropHeight)
         Log.i(TAG, "barcode analysis ${frame.width}x${frame.height} rotation ${frame.rotationDegrees}: $frameMs ms a copy; guide crop ${cropWidth}x$cropHeight of $largest: $cropMs ms")
         Log.i(TAG, "barcode side: offered $offered; display $display; the preview class allows $allowed; the SDK knows $known")
+        val still = stillSize(camera)
+        val barcodeWidthRuns = barcodeWidthRunsBeside(still)
+        Log.i(TAG, "barcode side: the still $still; an analysis of ${AnalysisTarget.BARCODE.longSidePx} px or more beside a preview and that still: ${if (barcodeWidthRuns) "supported" else "not supported"} (CameraX)")
 
         assertTrue("both copies were measured", frameMs > 0.0 && cropMs > 0.0)
+        // Else the probe below would pin a still the camera cannot take and answer "not supported" for nothing.
+        assertTrue("the still $still is one of the camera's JPEG sizes", jpegSizes().any { it.sameAs(still) })
         assertEquals("the SDK knows what a read on this frame can carry", AnalysisSizes.barcodeRead(frame.width, frame.height, frame.rotationDegrees), known)
         assertTrue(
             "the frame is no smaller than the preview class allows: ${frame.width}x${frame.height}, allowed $allowed",
             allowed == null || longSide >= minOf(AnalysisTarget.BARCODE.longSidePx, allowed.longSide),
         )
-        assertTrue(
-            "the barcode side is read at 1,280 px when the camera has it: ${frame.width}x${frame.height}, largest $largest",
-            longSide >= minOf(AnalysisTarget.BARCODE.longSidePx, largest.longSide),
-        )
-        assertEquals("a frame of the barcode width is a stream", BarcodeRead.STREAM, known)
+        if (barcodeWidthRuns) {
+            assertTrue(
+                "the barcode side is read at 1,280 px when the camera runs it beside the preview and the $still still: ${frame.width}x${frame.height}",
+                longSide >= AnalysisTarget.BARCODE.longSidePx,
+            )
+            assertEquals("a frame of the barcode width is a stream", BarcodeRead.STREAM, known)
+        }
     }
+
+    /**
+     * The size, in the sensor's orientation, the bound still is taken at: one photo through the SDK's own
+     * shutter (it fails until the still is bound, hence the retries), as [CameraXCaptureCamera.deviceFacts]
+     * reports it upright, matched to the camera's JPEG sizes either way up.
+     */
+    private fun stillSize(camera: CameraXCaptureCamera): FrameSize {
+        val photo = AtomicReference<CapturedImage?>(null)
+        val capture = CoroutineScope(Dispatchers.Default).launch {
+            while (photo.get() == null) {
+                try {
+                    photo.set(camera.takePicture())
+                } catch (_: CameraCaptureException) {
+                    delay(RETRY_DELAY_MS)
+                }
+            }
+        }
+        try {
+            compose.waitUntil(timeoutMillis = CAPTURE_TIMEOUT_MS) { photo.get() != null }
+        } finally {
+            capture.cancel()
+        }
+        val facts = checkNotNull(camera.deviceFacts()) { "no camera facts after a photo" }
+        val upright = FrameSize(checkNotNull(facts.width), checkNotNull(facts.height))
+        return jpegSizes().firstOrNull { it.sameAs(upright) } ?: upright
+    }
+
+    /**
+     * CameraX's answer, for the back camera, to whether an RGBA analysis whose long side is the barcode
+     * width or more runs beside a preview of any size and a still of exactly [still] (either way up).
+     * Nothing is bound: [androidx.camera.core.CameraInfo.isSessionConfigSupported] simulates the binding
+     * with the device's stream combinations, as `bindToLifecycle` would resolve them.
+     */
+    private fun barcodeWidthRunsBeside(still: FrameSize): Boolean {
+        val provider = runBlocking { ProcessCameraProvider.awaitInstance(context) }
+        val supported = AtomicBoolean(false)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val stillCase = ImageCapture.Builder()
+                .setResolutionSelector(
+                    ResolutionSelector.Builder()
+                        .setResolutionFilter(ResolutionFilter { sizes, _ -> sizes.filter { FrameSize(it.width, it.height).sameAs(still) } })
+                        .build(),
+                )
+                .build()
+            val analysis = ImageAnalysis.Builder()
+                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                .setResolutionSelector(
+                    ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                        .setResolutionFilter(
+                            ResolutionFilter { sizes, _ -> sizes.filter { maxOf(it.width, it.height) >= AnalysisTarget.BARCODE.longSidePx } },
+                        )
+                        .build(),
+                )
+                .build()
+            val info = provider.getCameraInfo(CameraSelector.DEFAULT_BACK_CAMERA)
+            supported.set(info.isSessionConfigSupported(SessionConfig(listOf(Preview.Builder().build(), stillCase, analysis))))
+        }
+        return supported.get()
+    }
+
+    /** The JPEG output sizes (the still's) of the back camera, in the sensor's orientation. */
+    private fun jpegSizes(): List<FrameSize> {
+        val manager = context.getSystemService(CameraManager::class.java)
+        val back = manager.cameraIdList.first { manager.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK }
+        val map = checkNotNull(manager.getCameraCharacteristics(back).get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP))
+        return map.getOutputSizes(ImageFormat.JPEG).map { FrameSize(it.width, it.height) }
+    }
+
+    private fun FrameSize.sameAs(other: FrameSize): Boolean =
+        (width == other.width && height == other.height) || (width == other.height && height == other.width)
 
     /** The YUV output sizes (the analysis stream's source) of the back camera, in the sensor's orientation. */
     private fun analysisSizes(): List<FrameSize> {

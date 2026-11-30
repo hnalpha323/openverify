@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind the demo's Compose screen: the identity's canvas, so launch shows no white flash. -->
+    <style name="Theme.OpenVerifyDemo" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/demo_canvas</item>
+    </style>
+</resources>

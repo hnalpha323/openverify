@@ -271,3 +271,17 @@ describe('CameraCapture', () => {
     expect(screen.getByRole('button', { name: 'Capturar' })).toBeDisabled();
   });
 });
+
+describe('CameraCapture: the viewfinder stage', () => {
+  it('shows the camera on a dark stage with an ID-1 frame and corner marks', async () => {
+    renderCamera();
+    const video = await screen.findByLabelText('Camera preview');
+
+    const stage = video.closest('[data-stage]');
+    expect(stage).toHaveAttribute('data-stage', 'document');
+    expect(stage).toHaveClass('bg-(--ov-stage)');
+    expect(
+      stage?.querySelector('[data-guide="document"] [data-ornament="corners"]'),
+    ).not.toBeNull();
+  });
+});

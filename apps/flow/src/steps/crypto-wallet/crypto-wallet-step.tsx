@@ -343,7 +343,7 @@ export function CryptoWalletStep({ position, client, onSubmitted }: CryptoWallet
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p>{t('cryptoWallet.intro')}</p>
-          <p className="text-sm font-medium text-ink-muted">
+          <p className="font-mono text-xs tracking-[0.08em] text-ink-muted">
             {t('attempt', { current: attempt, max: maxAttempts })}
           </p>
         </div>

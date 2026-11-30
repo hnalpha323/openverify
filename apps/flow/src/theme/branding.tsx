@@ -6,6 +6,7 @@
  * keeps the flow's own name. The `blob:` URL is revoked when the logo changes or the header goes.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { BrandMark } from '../identity/brand-mark';
 import { currentThemeAssetLoader, currentThemeBranding, subscribeThemeBranding } from './apply';
 import { logoTypeOf, type ThemeAssetLoader } from './assets';
 
@@ -61,14 +62,24 @@ export function ThemeBranding({
   }, [assetId, loadAsset]);
 
   if (logo === null || source?.assetId !== logo['asset-id']) {
-    return <span className="font-semibold">{fallback}</span>;
+    // The security-printing wordmark: the mark in the theme's primary and a heavy, tight name.
+    return (
+      <span className="flex items-center gap-2 text-ink">
+        <BrandMark className="size-6" />
+        <span className="text-[1.1875rem] leading-none font-extrabold tracking-[-0.015em]">
+          {fallback}
+        </span>
+      </span>
+    );
   }
   const alt = logo.decorative || logo['alt-key'] === null ? '' : translate(logo['alt-key']);
   return (
     <span className="flex items-center gap-2">
       <img src={source.url} alt={alt} className="h-8 w-auto" />
       {logo.decorative && organizationDisplayName !== null ? (
-        <span className="font-semibold">{organizationDisplayName}</span>
+        <span className="text-[1.0625rem] font-bold tracking-[-0.01em]">
+          {organizationDisplayName}
+        </span>
       ) : null}
     </span>
   );

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -169,7 +168,7 @@ internal fun DocumentGuidanceOverlay(hint: DocumentHint?, passport: Boolean, mod
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = if (hint == null) 0f else 0.92f),
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             ) {
@@ -184,7 +183,7 @@ internal fun DocumentGuidanceOverlay(hint: DocumentHint?, passport: Boolean, mod
                 )
             }
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = MaterialTheme.shapes.extraSmall,
                 color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.8f),
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             ) {

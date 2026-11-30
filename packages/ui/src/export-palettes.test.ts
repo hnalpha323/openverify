@@ -95,7 +95,9 @@ describe('contracts/fixtures/theme/builtin-palettes.json (C198.2)', () => {
       expect(Object.keys(palette)).toEqual([...TOKENS]);
       expect(Object.values(palette).every((colour) => HEX.test(colour))).toBe(true);
     }
-    expect(exported.light.surface).toBe('#ffffff');
+    // The security-printing identity: blue-grey paper, never pure white (docs/themes/README.md).
+    expect(exported.light.surface).toBe('#fbfcfe');
+    expect(exported.dark.canvas).toBe('#0d121b');
     expect(exported.dark).not.toEqual(exported.light);
   });
 

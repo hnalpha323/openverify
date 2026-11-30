@@ -271,7 +271,7 @@ export function ScreenStep({
               ref={summary}
               tabIndex={-1}
               role="alert"
-              className="rounded-lg border border-s-4 border-red-300 bg-red-50 p-4 text-sm text-red-900"
+              className="rounded-md border border-s-[3px] border-line border-s-danger bg-surface p-4 text-sm text-ink focus:outline-2 focus:outline-offset-2 focus:outline-focus"
             >
               <p className="font-semibold">{t('screen.summary')}</p>
               <ul className="mt-2 list-disc ps-5">

@@ -76,6 +76,43 @@ describe('@openverify/ui/styles.css', () => {
     expect(contrast(luminanceOf(css, 'line'), luminanceOf(css, 'surface'))).toBeLessThan(3);
   });
 
+  describe('the decorative accents (security printing: guilloché, stamp, viewfinder stage)', () => {
+    const source = readFileSync(stylesPath, 'utf8');
+
+    /** The custom properties `--ov-*` the first rule for `selector` declares, in the compiled CSS. */
+    function accentsOf(selector: RegExp): Record<string, string> {
+      const block = selector.exec(css)?.[1] ?? '';
+      return Object.fromEntries(
+        [...block.matchAll(/--ov-([a-z-]+):\s*([^;]+);/g)].map((match) => [
+          match[1] ?? '',
+          (match[2] ?? '').trim(),
+        ]),
+      );
+    }
+
+    it('defines them for the light paper and for the dark UV-lamp variant of the flow', () => {
+      expect(accentsOf(/:root\s*\{([^}]*--ov-[^}]*)\}/)).toEqual({
+        guilloche: '#2b7774',
+        stamp: '#5b3a9e',
+        stage: '#0c1517',
+        'stage-ink': '#eaf2f0',
+      });
+      expect(accentsOf(/:root\[data-openverify-variant='dark'\]\s*\{([^}]*--ov-[^}]*)\}/)).toEqual({
+        guilloche: '#4fd1c1',
+        stamp: '#c4a2ff',
+        stage: '#0c1517',
+        'stage-ink': '#eaf2f0',
+      });
+    });
+
+    it('keeps them out of the twelve-token contract and out of the device preference', () => {
+      // Not `--color-*`: a theme set never names them, the contrast gate never checks them, and
+      // `apps/flow/src/theme/apply.ts` derives them from the operator's primary instead.
+      expect(css).not.toMatch(/--color-(guilloche|stamp|stage)/);
+      expect(source).not.toMatch(/prefers-color-scheme/);
+    });
+  });
+
   it('does not scan test files for class names', () => {
     expect(TEST_ONLY_CLASS).toBe('tracking-[0.123em]');
     expect(css).not.toContain(String.raw`.tracking-\[0\.123em\]`);

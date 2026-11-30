@@ -20,7 +20,7 @@ describe('resolvedPalette (C160.3)', () => {
 
 describe('contrastRows (C160.4)', () => {
   it('answers every pair of the gate in its order, the ratio unrounded, with pass, warn or fail', () => {
-    const rows = contrastRows({ light: { palette: { 'ink-muted': '#767676' } } }, 'light');
+    const rows = contrastRows({ light: { palette: { 'ink-muted': '#707070' } } }, 'light');
 
     expect(rows.map((row) => `${row.foreground}/${row.background}`)).toEqual(
       CONTRAST_PAIRS.map((pair) => `${pair.foreground}/${pair.background}`),
@@ -28,7 +28,7 @@ describe('contrastRows (C160.4)', () => {
     const muted = rows.find(
       (row) => row.foreground === 'ink-muted' && row.background === 'surface',
     );
-    expect(muted?.ratio).toBe(contrastRatio('#767676', BUILTIN_PALETTES.light.surface));
+    expect(muted?.ratio).toBe(contrastRatio('#707070', BUILTIN_PALETTES.light.surface));
     expect(muted?.ratio).not.toBe(Math.round((muted?.ratio ?? 0) * 100) / 100);
     expect(muted?.level).toBe('warn');
     const canvas = rows.find(

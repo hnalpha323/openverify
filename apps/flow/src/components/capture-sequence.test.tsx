@@ -331,3 +331,13 @@ describe('CaptureSequence', () => {
     });
   });
 });
+
+describe('CaptureSequence: the idle viewfinder', () => {
+  it('shows where the photo goes on an idle stage before the camera opens', () => {
+    renderSequence([shot('front')]);
+
+    const idle = document.querySelector('[data-stage="document"][data-idle]');
+    expect(idle).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByLabelText('Camera preview')).not.toBeInTheDocument();
+  });
+});

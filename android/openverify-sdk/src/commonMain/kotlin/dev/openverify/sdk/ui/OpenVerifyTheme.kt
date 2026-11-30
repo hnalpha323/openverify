@@ -23,6 +23,7 @@ import dev.openverify.sdk.i18n.chooseLanguage
 import dev.openverify.sdk.i18n.isRightToLeft
 import dev.openverify.sdk.i18n.sdkString
 import dev.openverify.sdk.ui.theme.LanguageSelection
+import dev.openverify.sdk.ui.theme.LocalDecorations
 import dev.openverify.sdk.ui.theme.LocalLanguageChoice
 import dev.openverify.sdk.ui.theme.LocalLanguageSelection
 import dev.openverify.sdk.ui.theme.LocalOpenVerifyColors
@@ -30,11 +31,13 @@ import dev.openverify.sdk.ui.theme.LocalSessionLook
 import dev.openverify.sdk.ui.theme.LocalThemeAssets
 import dev.openverify.sdk.ui.theme.LocalThemeBrand
 import dev.openverify.sdk.ui.theme.OpenVerifyColors
+import dev.openverify.sdk.ui.theme.OpenVerifyTypography
 import dev.openverify.sdk.ui.theme.SessionLook
 import dev.openverify.sdk.ui.theme.SystemBarIcons
 import dev.openverify.sdk.ui.theme.ThemeAssetSource
 import dev.openverify.sdk.ui.theme.ThemeBrand
 import dev.openverify.sdk.ui.theme.decodeLogo
+import dev.openverify.sdk.ui.theme.decorationsOf
 import dev.openverify.sdk.ui.theme.loadLogo
 import dev.openverify.sdk.ui.theme.mappedThemeOf
 
@@ -47,9 +50,11 @@ import dev.openverify.sdk.ui.theme.mappedThemeOf
  *   `mappedThemeOf`; [appearance] `LIGHT` or `DARK` forces a variant, `SYSTEM` follows [systemDark]
  *   as the session's mode allows, and a forced dark with no session dark palette draws the built-in
  *   dark one. No session theme draws the built-in palettes, shared with the web
- *   (`contracts/fixtures/theme/builtin-palettes.json`). The typography is Material's default over
- *   the system font, always (C198.4). The tokens Material has no role for are
- *   [LocalOpenVerifyColors].
+ *   (`contracts/fixtures/theme/builtin-palettes.json`). The typography is the security-printing
+ *   identity's scale over the system fonts, always (C198.4, [OpenVerifyTypography]). The tokens
+ *   Material has no role for are [LocalOpenVerifyColors]; the decorations' colours
+ *   ([LocalDecorations]) are the identity's accents with the built-in theme and the operator's
+ *   primary with a session theme.
  * - **Bars** (C198.7): dark icons over a light surface, light over a dark one.
  * - **Language** (C199.2, C199.4, C199.5): the person's choice in the selector ([language]), then
  *   [requestedLocale] (`Request.locale`), then the device's locales, by RFC 4647 lookup among the
@@ -83,9 +88,10 @@ internal fun OpenVerifyTheme(
         LocalSessionLook provides look,
         LocalThemeAssets provides themeAssets,
         LocalOpenVerifyColors provides OpenVerifyColors(mapped.focus, mapped.pressedPrimary, mapped.pressedDanger, mapped.variant),
+        LocalDecorations provides decorationsOf(mapped.variant, mapped.builtIn, mapped.colorScheme.primary),
     ) {
         CompositionLocalProvider(LocalThemeBrand provides themeBrand(look, choice, themeAssets)) {
-            MaterialTheme(colorScheme = mapped.colorScheme, shapes = mapped.shapes, content = content)
+            MaterialTheme(colorScheme = mapped.colorScheme, shapes = mapped.shapes, typography = OpenVerifyTypography, content = content)
         }
     }
 }

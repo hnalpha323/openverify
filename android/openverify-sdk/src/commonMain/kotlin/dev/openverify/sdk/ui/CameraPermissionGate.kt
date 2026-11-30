@@ -1,9 +1,9 @@
 package dev.openverify.sdk.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
+import dev.openverify.sdk.ui.theme.Button
+import dev.openverify.sdk.ui.theme.OutlinedButton
+import dev.openverify.sdk.ui.theme.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.openverify.sdk.generated.resources.*

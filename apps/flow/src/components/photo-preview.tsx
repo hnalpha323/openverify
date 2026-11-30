@@ -1,6 +1,7 @@
 import { Alert, Button } from '@openverify/ui';
 import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CornerMarks } from '../identity/ornaments';
 import type { PhotoProblem } from '../lib/photo-check';
 
 export interface PhotoPreviewProps {
@@ -43,8 +44,10 @@ export function PhotoPreview({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-hidden rounded-xl border border-line bg-canvas">
-        <img ref={image} alt={alt} className="mx-auto max-h-96 w-full object-contain" />
+      {/* The photo on the viewfinder's stage, framed by its corner marks. */}
+      <div className="relative overflow-hidden rounded-md bg-(--ov-stage) p-3">
+        <img ref={image} alt={alt} className="mx-auto max-h-96 w-full rounded-sm object-contain" />
+        <CornerMarks className="inset-1.5 text-(--ov-stage-ink)/70" />
       </div>
       {problem === null ? (
         <p className="text-sm text-ink-muted">{t('capture.checkPhoto')}</p>

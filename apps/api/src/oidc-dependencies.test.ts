@@ -5,15 +5,16 @@ import { describe, expect, it } from 'vitest';
  * Workflow 11B Stage 1a (contracts-11b; C248.2): the OIDC libraries, each pinned exactly in the
  * catalog at a version published on or before 2026-10-15 (all three on 2026-09-05, read from the
  * registry on 2026-11-13), MIT, with no build script, one version each in the lockfile, and a
- * licence row with its date.
+ * licence row with its date. Since then they move with Dependabot's minor-and-patch group, at least
+ * 14 days old (openid-client 6.9.0 and jose 6.2.17 on 2026-11-30).
  */
 const root = new URL('../../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
 
 const PINS = [
-  ['openid-client', '6.8.8'],
-  ['oauth4webapi', '3.8.8'],
-  ['jose', '6.2.12'],
+  ['openid-client', '6.9.0', '2026-11-13'],
+  ['oauth4webapi', '3.8.8', '2026-09-05'],
+  ['jose', '6.2.17', '2026-11-09'],
 ] as const;
 
 describe('the Workflow 11B OIDC dependencies (C248.2)', () => {
@@ -32,8 +33,8 @@ describe('the Workflow 11B OIDC dependencies (C248.2)', () => {
     expect(versions).toEqual(new Set([`  ${name}@${version}`]));
   });
 
-  it.each(PINS)('carries a licence row for %s %s, MIT, dated', (name, version) => {
-    expect(read('THIRD_PARTY_LICENSES.md')).toContain(`| ${name} | ${version} (2026-09-05) | MIT`);
+  it.each(PINS)('carries a licence row for %s %s, MIT, dated %s', (name, version, date) => {
+    expect(read('THIRD_PARTY_LICENSES.md')).toContain(`| ${name} | ${version} (${date}) | MIT`);
   });
 
   it('adds no release-age exclusion', () => {

@@ -29,7 +29,7 @@ const TOOLS = [
   ['kind', '0.33.0', '2026-08-26', 'Apache-2.0'],
   ['kubectl', '1.35.9', '2026-09-23', 'Apache-2.0'],
   ['CycloneDX Gradle plugin (`org.cyclonedx.bom`)', '3.5.1', '2026-10-09', 'Apache-2.0'],
-  ['eslint-plugin-security', '4.2.0', '2026-10-01', 'Apache-2.0'],
+  ['eslint-plugin-security', '4.2.1', '2026-10-30', 'Apache-2.0'],
   ['actions/attest-build-provenance', 'v4.2.2', '2026-08-06', 'MIT'],
   ['slsa-framework/slsa-github-generator', 'v2.1.0', '2025-02-24', 'Apache-2.0'],
   // Workflow 11D (contracts-11d's pin, held here by fix-11d): the load harness's generator.
@@ -101,14 +101,14 @@ describe('eslint-plugin-security, the SAST plugin (C260.1; review F28)', () => {
     const manifest = JSON.parse(read('package.json')) as {
       devDependencies: Record<string, string>;
     };
-    expect(manifest.devDependencies['eslint-plugin-security']).toBe('4.2.0');
-    expect(manifest.devDependencies['eslint-plugin-regexp']).toBe('3.3.1');
+    expect(manifest.devDependencies['eslint-plugin-security']).toBe('4.2.1');
+    expect(manifest.devDependencies['eslint-plugin-regexp']).toBe('3.3.3');
   });
 
-  it('locks one version, the pinned 4.2.0, with its two dependencies', () => {
+  it('locks one version, the pinned 4.2.1, with its two dependencies', () => {
     const lock = read('pnpm-lock.yaml');
     expect(new Set(lock.match(/^ {2}eslint-plugin-security@[\d.]+/gm))).toEqual(
-      new Set(['  eslint-plugin-security@4.2.0']),
+      new Set(['  eslint-plugin-security@4.2.1']),
     );
     expect(lock).toMatch(/^ {2}safe-regex@2\.1\.1:/m);
     expect(lock).toMatch(/^ {2}regexp-tree@0\.1\.27:/m);

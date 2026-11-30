@@ -13,7 +13,8 @@ import { describe, expect, it } from 'vitest';
  *   the registry's OIDC exchange and signs provenance itself, so no npm CLI (Artistic-2.0, outside rule
  *   4's list) and no second Node are adopted.
  * - Node 22.23.4 and the two base images by digest (KP11-42), and next 16.4.5 with fast-uri 3.1.9
- *   and 4.2.3 (KP11-96), each past the advisories the H14 table lists.
+ *   and 4.2.3 (KP11-96), each past the advisories the H14 table lists. next has since moved to
+ *   16.4.6 (2026-11-09) with Dependabot's minor-and-patch group (2026-11-30).
  */
 const root = new URL('../../../', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
@@ -107,10 +108,10 @@ describe('the 11G tool pins and their rows (C258.3, C282; Q1, Q4, Q5, Q9)', () =
 });
 
 describe('the dependency review (KP11-42, KP11-96)', () => {
-  it('pins next 16.4.5 in the catalog and locks it alone, past its seven medium advisories', () => {
-    expect(read('pnpm-workspace.yaml')).toMatch(/^ {2}next: 16\.4\.5$/m);
-    expect(lockedVersions('next')).toEqual(['16.4.5']);
-    expect(licences()).toContain('| Next.js, React, react-dom | 16.4.5, 19.3.1, 19.3.1 |');
+  it('pins next 16.4.6 in the catalog and locks it alone, past its seven medium advisories', () => {
+    expect(read('pnpm-workspace.yaml')).toMatch(/^ {2}next: 16\.4\.6$/m);
+    expect(lockedVersions('next')).toEqual(['16.4.6']);
+    expect(licences()).toContain('| Next.js, React, react-dom | 16.4.6, 19.3.1, 19.3.1 |');
   });
 
   it.each([

@@ -107,7 +107,10 @@ export function readReportBulkCsv(type: ReportType, bytes: Uint8Array) {
   });
 }
 
-async function formOf(upload: ReportBulkUpload): Promise<{ templateId: string; file: File }> {
+/** A form's file part, as the platform's `FormData` types it (undici's `File`). */
+type FormFile = Exclude<ReturnType<FormData['get']>, string | null>;
+
+async function formOf(upload: ReportBulkUpload): Promise<{ templateId: string; file: FormFile }> {
   let form: FormData;
   try {
     const response = new Response(new Uint8Array(upload.body), {
@@ -120,7 +123,7 @@ async function formOf(upload: ReportBulkUpload): Promise<{ templateId: string; f
     throw new BadRequestError('The request body is not a multipart form.');
   }
   let templateId: string | null = null;
-  let file: File | null = null;
+  let file: FormFile | null = null;
   for (const [name, value] of form.entries()) {
     if (name === REPORT_BULK_FILE_FIELD && file === null && typeof value !== 'string') {
       file = value;

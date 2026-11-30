@@ -59,6 +59,8 @@ export function reportContext(options: ReportContextOptions): ReportRunContext &
 } {
   const logger = createCapturingLogger();
   const deps = {
+    // A report that reads no table never touches this stand-in; one that does passes `db`.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- a test double
     db: options.db ?? ({} as Db),
     clock: { now: () => REPORT_NOW },
     watchlists: TEST_WATCHLIST_SETTINGS,

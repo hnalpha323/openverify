@@ -53,7 +53,7 @@ async function readForm(body: Uint8Array, contentType: string): Promise<FormData
 async function uploadOfForm(body: Uint8Array, contentType: string): Promise<ImporterUpload> {
   const form = await readForm(body, contentType);
   const attributes: Record<string, string> = {};
-  let file: File | null = null;
+  let file: Exclude<ReturnType<FormData['get']>, string | null> | null = null;
   for (const [name, value] of form.entries()) {
     if (name === FILE_PART && file === null && typeof value !== 'string') {
       file = value;

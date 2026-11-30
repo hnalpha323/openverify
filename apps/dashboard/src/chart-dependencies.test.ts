@@ -17,8 +17,8 @@ const manifest = JSON.parse(read('apps/dashboard/package.json')) as {
 
 describe('the chart dependencies', () => {
   it.each([
-    ['d3-scale', '4.0.2'],
-    ['d3-shape', '3.2.0'],
+    ['d3-scale', '4.0.3'],
+    ['d3-shape', '3.2.1'],
     ['@types/d3-scale', '4.0.9'],
     ['@types/d3-shape', '3.2.0'],
   ])('pins %s %s in the catalog', (name, version) => {

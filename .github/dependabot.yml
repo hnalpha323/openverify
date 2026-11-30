@@ -52,6 +52,15 @@ updates:
       # not the newest Node.js. Move this with the runtime.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # PGlite 0.5 moved pgvector out of the package (no more '@electric-sql/pglite/vector') into
+      # a separate '@electric-sql/pglite-pgvector', which packages/db/src/testing.ts would need as a
+      # new dependency. Stay on 0.4.x until that dependency is adopted on purpose.
+      - dependency-name: '@electric-sql/pglite'
+        versions: ['>=0.5.0']
+      # The flow's ONNX Runtime pin (its WASM, loader and notices pinned by SHA-256, Eigen under
+      # P2) moves only by the owner's decision KP11-9 (docs/release/checklist.md).
+      - dependency-name: onnxruntime-web
+        versions: ['>=1.31.0']
     labels: [dependencies, javascript]
     commit-message:
       prefix: 'chore(deps)'

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = path.resolve(import.meta.dirname, '../../../..');
-const NODEMAILER = '10.1.6';
+const NODEMAILER = '10.6.0';
 
 function lockedVersions(name: string): string[] {
   const lock = readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8');

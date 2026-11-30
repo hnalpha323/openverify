@@ -138,7 +138,7 @@ Test and dev tooling (never shipped):
 | @electric-sql/pglite | 0.4.6 | Apache-2.0 (bundled PostgreSQL 17.5 and pgvector 0.8.1: PostgreSQL License) | In-memory Postgres for unit tests (`@openverify/db/testing`) | verified 2026-10-20 |
 | tsx | 4.23.15 | MIT | Runs the API and worker from source (`dev:*`, `seed:dev`, `db:migrate`, e2e) | verified 2026-10-20 |
 | drizzle-kit | 0.31.11 | MIT | Migration generation | verified 2026-10-20 |
-| jsdom, Testing Library | 29.1.1, 16.3.3 (react) | MIT | Component tests | verified 2026-10-20 |
+| jsdom, Testing Library | 31.0.1, 16.3.3 (react) | MIT | Component tests. jsdom 31 brings bcp-47 2.1.2, bcp-47-match 2.0.3, is-alphabetical, is-alphanumerical and is-decimal 2.0.1 and parse5-parser-stream 8.1.1 (MIT) and entities 9.0.0 (BSD-2-Clause), and no longer needs css-tree, mdn-data, bidi-js or the @asamuzakjp and @csstools CSS packages | verified 2026-10-20; jsdom 31.0.1 (2026-11-13) on 2026-11-30 (Dependabot #28) |
 | Robolectric | 4.17 | MIT | Android JVM UI tests (`openverify-sdk`; `demo-app` since Workflow 2C) | verified 2026-10-20 (POM) |
 | MockWebServer (`mockwebserver3`), kotlinx-coroutines-test, androidx.test (`core-ktx`, `junit-ktx`, `runner`, `rules`) | 5.4.0, 1.11.0, 1.7.0 / 1.3.0 | Apache-2.0 | Android tests (`demo-app` uses `core-ktx` and Compose `ui-test` since Workflow 2C) | verified 2026-10-20 (POM) |
 
@@ -299,7 +299,7 @@ Added once, in Stage 1a, through the pnpm catalog, so no Stage 2 or 3 agent chan
 | mmdb-lib | 3.0.5 (2026-11-09) | MIT, no dependencies | npm | Runtime, `packages/signals/network`: reads DB-IP's Lite MMDB snapshots, synced by the operator (C92.3, ADR 0006) | verified 2026-10-30 |
 | lean-qr | 2.7.4 (2026-09-07) | MIT ("Copyright (c) 2021-2025 David Evans") | npm | Runtime, `apps/flow`: the device handoff QR, drawn locally (C96.5). Chosen by flow-handoff's measurement (decision 24): +3,557 B gzipped in the flow bundle, against uqr 0.1.3 +3,795 B and qrcode 1.5.4 +9,501 B; integration-7a removed those two from the flow (qrcode stays the dashboard's, §2.1.2) | verified 2026-10-30 |
 | esbuild | 0.28.2 (2026-08-08; already locked through Vite) | MIT | npm | Test only, `packages/signals`: the collector's size test bundles the browser entry inside the test (`esbuild.build`, `write: false`) and gzips it against 4,096 B (C94.1, F19) | verified 2026-10-30 |
-| jsdom | 29.1.1 (§2.1.1, now through the catalog) | MIT | npm | Test only: the collector's DOM tests in `packages/signals`, beside the flow, dashboard and ui component tests | verified 2026-10-30 |
+| jsdom | 31.0.1 (§2.1.1, now through the catalog; from 29.1.1 on 2026-11-30, Dependabot #28) | MIT | npm | Test only: the collector's DOM tests in `packages/signals`, beside the flow, dashboard and ui component tests | verified 2026-10-30 |
 
 ### 2.1.12 Added in Phase 7 (Workflow 7B Stage 1a, `contracts-7b`)
 

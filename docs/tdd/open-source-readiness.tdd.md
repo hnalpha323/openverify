@@ -18,7 +18,7 @@ The repository was public with its license, Code of Conduct, issue forms and pri
 
 ```
 $ bash infra/tests/codeql-workflow.test.sh
-FAIL - no other workflow or action uses github/codeql-action (['.github\workflows\scorecard.yml'])
+FAIL - no other workflow or action uses github/codeql-action (['.github\\workflows\\scorecard.yml'])
 # 92 passed, 1 failed, 2 skipped
 ```
 
@@ -51,4 +51,4 @@ The two skips are actionlint and zizmor, not installed on this Windows host; CI'
 
 ## Repository settings (outside git)
 
-Applied with `gh api` after the pull request merged, recorded here so the state can be checked: a ruleset on `main` (pull request required, the CI jobs required, conversations resolved, no force-push, no deletion; repository admins may bypass through a pull request only), a ruleset protecting `v*` tags, Dependabot security updates on, secret scanning's non-provider patterns on, auto-merge allowed, "update branch" offered, and head branches deleted after merge.
+Applied with `gh api` after the pull request merged, recorded here so the state can be checked: a ruleset on `main` (pull request required, the CI jobs required, conversations resolved, no force-push, no deletion; repository admins may bypass through a pull request only), a ruleset protecting `v*` tags, Dependabot security updates on, auto-merge allowed, "update branch" offered, sign-off required on web commits, and head branches deleted after merge. Secret scanning's non-provider patterns and validity checks were requested too but stay off: they need GitHub Secret Protection, which this repository does not have (secret scanning and push protection were already on).

@@ -38,10 +38,11 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 **The verification flow** (hosted on a phone; embedded and inline work the same way)
 
 <p align="center">
-  <img src="docs/assets/screenshots/flow-consent.png" alt="The flow's consent screen" width="22%">
-  <img src="docs/assets/screenshots/flow-government-id.png" alt="Photographing the front of an ID" width="22%">
-  <img src="docs/assets/screenshots/flow-selfie.png" alt="The selfie step with its oval guide" width="22%">
-  <img src="docs/assets/screenshots/flow-complete.png" alt="Verification submitted" width="22%">
+  <img src="docs/assets/screenshots/flow-consent.png" alt="The flow's consent screen" width="18%">
+  <img src="docs/assets/screenshots/flow-government-id.png" alt="Photographing the front of an ID" width="18%">
+  <img src="docs/assets/screenshots/flow-selfie.png" alt="The selfie step with its oval guide" width="18%">
+  <img src="docs/assets/screenshots/flow-location.png" alt="The optional location step, after the person shared their location" width="18%">
+  <img src="docs/assets/screenshots/flow-complete.png" alt="Verification submitted" width="18%">
 </p>
 
 **The operator console**
@@ -54,6 +55,10 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 <tr>
 <td width="50%"><img src="docs/assets/screenshots/dashboard-workflow-editor.png" alt="The workflow editor with its outline and canvas"><br><sub>The workflow editor</sub></td>
 <td width="50%"><img src="docs/assets/screenshots/dashboard-graph.png" alt="The graph explorer linking accounts by shared email, phone and address"><br><sub>The graph explorer</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/screenshots/dashboard-inquiry-signals.png" alt="An inquiry's combined signals: GPS to IP distance, time zone and language checks, each with its evidence and thresholds"><br><sub>Fraud signals, each with its evidence and thresholds</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/dashboard-signal-settings.png" alt="A template's signal configuration with the Collect device location switch turned on"><br><sub>Location collection, opt-in per template</sub></td>
 </tr>
 </table>
 

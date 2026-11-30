@@ -1,0 +1,147 @@
+# The README screenshots (docs/assets/screenshots/), taken by the opt-in Playwright spec
+# e2e/tests/docs-screenshots.spec.ts on the e2e stack's synthetic data, quantized as
+# docs/tdd/release-docs-screenshots.tdd.md describes and uploaded as the artifact
+# `docs-screenshots`. Nothing is committed from here: a maintainer reads the PNGs and commits them.
+# The setup is the `e2e` job's of ci.yml (same pins, caches and fetches); the spec runs alone on a
+# reusable stack, as its header describes.
+name: docs-screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - e2e/tests/docs-screenshots.spec.ts
+      - e2e/tests/support/**
+      - .github/workflows/docs-screenshots.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  screenshots:
+    name: docs-screenshots (the README screenshots on the e2e stack)
+    runs-on: ubuntu-latest
+    # The e2e job's installs and fixtures (about 20 minutes cold), the build, the stack (up to 25)
+    # and the spec's own 15-minute budget.
+    timeout-minutes: 75
+    env:
+      UV_LOCKED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-pnpm
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: '0.13.7'
+          checksum: c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83
+          working-directory: services/vision
+          enable-cache: true
+          cache-dependency-glob: services/vision/uv.lock
+      - name: Pull the compose infrastructure images
+        run: >-
+          docker compose -f infra/docker-compose.yml --env-file .env.example
+          pull postgres redis objectstore objectstore-init mailpit
+      - name: Cache the model weights
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            models/*.onnx
+            models/*.yml
+            models/*.obj
+          key: models-v3-${{ hashFiles('models/manifest.json') }}
+      - name: Fetch every model in models/manifest.json (pinned SHA-256)
+        run: python3 scripts/fetch_models.py
+      - name: Cache the data files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            data/*
+            !data/manifest.json
+            !data/malicious-feeds.json
+          key: data-v1-${{ hashFiles('data/manifest.json') }}
+      - name: Fetch every data file in data/manifest.json (pinned SHA-256)
+        run: python3 scripts/fetch_data.py
+      - name: Cache the federal forms
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fixtures/generated/federal-forms
+          key: federal-forms-v1-${{ hashFiles('fixtures/manifest.json') }}
+      - name: Fetch the public-domain test faces and the federal forms (pinned SHA-256)
+        run: python3 scripts/fetch_fixtures.py
+      - name: Generate the synthetic fixtures (ID, camera clips, proof of address, chip portrait)
+        working-directory: services/vision
+        run: |
+          uv sync --locked
+          uv run python tools/make_synthetic_fixtures.py
+      - name: Cache the Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium for Playwright
+        run: pnpm --filter @openverify/e2e exec playwright install --with-deps chromium
+      - name: Build the packages the e2e stack runs
+        run: pnpm turbo run build --filter=@openverify/e2e^...
+      - name: Start the e2e stack
+        run: pnpm --filter @openverify/e2e e2e:stack:up
+      - name: Take the screenshots
+        env:
+          OPENVERIFY_DOCS_SCREENSHOTS: '1'
+          OPENVERIFY_E2E_REUSE_STACK: '1'
+        run: >-
+          pnpm --filter @openverify/e2e exec playwright test --project=chromium
+          tests/docs-screenshots.spec.ts
+      - name: Stop the e2e stack
+        if: ${{ always() }}
+        run: pnpm --filter @openverify/e2e e2e:stack:down
+      # docs/tdd/release-docs-screenshots.tdd.md: 256 colours, median cut, no dither, Pillow 11.3.0.
+      - name: Optimise the PNGs (256 colours, Pillow 11.3.0)
+        env:
+          UV_LOCKED: '0'
+        run: |
+          uv run --no-project --with pillow==11.3.0 python -I - docs/assets/screenshots <<'PY'
+          import pathlib
+          import sys
+
+          from PIL import Image
+
+          total = 0
+          for path in sorted(pathlib.Path(sys.argv[1]).glob("*.png")):
+              with Image.open(path) as image:
+                  quantized = image.convert("RGB").quantize(
+                      colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+                  )
+              quantized.save(path, optimize=True)
+              size = path.stat().st_size
+              total += size
+              print(f"{path.name}: {quantized.size[0]}x{quantized.size[1]}, {size:,} bytes")
+          print(f"{total:,} bytes in all")
+          PY
+      - name: Upload the screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-screenshots
+          path: docs/assets/screenshots/
+          if-no-files-found: error
+          retention-days: 14
+      # As in ci.yml's e2e job: service logs carry no credentials; a failure trace can hold this
+      # run's throwaway session tokens, whose stack is gone after the stop step.
+      - name: Upload service logs, traces and the Playwright report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-screenshots-e2e-artifacts
+          path: e2e/.artifacts/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

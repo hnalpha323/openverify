@@ -72,7 +72,7 @@ catalog:
   # catalog takes that one: a single cron-parser in the lockfile.
   bullmq: 6.7.6
   # Recurring triggers (C118.4): packages/workflow-engine; temporal-polyfill for the DST rules.
-  cron-parser: 5.10.4
+  cron-parser: 5.10.6
   temporal-polyfill: 1.0.8
   # Evaluate Code (C123.1): the core and one release variant, never asyncify or quickjs-ng.
   quickjs-emscripten-core: 0.32.0

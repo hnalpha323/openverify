@@ -14,7 +14,7 @@ dependencies = [
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.0",
     "pypdf==6.21.4",
-    "pypdfium2==5.14.0",
+    "pypdfium2==5.15.2",
     "python-multipart>=0.0.32",
     "uvicorn[standard]>=0.54.0",
     "zxing-cpp==3.1.1",
@@ -28,7 +28,7 @@ build-backend = "uv_build"
 dev = [
     "httpx>=0.28.1",
     "httpx2>=2.15.1",
-    "imageio==2.38.0",
+    "imageio==2.38.1",
     "iso3166==3.0.0",
     "mypy>=2.4.0",
     "pdf417gen==0.8.1",
@@ -36,7 +36,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.1",
     "scikit-image==0.26.0",
-    "tifffile==2026.9.20",
+    "tifffile==2026.11.12",
 ]
 
 [tool.uv]

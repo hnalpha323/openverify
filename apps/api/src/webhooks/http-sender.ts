@@ -50,7 +50,7 @@ export type Resolver = (hostname: string) => Promise<ResolvedAddress[]>;
 
 /** The system resolver (`getaddrinfo`, so `/etc/hosts` applies), all addresses. */
 export const systemResolver: Resolver = async (hostname) =>
-  (await dnsLookup(hostname, { all: true, verbatim: true })).map(({ address, family }) => ({
+  (await dnsLookup(hostname, { all: true, order: 'verbatim' })).map(({ address, family }) => ({
     address,
     family,
   }));

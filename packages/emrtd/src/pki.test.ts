@@ -225,7 +225,8 @@ describe('parseCrl and verifyCrlSignature (C62.7)', () => {
     expect(codeOf(() => parseCrl(sequence(integer(1))))).toBe('parseCrl: chip_data_malformed');
   });
 
-  // Workflow 5C review P002: a re-tagged string makes asn1js throw its own RangeError.
+  // Workflow 5C review P002: a re-tagged string made asn1js 3 throw its own RangeError (asn1js 4
+  // answers a decode error); either way the CRL is malformed.
   it('refuses a CRL whose issuer country is a UniversalString of two bytes', () => {
     const { csca } = pki();
     const hex = toHex(buildCrl({ issuer: csca, now }));

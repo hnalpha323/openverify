@@ -405,7 +405,8 @@ describe('verifyPassiveAuthentication: not established is review, never broken (
     }
   });
 
-  // Workflow 5C review P002: a SOD asn1js throws on is malformed chip data (review), not a crash.
+  // Workflow 5C review P002: a SOD asn1js cannot decode (asn1js 3 threw on it) is malformed chip
+  // data (review), not a crash.
   it('answers chip_data_malformed for a SOD holding a BMPString of odd length', () => {
     expect(
       verify({ sod: fromHex('77051e03414243'), dataGroups: {} }, { anchors: [], crls: [] }),

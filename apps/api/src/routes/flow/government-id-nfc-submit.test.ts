@@ -307,8 +307,9 @@ describe('the government-id-nfc submit (C62.5)', () => {
     expect(response.statusCode).toBe(202);
   });
 
-  // Workflow 5C review P002: asn1js throws its own RangeError on a BMPString of odd length; the
-  // guard must see chip_data_malformed and leave the SOD to the job, never answer 500.
+  // Workflow 5C review P002: asn1js 3 threw its own RangeError on a BMPString of odd length (asn1js
+  // 4 answers a decode error); the guard must see chip_data_malformed and leave the SOD to the job,
+  // never answer 500.
   it('submits a SOD whose string asn1js cannot decode, for the job to judge', async () => {
     const chip = testChip({ now: T0 });
     const flow = await chipFlow();

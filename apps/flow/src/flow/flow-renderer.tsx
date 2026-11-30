@@ -34,6 +34,8 @@ import { SilentStep } from '../steps/silent-step';
 import { NfcStep } from '../steps/nfc/nfc-step';
 import { UnsupportedStep } from '../steps/unsupported-step';
 import { VerificationCaptureStep } from '../steps/verification-capture-step';
+import { flowProgress } from '../identity/flow-progress';
+import { ReportFlowProgressContext } from '../identity/flow-progress-context';
 import { useApplySessionTheme } from '../theme/session-theme';
 import { resolveFlowPosition, type FlowPosition } from './flow-position';
 import { locationAnswered, rememberLocationAnswered } from './location-answered';
@@ -242,6 +244,21 @@ export function FlowRenderer({ client: rawClient, inquiryId }: FlowRendererProps
     key = `final:${final}`;
   }
   const session = state.status === 'ready' ? state.session : null;
+  // The header's tile progress (the security-printing identity): only while a step is shown.
+  const reportProgress = use(ReportFlowProgressContext);
+  const progress = useMemo(
+    () => (session === null || final !== null || stopped ? null : flowProgress(session, position)),
+    [session, final, stopped, position],
+  );
+  useEffect(() => {
+    reportProgress(progress);
+  }, [reportProgress, progress]);
+  useEffect(
+    () => () => {
+      reportProgress(null);
+    },
+    [reportProgress],
+  );
   const language = i18n.resolvedLanguage ?? i18n.language;
   // C162.5: a copy key's text through the fallbacks, never a raw key.
   const copy = useCallback(

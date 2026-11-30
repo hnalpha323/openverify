@@ -1,1 +1,53 @@
 @import '@openverify/ui/styles.css';
+
+/*
+ * The flow's security-printing pieces that utilities cannot say on their own (`src/identity/`).
+ * Colours come only from the theme tokens and the decorative accents (`--ov-*`), so an operator's
+ * theme set restyles all of it. No inline styles anywhere (the Content-Security-Policy).
+ */
+
+@layer components {
+  /* A viewfinder's frame dims everything around it with one oversized shadow. */
+  .ov-scrim {
+    box-shadow: 0 0 0 9999px color-mix(in srgb, var(--ov-stage) 58%, transparent);
+  }
+}
+
+/*
+ * Arabic is cursive: letter-spacing breaks its joins, and monospace faces carry no Arabic, so the
+ * micro-labels' tracking and mono type stand down in it. Unlayered, so it wins over the utilities;
+ * what is explicitly left to right (the MRZ, the progress count) keeps its own.
+ */
+:lang(ar):not([dir='ltr'], [dir='ltr'] *) {
+  letter-spacing: normal;
+}
+
+:lang(ar).font-mono:not([dir='ltr'], [dir='ltr'] *) {
+  font-family: var(--font-sans);
+}
+
+/*
+ * The completion stamp lands once, rotating into place (only under `motion-safe:`). It animates the
+ * individual `rotate` and `scale` properties, which Tailwind's `-rotate-6` sets at rest.
+ */
+@keyframes ov-stamp {
+  0% {
+    opacity: 0;
+    rotate: -18deg;
+    scale: 1.8;
+  }
+  55% {
+    opacity: 1;
+    rotate: -5deg;
+    scale: 0.95;
+  }
+  75% {
+    rotate: -6.5deg;
+    scale: 1.02;
+  }
+  100% {
+    opacity: 0.9;
+    rotate: -6deg;
+    scale: 1;
+  }
+}

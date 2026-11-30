@@ -13,7 +13,7 @@ dependencies = [
     "pillow>=13.0.0",
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.0",
-    "pypdf==6.21.4",
+    "pypdf==7.1.0",
     "pypdfium2==5.14.0",
     "python-multipart>=0.0.32",
     "uvicorn[standard]>=0.54.0",

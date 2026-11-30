@@ -61,6 +61,9 @@ updates:
       # P2) moves only by the owner's decision KP11-9 (docs/release/checklist.md).
       - dependency-name: onnxruntime-web
         versions: ['>=1.31.0']
+      # bullmq pins cron-parser exactly, and the catalog takes that version (one cron-parser in the
+      # lockfile, pinned by packages/workflow-engine's dependency test). It moves with bullmq.
+      - dependency-name: cron-parser
     labels: [dependencies, javascript]
     commit-message:
       prefix: 'chore(deps)'

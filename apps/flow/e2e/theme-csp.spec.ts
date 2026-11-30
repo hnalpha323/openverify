@@ -238,7 +238,9 @@ test('shows the built-in dark palette for style-variant=dark with no theme set',
   await expect(page.locator('html')).toHaveAttribute('data-openverify-variant', 'dark');
   expect(await token(page, '--color-surface')).toBe(BUILTIN_PALETTES.dark.surface);
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe('rgb(3, 7, 18)');
+  // The page is the dark palette's canvas (`#0d121b`, the security-printing identity's UV-lamp navy).
+  expect(background).toBe('rgb(13, 18, 27)');
+  expect(BUILTIN_PALETTES.dark.canvas).toBe('#0d121b');
   await expectNoViolationBeyondBaseline(page, baseURL, violations);
 });
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later: the launch screen in the identity's colours, with the demo's mark. -->
+    <style name="Theme.OpenVerifyDemo" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/demo_canvas</item>
+        <item name="android:windowSplashScreenBackground">@color/demo_ink</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

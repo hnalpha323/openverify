@@ -46,3 +46,13 @@ Without `OPENVERIFY_DOCS_SCREENSHOTS=1` the describe's `test.skip` skips the tes
 
 - The workflow editor's and the flow builder's canvases draw each branch label as a black bar (`dashboard-workflow-editor.png`, `dashboard-flow-builder.png`): the edge label's background, not the shot's style. Left for the console's owners.
 - A full `playwright test --list` without a stack fails at `tests/ui-analytics.spec.ts:27` (`readStackInfo()` at module load); unrelated to this spec.
+
+## The new visual identity (2026-11-30)
+
+The spec gained a shot of the consent screen in Arabic (`flow-consent-ar`), on a template published with `en` and `ar`
+enabled, as `flow-arabic.spec.ts` does. RED: the first run on the pull request refused the draft
+(`/data/attributes/verification-config`, "expected object, received undefined"), because the template had no
+verification configuration. GREEN: with the same consent, email and completion steps and email configuration as
+`flow-arabic.spec.ts`, run 46455134161 of `docs-screenshots` passed and produced all 21 PNGs. The flow and console
+shots in `docs/assets/screenshots/` come from that run. The six `android-*` shots were taken on a Pixel 9 against a local
+sandbox, cropped of the status and gesture bars, and optimised by the same run.

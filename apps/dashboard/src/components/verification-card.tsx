@@ -34,6 +34,7 @@ import { VerificationStatusBadge } from './status-badge';
 import { Timestamp } from './timestamp';
 import { FileShownInEvidence, NonImageFile, isImageFile } from './verification-file';
 import { VerificationImage, type VerificationMedia } from './verification-image';
+import { Microtext } from './brand/microtext';
 
 export interface VerificationCardProps {
   readonly verification: VerificationResource;
@@ -58,10 +59,13 @@ export interface VerificationCardProps {
   readonly referenceFiles?: readonly FileResource[] | undefined;
 }
 
+/** The file kinds that are a side of an identity document, framed in the ID-1 format. */
+const DOCUMENT_SIDES: ReadonlySet<string> = new Set(['front', 'back']);
+
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <h4 className="text-base font-semibold">{title}</h4>
+      <h4 className="micro-label">{title}</h4>
       {children}
     </div>
   );
@@ -167,6 +171,7 @@ function FileSection({
                     alt={`${label}, ${kind.toLowerCase()}`}
                     media={media}
                     caption={kind}
+                    frame={DOCUMENT_SIDES.has(file.attributes.kind) ? 'id-1' : undefined}
                   />
                 ) : (
                   <NonImageFile
@@ -232,9 +237,9 @@ export function VerificationCard({
   const { checks } = verification.attributes;
 
   return (
-    <Card title={label} headingLevel={3} className="flex flex-col gap-5">
+    <Card title={label} headingLevel={3} className="flex flex-col gap-5 overflow-hidden pb-0">
       <RejectedHandoffNote verification={verification} />
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="Status">
           <VerificationStatusBadge status={verification.attributes.status} />
         </Detail>
@@ -266,7 +271,7 @@ export function VerificationCard({
       </dl>
 
       <div className="flex flex-col gap-2">
-        <h4 className="text-base font-semibold">Checks</h4>
+        <h4 className="micro-label">Checks</h4>
         {!showChecks ? (
           <p className="text-sm text-ink-muted">
             Check details need the <code className="font-mono text-xs">verifications:read</code>{' '}
@@ -315,6 +320,7 @@ export function VerificationCard({
           shownInEvidence={evidencePreviewOf(verification, files)?.id}
         />
       )}
+      <Microtext className="-mx-6 mt-1" />
     </Card>
   );
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The security-printing identity's canvas tokens, for the window behind the demo's first frame. -->
+    <color name="demo_canvas">#EEF1F6</color>
+    <color name="demo_ink">#0D121B</color>
+</resources>

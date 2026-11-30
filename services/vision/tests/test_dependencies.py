@@ -49,7 +49,7 @@ def test_scikit_image_is_a_pinned_dev_only_test_oracle() -> None:
     # C41 (research §7): scikit-image's SSIM is the test oracle of our own OpenCV SSIM. It and
     # the two helpers it pulls are pinned at versions at least 14 days old, and never shipped.
     dev = _pyproject()["dependency-groups"]["dev"]
-    for pin in ("scikit-image==0.26.0", "imageio==2.38.0", "tifffile==2026.9.20"):
+    for pin in ("scikit-image==0.26.0", "imageio==2.38.2", "tifffile==2026.11.12"):
         assert pin in dev
     runtime = " ".join(_pyproject()["project"]["dependencies"])
     assert "scikit-image" not in runtime
@@ -57,8 +57,8 @@ def test_scikit_image_is_a_pinned_dev_only_test_oracle() -> None:
     locked = _locked_versions()
     assert (locked["scikit-image"], locked["imageio"], locked["tifffile"]) == (
         "0.26.0",
-        "2.38.0",
-        "2026.9.20",
+        "2.38.2",
+        "2026.11.12",
     )
 
 

@@ -26,3 +26,14 @@ describe('SandboxBanner (C19)', () => {
     expect(screen.getByRole('note', { name: 'Entorno de pruebas' })).toBeVisible();
   });
 });
+
+describe('SandboxBanner: the security-printing identity', () => {
+  it('is a specimen strip drawn with the theme tokens, with a decorative hatch', () => {
+    renderWithI18n(<SandboxBanner />);
+
+    const banner = screen.getByRole('note', { name: en.sandbox.label });
+    expect(banner.className).not.toMatch(/amber|yellow/);
+    expect(banner).toHaveClass('border-dashed', 'bg-surface', 'text-ink');
+    expect(banner.querySelector('[data-ornament="hatch"]')).toHaveAttribute('aria-hidden', 'true');
+  });
+});

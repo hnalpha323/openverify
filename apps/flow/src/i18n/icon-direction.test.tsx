@@ -54,6 +54,11 @@ describe('the direction rule for icons (C161.3)', () => {
     expect(iconDirectionClass('logo')).toBe('');
   });
 
+  it('never mirrors the security-printing ornaments, which are symmetric line-work', () => {
+    expect(isMirroredIcon('ornament')).toBe(false);
+    expect(iconDirectionClass('ornament')).toBe('');
+  });
+
   it('never mirrors the QR code, whose modules are data', () => {
     expect(iconDirectionClass('qr-code')).toBe('');
   });

@@ -45,7 +45,7 @@ function StageBadge({ stage }: { readonly stage: CheckStage | undefined }) {
     <span
       data-stage={stage}
       // Outlined, unlike every status badge, so it reads as a label of the check, not a result.
-      className="inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink ring-1 ring-control ring-inset"
+      className="inline-flex items-center rounded-sm border border-control bg-surface px-1.5 py-px text-xs font-medium whitespace-nowrap text-ink"
     >
       {stage === 'beta' ? 'Beta' : 'Sunset'}
     </span>
@@ -326,7 +326,7 @@ function ReviewNote({ checks }: { readonly checks: readonly VerificationCheck[] 
     <div
       role="note"
       aria-label="Why it needs review"
-      className="rounded-lg border border-violet-300 bg-violet-50 p-3 text-sm text-violet-900"
+      className="rounded-md border border-line border-s-4 border-s-stamp bg-surface p-3 text-sm text-ink"
     >
       {checks.length === 0 ? (
         <p>A required check has no result.</p>

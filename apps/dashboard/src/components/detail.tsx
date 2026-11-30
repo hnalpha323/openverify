@@ -10,8 +10,8 @@ export function Detail({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium text-ink-muted">{term}</dt>
-      <dd className="text-sm break-words">{children}</dd>
+      <dt className="micro-label">{term}</dt>
+      <dd className="text-sm break-words text-ink">{children}</dd>
     </div>
   );
 }

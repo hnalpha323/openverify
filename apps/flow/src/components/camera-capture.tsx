@@ -6,6 +6,7 @@ import { stopStream, type CameraErrorCode } from '../lib/camera-permission';
 import { documentCameraConstraints, maximizeResolution } from '../lib/document-photo';
 import type { PhotoCheck } from '../lib/photo-check';
 import { reportCaptureCamera } from '../signals/camera-facts';
+import { Viewfinder } from '../identity/viewfinder';
 
 export type CaptureGuideShape = 'document' | 'face';
 
@@ -45,45 +46,6 @@ function cameraConstraints(
     audio: false,
     video: { facingMode: { ideal: facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
   };
-}
-
-// The guide dims everything outside the frame with one oversized shadow (no inline styles,
-// which the Content-Security-Policy would block).
-const GUIDE_CLASSES: Record<CaptureGuideShape, string> = {
-  document: 'aspect-[86/54] w-[85%] rounded-xl',
-  face: 'aspect-[3/4] h-[78%] rounded-[50%]',
-};
-
-function CaptureGuide({
-  shape,
-  barcode,
-}: {
-  readonly shape: CaptureGuideShape;
-  readonly barcode: boolean;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      data-guide={shape}
-      className="pointer-events-none absolute inset-0 flex items-center justify-center"
-    >
-      <div
-        className={cx(
-          'relative border-4 border-white/90 shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]',
-          GUIDE_CLASSES[shape],
-        )}
-      >
-        {/* Phase 12A F4: where a licence's PDF417 usually lies, across the lower half. */}
-        {barcode && (
-          <div
-            aria-hidden="true"
-            data-guide-band="barcode"
-            className="absolute inset-x-[6%] top-[42%] bottom-[12%] rounded-sm border-2 border-dashed border-white/80"
-          />
-        )}
-      </div>
-    </div>
-  );
 }
 
 /** A live camera preview with a framing guide and a shutter button. */
@@ -197,9 +159,11 @@ export function CameraCapture({
 
   return (
     <div className="flex flex-col gap-4">
-      <div
+      <Viewfinder
         ref={viewRef}
-        className="relative aspect-[3/4] overflow-hidden rounded-xl bg-black sm:aspect-[4/3]"
+        shape={guide}
+        barcode={barcode}
+        className="aspect-[3/4] sm:aspect-[4/3]"
       >
         <video
           ref={videoRef}
@@ -213,8 +177,7 @@ export function CameraCapture({
           }}
           className={cx('size-full object-contain', mirrored && '-scale-x-100')}
         />
-        <CaptureGuide shape={guide} barcode={barcode} />
-      </div>
+      </Viewfinder>
       {barcode && <p className="text-sm font-medium">{t('capture.barcodeHint')}</p>}
       {/* Stays mounted so screen readers hear each change: starting, then ready to capture. */}
       <p role="status" className={camera.status === 'starting' ? undefined : 'sr-only'}>

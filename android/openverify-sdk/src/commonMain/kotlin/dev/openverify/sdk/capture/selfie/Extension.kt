@@ -6,8 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import dev.openverify.sdk.ui.theme.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -177,7 +176,7 @@ internal fun SelfieCaptureExtension(window: SelfieCaptureWindow?, onExtend: () -
     if (left <= Duration.ZERO && outcome != SelfieExtensionOutcome.ALREADY_SENT) return
     Box(modifier = modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.TopCenter) {
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 4.dp,
             modifier = Modifier.fillMaxWidth(),

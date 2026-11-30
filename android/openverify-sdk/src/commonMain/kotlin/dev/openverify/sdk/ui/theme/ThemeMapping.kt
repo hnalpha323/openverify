@@ -258,23 +258,24 @@ internal fun themeVariantOf(mode: String?, hasDarkPalette: Boolean, appearance: 
 /**
  * C198.2: Phase 9's built-in light and dark palettes (`BUILTIN_PALETTES`, the hex tokens of
  * `packages/ui/src/styles.css`), the SDK's defaults, so web and Android start from the same
- * colours. `ThemeMappingTest` holds them to `contracts/fixtures/theme/builtin-palettes.json`.
+ * colours: the security-printing identity's (light: security paper in daylight, cobalt ink; dark:
+ * the same document under an inspection lamp). `ThemeMappingTest` holds them to `contracts/fixtures/theme/builtin-palettes.json`.
  */
 internal val BUILTIN_PALETTES: Map<ThemeVariant, ThemePalette> = mapOf(
     ThemeVariant.LIGHT to ThemePalette.of(
         mapOf(
-            "primary" to "#1447e6", "primary-hover" to "#193cb8", "on-primary" to "#ffffff",
-            "danger" to "#c10007", "danger-hover" to "#9f0712", "surface" to "#ffffff",
-            "canvas" to "#f9fafb", "ink" to "#101828", "ink-muted" to "#4a5565",
-            "line" to "#d1d5dc", "control" to "#6a7282", "focus" to "#000000",
+            "primary" to "#3354cc", "primary-hover" to "#24399a", "on-primary" to "#ffffff",
+            "danger" to "#b0212d", "danger-hover" to "#8c1a24", "surface" to "#fbfcfe",
+            "canvas" to "#eef1f6", "ink" to "#131a29", "ink-muted" to "#47526a",
+            "line" to "#d3d9e4", "control" to "#6b768d", "focus" to "#000000",
         ),
     )!!,
     ThemeVariant.DARK to ThemePalette.of(
         mapOf(
-            "primary" to "#3b8bff", "primary-hover" to "#8ec5ff", "on-primary" to "#030712",
-            "danger" to "#ff6467", "danger-hover" to "#ffa2a2", "surface" to "#101828",
-            "canvas" to "#030712", "ink" to "#f9fafb", "ink-muted" to "#99a1af",
-            "line" to "#364153", "control" to "#6a7282", "focus" to "#ffffff",
+            "primary" to "#6a83ef", "primary-hover" to "#93a7f6", "on-primary" to "#0d121b",
+            "danger" to "#ff8f85", "danger-hover" to "#ffb4ac", "surface" to "#141b27",
+            "canvas" to "#0d121b", "ink" to "#e4e9f2", "ink-muted" to "#a6b0c3",
+            "line" to "#253043", "control" to "#7884a0", "focus" to "#ffffff",
         ),
     )!!,
 )

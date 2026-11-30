@@ -321,7 +321,7 @@ async function scanValkey(redis: Redis): Promise<string[]> {
     } else if (type === 'set') {
       values.push(await redis.smembers(key));
     } else if (type === 'zset') {
-      values.push(await redis.zrange(key, 0, -1));
+      values.push(await redis.zrange(key, '0', '-1'));
     }
     if (found(JSON.stringify(values)).length > 0) {
       hits.push(key);

@@ -5,7 +5,12 @@
  * shards never run it.
  *
  * Every photo of a person (the fake camera's public-domain clip, the ID portrait, the selfie
- * frames in the console) is blurred before a shot, and no shot shows a key or a token.
+ * frames in the console) is blurred before a shot, and no shot shows a key or a token. The
+ * location shots use a fictional device position near the sandbox network's "Example City"
+ * (203.0.113.0/25, in the open Pacific) and a session from a documentation address of that range.
+ *
+ * CI: the workflow .github/workflows/docs-screenshots.yml runs these steps on a dispatch (or on a
+ * pull request that changes this spec) and uploads the optimised PNGs as `docs-screenshots`.
  *
  * Regenerate (from the repository root, one step per lock hold):
  *
@@ -19,6 +24,11 @@
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import {
+  DEFAULT_EMAIL_ADDRESS_CHECKS,
+  type ListConfig,
+  type SignalConfig,
+} from '@openverify/contracts';
 import type { OpenVerifyClient } from '@openverify/node';
 import {
   type Browser,
@@ -33,6 +43,10 @@ import { readStackInfo, type StackInfo } from '../src/stack-info.js';
 import { publishedCaseTemplate } from './support/cases.js';
 import { archiveBuilderDraft, builderDraft } from './support/ui-flow-builder.js';
 import { fakeCameraArgs, giveConsent, selfieAnnouncement, takeSelfie } from './support/flow.js';
+import { consentStep, publishV2, startV2Inquiry } from './support/flow-v2.js';
+import { presentAddress } from './support/network.js';
+import { typeConfig } from './support/phase5.js';
+import { databaseDraft, databaseTemplate, enterDatabaseRecord } from './support/ui-signals.js';
 import {
   accountFieldTemplate,
   completedQuery,
@@ -106,14 +120,40 @@ async function hideListControls(page: Page, filterForm: string): Promise<void> {
   }
 }
 
-async function phoneContext(browser: Browser, dark = false): Promise<BrowserContext> {
+/**
+ * A fictional device position a few kilometres from the sandbox network's "Example City"
+ * (-30, -140: open ocean), so the console compares it with the session's documentation address.
+ */
+const DEVICE_POSITION = { latitude: -30.0213, longitude: -140.0468, accuracy: 35 } as const;
+/** A documentation address of 203.0.113.0/25, the sandbox range whose city is "Example City". */
+const SESSION_ADDRESS = '203.0.113.42';
+const NO_LIST_SCREENING: ListConfig = { screen: [], 'on-list-match': 'none' };
+const LOCATION_SIGNALS: SignalConfig = { collect: 'default', 'collect-location': true };
+
+/** Scrolls so `target` starts `offset` pixels below the top of the viewport. */
+async function scrollBelowTop(target: Locator, offset: number): Promise<void> {
+  await target.evaluate((element, gap) => {
+    window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - gap);
+  }, offset);
+}
+
+async function phoneContext(
+  browser: Browser,
+  options: { readonly dark?: boolean; readonly located?: boolean } = {},
+): Promise<BrowserContext> {
+  const dark = options.dark === true;
   return browser.newContext({
     viewport: PHONE,
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
     colorScheme: dark ? 'dark' : 'light',
-    permissions: ['camera'],
+    // The location screen asks for motion in the same tap (12L); headless Chromium has no sensors.
+    permissions:
+      options.located === true
+        ? ['camera', 'geolocation', 'accelerometer', 'gyroscope']
+        : ['camera'],
+    ...(options.located === true ? { geolocation: DEVICE_POSITION } : {}),
     locale: 'en-US',
     // Only so the shot's own style (blur, no animation) applies; the stack's headers are unchanged.
     bypassCSP: true,
@@ -230,7 +270,7 @@ test.describe('the README screenshots', () => {
     const darkInquiry = await api.createInquiry(stack.defaultTemplateId, `customer-${run}-dark`);
     const darkUrl = new URL((await api.resumeInquiry(darkInquiry.id)).flowUrl);
     darkUrl.searchParams.set('style-variant', 'dark');
-    const darkContext = await phoneContext(browser, true);
+    const darkContext = await phoneContext(browser, { dark: true });
     const dark = await darkContext.newPage();
     await dark.goto(darkUrl.toString());
     await expect(
@@ -238,6 +278,74 @@ test.describe('the README screenshots', () => {
     ).toBeVisible();
     await shot(dark, 'flow-consent-dark');
     await darkContext.close();
+
+    // The consent screen in Arabic, on a template that enables it: the layout mirrors, right to left.
+    const arabicTemplate = await publishV2(
+      stack,
+      admin,
+      `Arabic ${run}`,
+      {
+        metadata: { specVersion: 2, id: `docs-arabic-${run}`, version: 1, name: 'Arabic' },
+        entry: 'consent',
+        steps: [
+          consentStep(),
+          { id: 'email', type: 'email_otp' },
+          { id: 'done', type: 'completion' },
+        ],
+        edges: [
+          { id: 'e1', from: 'consent', port: 'next', to: 'email' },
+          { id: 'e2', from: 'email', port: 'next', to: 'done' },
+        ],
+      },
+      {
+        'verification-config': { 'email-address': typeConfig(DEFAULT_EMAIL_ADDRESS_CHECKS) },
+        'enabled-locales': ['en', 'ar'],
+        'default-locale': 'en',
+      },
+    );
+    const arabicInquiry = await startV2Inquiry(
+      stack,
+      arabicTemplate.templateId,
+      `customer-${run}-ar`,
+    );
+    const arabicContext = await phoneContext(browser);
+    const arabic = await arabicContext.newPage();
+    await arabic.goto(`${arabicInquiry.flowUrl}&language=ar-EG`);
+    await expect(arabic.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(arabic.getByRole('heading', { level: 1 })).toBeVisible();
+    await shot(arabic, 'flow-consent-ar');
+    await arabicContext.close();
+
+    // The location screen of a template that opts into `collect-location`, on a phone at a
+    // fictional position, from a documentation address; the inquiry then completes through a
+    // database step with a fictional person.
+    const locationName = `Location check ${run}`;
+    const locationTemplateId = await databaseTemplate(
+      admin,
+      locationName,
+      NO_LIST_SCREENING,
+      LOCATION_SIGNALS,
+    );
+    const locationInquiry = await api.createInquiry(locationTemplateId, `customer-${run}-location`);
+    const locationContext = await phoneContext(browser, { located: true });
+    await presentAddress(locationContext, stack.apiUrl, SESSION_ADDRESS);
+    const located = await locationContext.newPage();
+    await located.goto((await api.resumeInquiry(locationInquiry.id)).flowUrl);
+    await giveConsent(located);
+    await expect(
+      located.getByRole('heading', { level: 1, name: 'Share your location' }),
+    ).toBeVisible();
+    await located.getByRole('button', { name: 'Share location' }).click();
+    await expect(located.locator('[data-location-state="done"]')).toContainText('Location shared', {
+      timeout: 60_000,
+    });
+    await shot(located, 'flow-location');
+    await located.getByRole('button', { name: 'Continue', exact: true }).click();
+    await enterDatabaseRecord(located);
+    await expect(
+      located.getByRole('heading', { level: 1, name: 'Verification submitted' }),
+    ).toBeVisible({ timeout: 60_000 });
+    await locationContext.close();
 
     // The console's data: inquiries in each status, cases, a workflow draft, a graph.
     await seedInquiries(admin, stack, run);
@@ -263,6 +371,47 @@ test.describe('the README screenshots', () => {
     });
     await scrollToTop(verifications);
     await shot(operator, 'dashboard-inquiry', BLUR_CONSOLE_PHOTOS);
+
+    // The location inquiry once its signals are computed (the device's GPS precision among them):
+    // the combined signals, the GPS to IP distance with its tier and the DB-IP attribution.
+    await expect
+      .poll(
+        async () => {
+          const { data } = await admin.inquiries.retrieve(locationInquiry.id);
+          return data.attributes['signal-details']?.['computed-at'] ?? null;
+        },
+        { timeout: 60_000, intervals: [500, 1000] },
+      )
+      .not.toBeNull();
+    await operator.goto(`${stack.dashboardUrl}/inquiries/${locationInquiry.id}`);
+    const signals = operator.getByRole('region', { name: 'Signals', exact: true });
+    const precision = signals
+      .getByRole('table', { name: 'Device signals' })
+      .getByRole('row')
+      .filter({ hasText: 'inquiry/gps_precision_meters' });
+    await expect(precision).toContainText('±35 m');
+    const combined = signals.getByRole('table', { name: 'Combined signals' });
+    await expect(
+      combined.getByRole('row').filter({ hasText: 'inquiry/gps_ip_distance_km' }),
+    ).toContainText('km');
+    await scrollBelowTop(signals.getByRole('region', { name: 'Combined signals' }), 24);
+    await shot(operator, 'dashboard-inquiry-signals');
+
+    // A draft of the same template in the version editor: the Signal config document and its
+    // "Collect device location" switch, on.
+    const locationDraftId = await databaseDraft(
+      admin,
+      locationTemplateId,
+      locationName,
+      NO_LIST_SCREENING,
+      LOCATION_SIGNALS,
+    );
+    await operator.goto(
+      `${stack.dashboardUrl}/templates/${locationTemplateId}/versions/${locationDraftId}`,
+    );
+    await expect(operator.getByRole('switch', { name: 'Collect device location' })).toBeChecked();
+    await scrollBelowTop(operator.getByRole('textbox', { name: 'Signal config', exact: true }), 72);
+    await shot(operator, 'dashboard-signal-settings');
 
     await operator.goto(`${stack.dashboardUrl}/cases`);
     const cases = operator.getByRole('table', { name: 'Cases' });

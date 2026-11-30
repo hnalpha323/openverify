@@ -61,7 +61,7 @@ function BetaLabel() {
   return (
     <span
       data-stage="beta"
-      className="inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink ring-1 ring-control ring-inset"
+      className="inline-flex items-center rounded-sm border border-control bg-surface px-1.5 py-px text-xs font-medium whitespace-nowrap text-ink"
     >
       Beta
     </span>

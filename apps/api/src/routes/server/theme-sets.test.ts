@@ -6,7 +6,7 @@
  * unknown or mistyped cell is 400 with JSON Pointers; a contradiction is 422; archiving the default
  * is 409 `theme_set_default`. Every value is synthetic.
  */
-import { contrastRatio } from '@openverify/core';
+import { BUILTIN_PALETTES, contrastRatio } from '@openverify/core';
 import { environments } from '@openverify/db';
 import { createdAtClock, wallClockStepsBack } from '@openverify/db/testing';
 import { eq, sql } from 'drizzle-orm';
@@ -120,7 +120,7 @@ describe('POST /theme-sets (C160.1, C160.4, C160.5)', () => {
       pointer: '/data/attributes/styles/light/palette/ink',
       foreground: 'ink',
       background: 'surface',
-      ratio: contrastRatio('#777777', '#ffffff'),
+      ratio: contrastRatio('#777777', BUILTIN_PALETTES.light.surface),
       required: 4.5,
     });
     expect(problem.pairs).toContainEqual(

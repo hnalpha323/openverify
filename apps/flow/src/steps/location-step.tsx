@@ -167,7 +167,7 @@ export function LocationStep({ onDone, onMotionPermission }: LocationStepProps) 
     <Card title={t('location.title')} headingLevel={1}>
       <div className="flex flex-col gap-6" data-location-state={state.status}>
         <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-canvas text-primary">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-sm border border-line bg-canvas text-primary">
             <LocationIcon />
           </span>
           <div className="flex flex-col gap-1">
@@ -177,9 +177,9 @@ export function LocationStep({ onDone, onMotionPermission }: LocationStepProps) 
         </div>
         <section
           aria-labelledby={noticeId}
-          className="rounded-lg border border-line bg-canvas p-4 text-sm text-ink-muted"
+          className="rounded-md border border-line bg-canvas p-4 text-sm text-ink-muted"
         >
-          <h2 id={noticeId} className="mb-1 font-semibold text-ink">
+          <h2 id={noticeId} className="mb-2 text-xs font-bold tracking-[0.12em] text-ink uppercase">
             {t('location.notice-title')}
           </h2>
           <p>{t('notice.location')}</p>

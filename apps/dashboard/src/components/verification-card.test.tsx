@@ -135,6 +135,29 @@ describe('VerificationCard', () => {
     expect(screen.getByText('Front')).toBeVisible();
   });
 
+  it('closes the card with a microtext rule, like the foot of a document', () => {
+    card(IDS.governmentId);
+
+    const region = screen.getByRole('region', { name: 'Government ID' });
+    expect(region.lastElementChild).toHaveAttribute('data-decoration', 'microtext');
+    expect(region.lastElementChild).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('frames each side of an identity document in ID-1 proportions, with decorative corner marks', () => {
+    card(IDS.governmentId);
+
+    const front = screen.getByRole('img', { name: 'Government ID, front' });
+    const frame = front.closest('[data-frame]');
+    expect(frame).toHaveAttribute('data-frame', 'id-1');
+    expect(frame).toHaveClass('aspect-[85.6/53.98]');
+    expect(front).toHaveClass('object-contain');
+    const corners = frame?.querySelectorAll('[data-decoration="corner"]') ?? [];
+    expect(corners).toHaveLength(4);
+    for (const corner of corners) {
+      expect(corner).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
   it('labels selfie poses', () => {
     card(IDS.selfie);
 

@@ -398,7 +398,7 @@ export function WatchlistSourcesView({
         title="Summary"
         description="A report that selects a source that is disabled, not configured, never checked, stale or keyed by another matcher version errors (not screened) instead of answering no match."
       >
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="ov-facts">
           <Detail term="Enabled sources">
             {`${String(all.filter((source) => source.enabled).length)} of ${String(all.length)}`}
           </Detail>

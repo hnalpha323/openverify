@@ -65,7 +65,7 @@ internal fun BarcodeOverlay(hint: BarcodeHint, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(8.dp)
-                .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(4.dp))
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .testTag(BarcodeTags.HINT)
                 .semantics { liveRegion = LiveRegionMode.Polite },

@@ -1,7 +1,7 @@
 /**
  * Web signal parity (12L): a session's device location (`gps-latitude`, `gps-longitude`,
- * `gps-precision`) as a compact coordinate block. The contract still types the members `null`
- * until the server half of the slice lands, so the sessions here are widened after parsing.
+ * `gps-precision`) as a compact coordinate block. The sessions go through the contract schema, as
+ * the console's API client parses them, so a point the API serves must parse.
  */
 import type { InquirySessionResource } from '@openverify/contracts';
 import { render, screen, within } from '@testing-library/react';
@@ -15,13 +15,9 @@ import { SessionLocation, hasDeviceLocation } from './session-parts';
 /** A fictional open-ocean point, as `POINT` in the fixtures. */
 const GPS = { 'gps-latitude': -30.123456, 'gps-longitude': -140.654321, 'gps-precision': 17 };
 
-function withGps(gps: Record<string, number | null>): InquirySessionResource {
-  const session = phase7Session();
-  return {
-    ...session,
-    attributes: { ...session.attributes, ...gps },
-  };
-}
+/** A session with `gps` members, parsed by the contract schema (as the API client does). */
+const withGps = (gps: Partial<InquirySessionResource['attributes']>): InquirySessionResource =>
+  phase7Session(gps);
 
 const group = () => screen.getByRole('group', { name: 'Device location' });
 const value = (term: string) =>

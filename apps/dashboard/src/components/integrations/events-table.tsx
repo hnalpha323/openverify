@@ -21,7 +21,7 @@ export function SimulatedTag({ className }: { readonly className?: string }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20 ring-inset',
+        'inline-flex items-center rounded-sm border border-warn bg-surface px-1.5 py-px text-xs font-medium text-warn',
         className,
       )}
     >

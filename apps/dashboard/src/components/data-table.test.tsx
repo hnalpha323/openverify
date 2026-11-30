@@ -94,3 +94,20 @@ describe('DataTable', () => {
     expect(typed.id).toBe('bad');
   });
 });
+
+describe('DataTable (security-printing identity)', () => {
+  it('heads its columns with micro-labels over hairline-ruled rows', () => {
+    render(
+      <DataTable
+        caption="Fruit"
+        columns={[{ id: 'name', header: 'Name', cell: (row: { name: string }) => row.name }]}
+        rows={[{ name: 'Apple' }]}
+        getRowKey={(row) => row.name}
+        emptyMessage="None"
+      />,
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('micro-label');
+    expect(screen.getByRole('table').querySelector('tbody')).toHaveClass('divide-line');
+  });
+});

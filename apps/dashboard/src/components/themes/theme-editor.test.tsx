@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { BUILTIN_PALETTES, contrastRatio } from '@openverify/core';
 import type { ActionResult } from '../../lib/action-state';
 import { THEME_IDS } from '../../testing/routes/themes-copy';
 import { ThemeEditor, type ThemeSaveResult } from './theme-editor';
@@ -32,11 +33,13 @@ describe('ThemeEditor (C160.3, C160.4)', () => {
 
     const row = rowOf(lightTable(), 'ink', 'surface');
     expect(row).toHaveAttribute('data-level', 'fail');
-    expect(row).toHaveTextContent('1:1');
+    expect(row).toHaveTextContent(
+      `${String(contrastRatio('#ffffff', BUILTIN_PALETTES.light.surface))}:1`,
+    );
     expect(row).toHaveTextContent('Fails: a save is refused');
     const swatches = screen.getByRole('img', { name: 'Swatches: Light palette' });
     expect(swatches.querySelector('[style]')).toBeNull();
-    expect(swatches.querySelector('rect[fill="#ffffff"]')).not.toBeNull();
+    expect(swatches.querySelector('text[fill="#ffffff"]')).not.toBeNull();
   });
 
   it('refuses to send a colour that is not hex, naming its cell', () => {

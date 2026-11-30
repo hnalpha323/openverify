@@ -1,0 +1,180 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        width: 1280px;
+        height: 640px;
+        background: #eef1f6;
+        font-family: -apple-system, 'Segoe UI', system-ui, Roboto, Helvetica, Arial, sans-serif;
+        color: #131a29;
+        position: relative;
+        overflow: hidden;
+      }
+      svg.g {
+        position: absolute;
+        inset: 0;
+      }
+      .sheet {
+        position: absolute;
+        left: 72px;
+        top: 72px;
+        width: 1136px;
+        height: 496px;
+        background: #fbfcfe;
+        border: 1px solid #d3d9e4;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .logo {
+        position: absolute;
+        left: 56px;
+        top: 48px;
+      }
+      h1 {
+        position: absolute;
+        left: 64px;
+        top: 158px;
+        margin: 0;
+        font-size: 50px;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        width: 720px;
+        white-space: nowrap;
+      }
+      .lab {
+        position: absolute;
+        left: 64px;
+        top: 306px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #47526a;
+        width: 640px;
+        line-height: 1.7;
+      }
+      .mrz {
+        position: absolute;
+        left: 64px;
+        right: 64px;
+        overflow: hidden;
+        white-space: nowrap;
+        bottom: 30px;
+        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        font-size: 21px;
+        letter-spacing: 0.2em;
+        color: #47526a;
+        line-height: 1.45;
+        opacity: 0.85;
+      }
+      .rule {
+        position: absolute;
+        left: 64px;
+        right: 64px;
+        bottom: 104px;
+        border-top: 1px dashed #d3d9e4;
+      }
+      .stamp {
+        position: absolute;
+        right: 70px;
+        top: 250px;
+        background: rgba(251, 252, 254, 0.82);
+        transform: rotate(-8deg);
+        border: 4px double #5b3a9e;
+        color: #5b3a9e;
+        padding: 14px 26px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        font-size: 26px;
+        text-transform: uppercase;
+        border-radius: 4px;
+        text-align: center;
+        line-height: 1.2;
+      }
+      .stamp small {
+        display: block;
+        font-size: 14px;
+        letter-spacing: 0.2em;
+        margin-top: 6px;
+        font-weight: 700;
+      }
+      .tiles {
+        position: absolute;
+        left: 64px;
+        top: 44px;
+        display: flex;
+        gap: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg class="g" id="bg" viewBox="0 0 1280 640"></svg>
+    <div class="sheet">
+      <svg class="g" id="ros" viewBox="0 0 1136 496"></svg>
+      <img class="logo" src="../logo-light.svg" width="390" />
+      <h1>Open-source, self&#8209;hostable<br />identity verification</h1>
+      <div class="lab">
+        ID documents · Selfie liveness · NFC chips<br />Watchlists · Fraud signals · Case review
+      </div>
+      <div class="stamp">Self-hosted<small>Apache-2.0</small></div>
+      <div class="rule"></div>
+      <div class="mrz">
+        I&lt;OVF&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;0&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br />&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;OPENVERIFY&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+      </div>
+    </div>
+    <script>
+      const NS = 'http://www.w3.org/2000/svg';
+      function band(svg, y0, w, amp, n, color, op) {
+        for (let k = 0; k < n; k++) {
+          let d = '';
+          for (let x = 0; x <= w; x += 4) {
+            const y =
+              y0 +
+              amp * Math.sin(x / 90 + k * 0.42) * Math.cos(x / 260 - k * 0.21) +
+              (k - n / 2) * 1.6;
+            d += (x ? 'L' : 'M') + x + ' ' + y.toFixed(1);
+          }
+          const p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', d);
+          p.setAttribute('fill', 'none');
+          p.setAttribute('stroke', color);
+          p.setAttribute('stroke-width', '0.9');
+          p.setAttribute('opacity', op);
+          svg.appendChild(p);
+        }
+      }
+      band(document.getElementById('bg'), 36, 1280, 22, 14, '#2b7774', '.35');
+      band(document.getElementById('bg'), 604, 1280, 22, 14, '#2b7774', '.35');
+      const r = document.getElementById('ros');
+      function rosette(cx, cy, R, rr, petals, lines, color, op) {
+        for (let k = 0; k < lines; k++) {
+          let d = '';
+          const ph = (k * Math.PI * 2) / lines / petals;
+          for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.01) {
+            const rad = R + rr * Math.sin(petals * t + ph * petals);
+            const x = cx + rad * Math.cos(t),
+              y = cy + rad * Math.sin(t);
+            d += (t ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+          }
+          const p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', d);
+          p.setAttribute('fill', 'none');
+          p.setAttribute('stroke', color);
+          p.setAttribute('stroke-width', '0.8');
+          p.setAttribute('opacity', op);
+          r.appendChild(p);
+        }
+      }
+      rosette(890, 200, 120, 34, 12, 7, '#2b7774', '.55');
+      rosette(890, 200, 62, 14, 16, 5, '#2b7774', '.45');
+    </script>
+  </body>
+</html>
+<!-- Source of docs/assets/social-preview.png: open in Chromium at 1280x640 and take a screenshot. System fonts only. -->

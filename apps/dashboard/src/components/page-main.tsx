@@ -13,7 +13,7 @@ export function PageMain({ children, width = 'wide', className }: PageMainProps)
   return (
     <main
       className={cx(
-        'mx-auto flex w-full flex-col gap-6 px-6 py-10',
+        'mx-auto flex w-full flex-col gap-6 px-6 pt-8 pb-12',
         width === 'wide' ? 'max-w-6xl' : 'max-w-3xl',
         className,
       )}

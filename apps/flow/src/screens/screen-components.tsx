@@ -683,7 +683,17 @@ export const SCREEN_COMPONENTS: Registry = {
     switch (component.variant) {
       case 'title': {
         const Heading = headingLevel === 1 ? 'h1' : 'h2';
-        return <Heading className="text-xl font-semibold text-ink">{text}</Heading>;
+        return (
+          <Heading
+            className={
+              headingLevel === 1
+                ? 'text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance text-ink focus:outline-none'
+                : 'text-xs leading-snug font-bold tracking-[0.12em] text-ink-muted uppercase'
+            }
+          >
+            {text}
+          </Heading>
+        );
       }
       case 'body':
         return <p className="text-ink">{text}</p>;

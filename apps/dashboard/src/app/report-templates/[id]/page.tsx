@@ -160,7 +160,7 @@ export default async function ReportTemplatePage({
           title="Current version"
           description="New reports use it. Each report keeps the version it was created from."
         >
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Version">
               <Link
                 href={`/report-templates/${template.id}/versions/${current.id}`}

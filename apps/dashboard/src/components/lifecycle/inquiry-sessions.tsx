@@ -138,11 +138,11 @@ function SessionCard({
     <li>
       <article
         aria-labelledby={headingId}
-        className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4"
+        className="flex flex-col gap-4 rounded-md border border-line bg-surface p-5"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <h3 id={headingId} className="text-base font-semibold">
-            Session <code className="font-mono text-xs">{session.id}</code>
+          <h3 id={headingId} className="text-base font-bold">
+            Session <code className="font-mono text-sm font-semibold">{session.id}</code>
           </h3>
           <SessionStatusBadge status={attributes.status} />
           {canExpire && attributes.status === 'active' && (

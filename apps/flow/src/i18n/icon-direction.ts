@@ -24,6 +24,9 @@ export const FLOW_ICONS = [
   'qr-code',
   // Workflow 12L: the location screen's pin, a physical thing: it never mirrors.
   'location-pin',
+  // The security-printing identity's line-work (guilloché, rosettes, seals, frames, hatching):
+  // symmetric decoration, which never mirrors.
+  'ornament',
 ] as const;
 export type FlowIcon = (typeof FLOW_ICONS)[number];
 

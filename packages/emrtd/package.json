@@ -33,6 +33,6 @@
     "@noble/curves": "catalog:",
     "@openverify/core": "workspace:*",
     "asn1js": "3.1.0",
-    "pkijs": "3.4.1"
+    "pkijs": "4.0.1"
   }
 }

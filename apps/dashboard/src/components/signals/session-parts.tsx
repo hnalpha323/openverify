@@ -491,19 +491,12 @@ export function SessionHandoff({ session }: { readonly session: InquirySessionRe
   );
 }
 
-/**
- * 12L: a `gps-*` member as a number, or `null`. Read through `unknown` because the contract typed
- * them `null` (Phase 7, decision 9) until the web signal parity slice widens them.
- */
-const gpsNumber = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) ? value : null;
-
-function deviceLocationOf(session: InquirySessionResource) {
-  const attributes: Readonly<Record<string, unknown>> = session.attributes;
+/** 12L: the session's device-reported point and precision; each `null` when absent or masked. */
+function deviceLocationOf({ attributes }: InquirySessionResource) {
   return {
-    latitude: gpsNumber(attributes['gps-latitude']),
-    longitude: gpsNumber(attributes['gps-longitude']),
-    precision: gpsNumber(attributes['gps-precision']),
+    latitude: attributes['gps-latitude'] ?? null,
+    longitude: attributes['gps-longitude'] ?? null,
+    precision: attributes['gps-precision'] ?? null,
   };
 }
 

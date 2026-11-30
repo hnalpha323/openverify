@@ -7934,9 +7934,24 @@
                                       { "type": "null" }
                                     ]
                                   },
-                                  "gps-latitude": { "type": "null" },
-                                  "gps-longitude": { "type": "null" },
-                                  "gps-precision": { "type": "null" },
+                                  "gps-latitude": {
+                                    "anyOf": [
+                                      { "type": "number", "minimum": -90, "maximum": 90 },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "gps-longitude": {
+                                    "anyOf": [
+                                      { "type": "number", "minimum": -180, "maximum": 180 },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "gps-precision": {
+                                    "anyOf": [
+                                      { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                      { "type": "null" }
+                                    ]
+                                  },
                                   "gps-country-code": { "type": "null" },
                                   "ip-connection-type": {
                                     "anyOf": [
@@ -12312,9 +12327,24 @@
                                         { "type": "null" }
                                       ]
                                     },
-                                    "gps-latitude": { "type": "null" },
-                                    "gps-longitude": { "type": "null" },
-                                    "gps-precision": { "type": "null" },
+                                    "gps-latitude": {
+                                      "anyOf": [
+                                        { "type": "number", "minimum": -90, "maximum": 90 },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "gps-longitude": {
+                                      "anyOf": [
+                                        { "type": "number", "minimum": -180, "maximum": 180 },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "gps-precision": {
+                                      "anyOf": [
+                                        { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                        { "type": "null" }
+                                      ]
+                                    },
                                     "gps-country-code": { "type": "null" },
                                     "ip-connection-type": {
                                       "anyOf": [
@@ -44947,9 +44977,24 @@
                                       { "type": "null" }
                                     ]
                                   },
-                                  "gps-latitude": { "type": "null" },
-                                  "gps-longitude": { "type": "null" },
-                                  "gps-precision": { "type": "null" },
+                                  "gps-latitude": {
+                                    "anyOf": [
+                                      { "type": "number", "minimum": -90, "maximum": 90 },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "gps-longitude": {
+                                    "anyOf": [
+                                      { "type": "number", "minimum": -180, "maximum": 180 },
+                                      { "type": "null" }
+                                    ]
+                                  },
+                                  "gps-precision": {
+                                    "anyOf": [
+                                      { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                      { "type": "null" }
+                                    ]
+                                  },
                                   "gps-country-code": { "type": "null" },
                                   "ip-connection-type": {
                                     "anyOf": [
@@ -49325,9 +49370,24 @@
                                         { "type": "null" }
                                       ]
                                     },
-                                    "gps-latitude": { "type": "null" },
-                                    "gps-longitude": { "type": "null" },
-                                    "gps-precision": { "type": "null" },
+                                    "gps-latitude": {
+                                      "anyOf": [
+                                        { "type": "number", "minimum": -90, "maximum": 90 },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "gps-longitude": {
+                                      "anyOf": [
+                                        { "type": "number", "minimum": -180, "maximum": 180 },
+                                        { "type": "null" }
+                                      ]
+                                    },
+                                    "gps-precision": {
+                                      "anyOf": [
+                                        { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                        { "type": "null" }
+                                      ]
+                                    },
                                     "gps-country-code": { "type": "null" },
                                     "ip-connection-type": {
                                       "anyOf": [
@@ -89350,9 +89410,24 @@
                                   { "type": "null" }
                                 ]
                               },
-                              "gps-latitude": { "type": "null" },
-                              "gps-longitude": { "type": "null" },
-                              "gps-precision": { "type": "null" },
+                              "gps-latitude": {
+                                "anyOf": [
+                                  { "type": "number", "minimum": -90, "maximum": 90 },
+                                  { "type": "null" }
+                                ]
+                              },
+                              "gps-longitude": {
+                                "anyOf": [
+                                  { "type": "number", "minimum": -180, "maximum": 180 },
+                                  { "type": "null" }
+                                ]
+                              },
+                              "gps-precision": {
+                                "anyOf": [
+                                  { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                  { "type": "null" }
+                                ]
+                              },
                               "gps-country-code": { "type": "null" },
                               "ip-connection-type": {
                                 "anyOf": [
@@ -89793,9 +89868,24 @@
                                 { "type": "null" }
                               ]
                             },
-                            "gps-latitude": { "type": "null" },
-                            "gps-longitude": { "type": "null" },
-                            "gps-precision": { "type": "null" },
+                            "gps-latitude": {
+                              "anyOf": [
+                                { "type": "number", "minimum": -90, "maximum": 90 },
+                                { "type": "null" }
+                              ]
+                            },
+                            "gps-longitude": {
+                              "anyOf": [
+                                { "type": "number", "minimum": -180, "maximum": 180 },
+                                { "type": "null" }
+                              ]
+                            },
+                            "gps-precision": {
+                              "anyOf": [
+                                { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                { "type": "null" }
+                              ]
+                            },
                             "gps-country-code": { "type": "null" },
                             "ip-connection-type": {
                               "anyOf": [
@@ -90265,9 +90355,24 @@
                                 { "type": "null" }
                               ]
                             },
-                            "gps-latitude": { "type": "null" },
-                            "gps-longitude": { "type": "null" },
-                            "gps-precision": { "type": "null" },
+                            "gps-latitude": {
+                              "anyOf": [
+                                { "type": "number", "minimum": -90, "maximum": 90 },
+                                { "type": "null" }
+                              ]
+                            },
+                            "gps-longitude": {
+                              "anyOf": [
+                                { "type": "number", "minimum": -180, "maximum": 180 },
+                                { "type": "null" }
+                              ]
+                            },
+                            "gps-precision": {
+                              "anyOf": [
+                                { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                { "type": "null" }
+                              ]
+                            },
                             "gps-country-code": { "type": "null" },
                             "ip-connection-type": {
                               "anyOf": [
@@ -90893,9 +90998,24 @@
                                 { "type": "null" }
                               ]
                             },
-                            "gps-latitude": { "type": "null" },
-                            "gps-longitude": { "type": "null" },
-                            "gps-precision": { "type": "null" },
+                            "gps-latitude": {
+                              "anyOf": [
+                                { "type": "number", "minimum": -90, "maximum": 90 },
+                                { "type": "null" }
+                              ]
+                            },
+                            "gps-longitude": {
+                              "anyOf": [
+                                { "type": "number", "minimum": -180, "maximum": 180 },
+                                { "type": "null" }
+                              ]
+                            },
+                            "gps-precision": {
+                              "anyOf": [
+                                { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                                { "type": "null" }
+                              ]
+                            },
                             "gps-country-code": { "type": "null" },
                             "ip-connection-type": {
                               "anyOf": [

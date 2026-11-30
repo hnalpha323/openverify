@@ -12,6 +12,7 @@
  * Every body and coordinate is synthetic (open ocean, C111.1).
  */
 import { defaultInquiryTemplateAttributes, type FlowSignals } from '@openverify/contracts';
+import type { Permission } from '@openverify/core';
 import { openSessionSignalBodies } from '@openverify/db/testing';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -300,5 +301,131 @@ describe('POST /flow/signals: the environment member, X-Requested-With and the a
       opened.sessionId,
     );
     expect(stored?.components).toEqual({ 'address-changed': false });
+  });
+});
+
+describe('GET /inquiry-sessions: the device location the flow recorded (12L)', () => {
+  const reading = (latitude: number, longitude: number, accuracy: number) => ({
+    latitude,
+    longitude,
+    'accuracy-meters': accuracy,
+    'altitude-present': true,
+    'age-seconds': 0.4,
+    source: 'high-accuracy' as const,
+  });
+
+  const read = async (sessionId: string, permissions: readonly Permission[]) => {
+    const token = api.newUserToken(api.environmentId, { permissions });
+    const single = expectStatus(
+      await api.app.inject({
+        method: 'GET',
+        url: `/api/v1/inquiry-sessions/${sessionId}`,
+        headers: bearer(token),
+      }),
+      200,
+    ) as unknown as { data: { attributes: Record<string, unknown> } };
+    return single.data.attributes;
+  };
+
+  const gps = (attributes: Record<string, unknown>) => ({
+    'gps-latitude': attributes['gps-latitude'],
+    'gps-longitude': attributes['gps-longitude'],
+    'gps-precision': attributes['gps-precision'],
+    'gps-country-code': attributes['gps-country-code'],
+  });
+
+  it("serves the best reading's point, and its radius rounded up to whole metres", async () => {
+    const opened = await openSession({ 'collect-location': true });
+    await consent(opened.sessionToken);
+    expectStatus(await post(opened.sessionToken, body(0, { location: LOCATION })), 202);
+    expectStatus(
+      await post(
+        opened.sessionToken,
+        body(1, {
+          location: {
+            outcome: 'fix',
+            readings: [reading(-30.75, -140.5, 40), reading(-30.625, -140.375, 8.2)],
+            'prompt-seconds': null,
+          },
+        }),
+      ),
+      202,
+    );
+
+    const attributes = await read(opened.sessionId, ['inquiry-sessions:read', 'pii:view']);
+    expect(gps(attributes)).toEqual({
+      'gps-latitude': -30.625,
+      'gps-longitude': -140.375,
+      'gps-precision': 9,
+      'gps-country-code': null,
+    });
+  });
+
+  it('hides the coordinates without pii:view and still serves the precision', async () => {
+    const opened = await openSession({ 'collect-location': true });
+    await consent(opened.sessionToken);
+    expectStatus(await post(opened.sessionToken, body(0, { location: LOCATION })), 202);
+
+    expect(gps(await read(opened.sessionId, ['inquiry-sessions:read']))).toEqual({
+      'gps-latitude': null,
+      'gps-longitude': null,
+      'gps-precision': 13,
+      'gps-country-code': null,
+    });
+  });
+
+  it('serves the point on the list too', async () => {
+    const opened = await openSession({ 'collect-location': true });
+    await consent(opened.sessionToken);
+    expectStatus(await post(opened.sessionToken, body(0, { location: LOCATION })), 202);
+    const token = api.newUserToken(api.environmentId, {
+      permissions: ['inquiry-sessions:read', 'pii:view'],
+    });
+    const list = expectStatus(
+      await api.app.inject({
+        method: 'GET',
+        url: '/api/v1/inquiry-sessions?page[size]=100',
+        headers: bearer(token),
+      }),
+      200,
+    ) as unknown as { data: { id: string; attributes: Record<string, unknown> }[] };
+    const listed = list.data.find((session) => session.id === opened.sessionId);
+    expect(listed?.attributes['gps-latitude']).toBe(-30.5);
+    expect(listed?.attributes['gps-precision']).toBe(13);
+  });
+
+  it('serves null without a fix: a refused prompt, or no location member at all', async () => {
+    const denied = await openSession({ 'collect-location': true });
+    await consent(denied.sessionToken);
+    expectStatus(
+      await post(
+        denied.sessionToken,
+        body(0, { location: { outcome: 'denied', readings: [], 'prompt-seconds': 1 } }),
+      ),
+      202,
+    );
+    const none = await openSession({ 'collect-location': true });
+    await consent(none.sessionToken);
+    expectStatus(await post(none.sessionToken, body(0, { motion: MOTION })), 202);
+
+    const empty = {
+      'gps-latitude': null,
+      'gps-longitude': null,
+      'gps-precision': null,
+      'gps-country-code': null,
+    };
+    const reader: Permission[] = ['inquiry-sessions:read', 'pii:view'];
+    expect(gps(await read(denied.sessionId, reader))).toEqual(empty);
+    expect(gps(await read(none.sessionId, reader))).toEqual(empty);
+  });
+
+  it('serves null when the template did not opt in, since the body was never kept', async () => {
+    const opened = await openSession({});
+    await consent(opened.sessionToken);
+    expectStatus(await post(opened.sessionToken, body(0, { location: LOCATION })), 202);
+
+    const attributes = await read(opened.sessionId, ['inquiry-sessions:read', 'pii:view']);
+    expect(attributes['gps-latitude']).toBeNull();
+    expect(attributes['gps-precision']).toBeNull();
   });
 });

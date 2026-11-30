@@ -170,6 +170,27 @@ describe('inquiry-session network facts and includes (C91.1, C91.3, Phase 7)', (
     });
   });
 
+  it("serves the device's reported location when the record carries one (12L)", () => {
+    const located = buildInquirySessionResource({
+      id: IDS.inquirySession,
+      inquiryId: IDS.inquiry,
+      status: 'active',
+      createdAt: AT,
+      startedAt: LATER,
+      expiresAt: LATEST,
+      ipAddress: null,
+      userAgent: null,
+      network: { ...network, gpsLatitude: -30.5, gpsLongitude: -140.25, gpsPrecision: 13 },
+    });
+    expect(located.attributes).toMatchObject({
+      'gps-latitude': -30.5,
+      'gps-longitude': -140.25,
+      'gps-precision': 13,
+      'gps-country-code': null,
+    });
+    expect(inquirySessionResourceSchema.parse(located)).toEqual(located);
+  });
+
   it('leaves them out for a record without them, so earlier payloads still parse', () => {
     const plain = buildInquirySessionResource({
       id: IDS.inquirySession,

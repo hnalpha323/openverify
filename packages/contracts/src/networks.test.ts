@@ -7,8 +7,10 @@ import {
   SESSION_NETWORK_ATTRIBUTE_SHAPE,
   buildNetworkResource,
   networkResourceSchema,
+  sessionNetworkAttributes,
   type NetworkReason,
   type NetworkRecord,
+  type SessionNetworkRecord,
 } from './networks.js';
 import { PII_SIGNAL_ATTRIBUTES } from './signal-pii.js';
 
@@ -151,8 +153,56 @@ describe('the session network attributes (C91.1)', () => {
     );
   });
 
-  it('keeps every GPS attribute null in Phase 7 (decision 9)', () => {
-    expect(session.safeParse({ ...facts, 'gps-latitude': 1.5 }).success).toBe(false);
+  it('carries the device-reported location (12L): a point and its precision in whole metres', () => {
+    const gps = { 'gps-latitude': -30.5, 'gps-longitude': -140.25, 'gps-precision': 13 };
+    expect(session.safeParse({ ...facts, ...gps }).success).toBe(true);
+    expect(session.safeParse({ ...facts, ...gps, 'gps-latitude': 90.5 }).success).toBe(false);
+    expect(session.safeParse({ ...facts, ...gps, 'gps-longitude': -180.5 }).success).toBe(false);
+    expect(session.safeParse({ ...facts, ...gps, 'gps-precision': -1 }).success).toBe(false);
+    expect(session.safeParse({ ...facts, ...gps, 'gps-precision': 12.5 }).success).toBe(false);
+  });
+
+  it('keeps gps-country-code null: the API does no reverse geocoding', () => {
+    expect(session.safeParse({ ...facts, 'gps-country-code': 'ZZ' }).success).toBe(false);
+  });
+
+  it("serves the record's device location, and null for a record without one", () => {
+    const record: SessionNetworkRecord = {
+      isTor: false,
+      isDatacenter: null,
+      isVpn: null,
+      isProxy: null,
+      hostingAsn: null,
+      threatLevel: 'low',
+      countryCode: 'ZZ',
+      countryName: 'Unknown or unspecified country',
+      regionCode: null,
+      regionName: null,
+      latitude: null,
+      longitude: null,
+      ipConnectionType: null,
+      ipIsp: 'Example Residential',
+      networkOrganization: 'Example Residential',
+    };
+    expect(sessionNetworkAttributes(record)).toMatchObject({
+      'gps-latitude': null,
+      'gps-longitude': null,
+      'gps-precision': null,
+      'gps-country-code': null,
+    });
+    const located = sessionNetworkAttributes({
+      ...record,
+      gpsLatitude: -30.5,
+      gpsLongitude: -140.25,
+      gpsPrecision: 13,
+    });
+    expect(located).toMatchObject({
+      'gps-latitude': -30.5,
+      'gps-longitude': -140.25,
+      'gps-precision': 13,
+      'gps-country-code': null,
+    });
+    expect(session.safeParse(located).success).toBe(true);
   });
 });
 

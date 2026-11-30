@@ -897,3 +897,13 @@ describe('SelfieCaptureStep: the photo is the frame the guidance judged (KP10-3)
     expect(api.uploads).toEqual([]);
   });
 });
+
+describe('SelfieCaptureStep: the idle viewfinder', () => {
+  it('shows the oval on an idle stage before the camera starts', () => {
+    renderStep();
+
+    const idle = document.querySelector('[data-stage="face"][data-idle]');
+    expect(idle).toHaveAttribute('aria-hidden', 'true');
+    expect(idle?.querySelector('[data-guide="face"]')).not.toBeNull();
+  });
+});

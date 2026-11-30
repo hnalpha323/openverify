@@ -332,7 +332,7 @@ export function OneTimeCodeStep({ position, client, onSubmitted, prefill }: OneT
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <p>{t(`otp.${channel}.intro`)}</p>
-        <p className="text-sm font-medium text-ink-muted">
+        <p className="font-mono text-xs tracking-[0.08em] text-ink-muted">
           {t('attempt', { current: attempt, max: maxAttempts })}
         </p>
       </div>

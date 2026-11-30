@@ -469,13 +469,13 @@ export function EnteredValuesStep({
       <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p>{t(`forms.${step.type}.intro`)}</p>
-          <p className="text-sm font-medium text-ink-muted">
+          <p className="font-mono text-xs tracking-[0.08em] text-ink-muted">
             {t('attempt', { current: attempt, max: maxAttempts })}
           </p>
         </div>
         <RetryHints hints={hints} photos={false} />
         {received && (
-          <div className="flex flex-col gap-3 rounded-lg border border-line p-4">
+          <div className="flex flex-col gap-3 rounded-md border border-line bg-canvas p-4">
             <p>{t('forms.received')}</p>
             <Button
               variant="secondary"
@@ -507,7 +507,7 @@ export function EnteredValuesStep({
               {t('forms.persons.intro', { max: MAX_ASSOCIATED_PERSONS })}
             </p>
             {personIds.map((id, index) => (
-              <fieldset key={id} className="flex flex-col gap-4 rounded-lg border border-line p-4">
+              <fieldset key={id} className="flex flex-col gap-4 rounded-md border border-line p-4">
                 <legend className="px-1 text-sm font-semibold text-ink">
                   {t('forms.persons.person', { number: index + 1 })}
                 </legend>

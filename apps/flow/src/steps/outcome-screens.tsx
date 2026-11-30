@@ -1,7 +1,12 @@
 import type { FlowDecisionContestRoute } from '@openverify/contracts';
 import { Card } from '@openverify/ui';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFlowEnvironment } from '../flow/flow-environment';
 import type { CompletionStep, FailureStep } from '../flow/flow-position';
+import { CompletionStamp } from '../identity/completion-stamp';
+import { MrzRule } from '../identity/ornaments';
+import { useIntlLocale } from '../session/use-intl-locale';
 import { useIsolatedT } from '../i18n/bidi';
 import { translateKey } from '../i18n/translate-key';
 
@@ -56,12 +61,22 @@ function Redirect({ url }: { readonly url: string }) {
       <a
         href={url}
         referrerPolicy="no-referrer"
-        className="inline-flex min-h-11 items-center justify-center self-start rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="inline-flex min-h-14 w-full items-center justify-center rounded-md bg-primary px-5 py-2 text-base font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {t('screen.redirect.continue')}
       </a>
     </div>
   );
+}
+
+/** Today, as the person's locale writes a date, for the completion stamp. */
+function useStampDate(): string {
+  const { currentTime } = useFlowEnvironment();
+  const locale = useIntlLocale();
+  const [now] = useState(currentTime);
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' })
+    .format(now)
+    .toLocaleUpperCase(locale);
 }
 
 export interface OutcomeScreenProps<Step> {
@@ -83,12 +98,26 @@ export function CompletionScreen({
 }: OutcomeScreenProps<CompletionStep>) {
   const { t } = useTranslation();
   const message = useStepMessage(step?.messageKey, 'flow.completion');
+  const date = useStampDate();
+  const headingId = useId();
 
+  // The stamp lands on the sheet above the heading, the screen's one motion moment; the region is
+  // still named by its heading, as `Card` names it.
   return (
-    <Card title={t('completion.title')} headingLevel={1}>
+    <Card aria-labelledby={headingId}>
+      <div className="flex justify-center pt-2 pb-7">
+        <CompletionStamp label={t('completion.title')} date={date} />
+      </div>
+      <h1
+        id={headingId}
+        className="mb-4 text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance text-ink focus:outline-none"
+      >
+        {t('completion.title')}
+      </h1>
       <p>{message}</p>
       {contestRoute === null ? null : <ContestRoute route={contestRoute} />}
       {redirectUrl === null ? null : <Redirect url={redirectUrl} />}
+      <MrzRule className="mt-6 border-t border-dashed border-line pt-3" />
     </Card>
   );
 }

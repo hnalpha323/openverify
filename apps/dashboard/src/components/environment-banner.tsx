@@ -5,18 +5,19 @@ const BANNERS: Record<EnvironmentKind, { label: string; note: string; className:
   sandbox: {
     label: 'Sandbox',
     note: 'Test data only. Nothing here reaches production.',
-    className: 'border-amber-300 bg-amber-100 text-amber-950',
+    className: 'border-amber-400 bg-amber-100 text-amber-950',
   },
   production: {
     label: 'Production',
     note: 'Live data.',
-    className: 'border-line bg-surface text-ink',
+    className: 'border-ink bg-ink text-surface',
   },
 };
 
 /**
- * Names the session's environment on every console page (C21): amber for the sandbox, a neutral
- * bar for production. A status region, so a switch is announced.
+ * Names the session's environment on every console page (C21): amber with hatched tape for the
+ * sandbox, a solid ink bar for production, so the two never look alike. The words carry the
+ * meaning; the tape is decorative. A status region, so a switch is announced.
  */
 export function EnvironmentBanner({ kind }: { readonly kind: EnvironmentKind }) {
   const banner = BANNERS[kind];
@@ -25,10 +26,17 @@ export function EnvironmentBanner({ kind }: { readonly kind: EnvironmentKind }) 
       role="status"
       aria-label="Environment"
       data-environment={kind}
-      className={cx('border-b px-6 py-1.5 text-sm', banner.className)}
+      className={cx('relative border-b px-6 py-1 text-sm', banner.className)}
     >
-      <p className="mx-auto flex max-w-6xl flex-wrap gap-x-2">
-        <strong className="font-semibold">{banner.label}</strong>
+      {kind === 'sandbox' && (
+        <span
+          data-decoration="sandbox-tape"
+          aria-hidden="true"
+          className="ov-hatch absolute inset-y-0 start-0 w-3 border-e border-amber-400"
+        />
+      )}
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <strong className="text-xs font-bold tracking-[0.14em] uppercase">{banner.label}</strong>
         <span>{banner.note}</span>
       </p>
     </div>

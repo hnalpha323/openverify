@@ -38,12 +38,20 @@ updates:
     open-pull-requests-limit: 5
     versioning-strategy: increase-if-necessary
     groups:
+      # react-i18next's majors follow i18next's (react-i18next 18 needs i18next 27), so the two move
+      # in one pull request. Listed first: a dependency joins the first group that matches it.
+      i18next:
+        patterns: [i18next, react-i18next]
       npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
       # TypeScript stays on 6.0.x until typescript-eslint supports a newer version (CLAUDE.md).
       - dependency-name: typescript
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # The types follow the Node.js major the project runs on (22, package.json's engines and CI),
+      # not the newest Node.js. Move this with the runtime.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     labels: [dependencies, javascript]
     commit-message:
       prefix: 'chore(deps)'

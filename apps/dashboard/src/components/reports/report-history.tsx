@@ -44,7 +44,7 @@ function RunEntry({ run }: { readonly run: ReportRunResource }) {
         {REPORT_RUN_TYPE_LABELS[attributes['run-type']]} run:{' '}
         {REPORT_RUN_STATUS_LABELS[attributes.status]}
       </h3>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="Scheduled for (UTC)">
           <TimeOrNone value={attributes['scheduled-for']} />
         </Detail>
@@ -136,7 +136,7 @@ function ActionEntry({
       <h3 id={headingId} className="text-sm font-semibold">
         {REPORT_ACTION_TYPE_LABELS[attributes['action-type']]}
       </h3>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="When (UTC)">
           <TimeOrNone value={attributes['created-at']} />
         </Detail>

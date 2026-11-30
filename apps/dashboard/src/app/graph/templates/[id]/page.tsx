@@ -110,7 +110,7 @@ export default async function TemplatePage({
         />
 
         <PageSection id="graph-template-details" title="Details">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Published version">
               {published === null ? (
                 'Not published'

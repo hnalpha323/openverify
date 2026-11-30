@@ -164,3 +164,36 @@ describe('ForbiddenPanel', () => {
     expect(screen.queryByText(/needed/)).not.toBeInTheDocument();
   });
 });
+
+describe('the page parts (security-printing identity)', () => {
+  it('heads a page with a large, tight, heavy title over a hairline rule', () => {
+    render(<PageHeader title="Inquiries" />);
+
+    const heading = screen.getByRole('heading', { level: 1, name: 'Inquiries' });
+    expect(heading).toHaveClass('font-extrabold', 'tracking-[-0.01em]');
+    expect(heading.closest('[data-page-header]')).toHaveClass('border-b', 'border-line');
+  });
+
+  it('heads a case file as a document: guilloché, microtext and a seal beside the title', () => {
+    render(<PageHeader kind="case" title="Inquiry inq_1" seal={<span>Needs review</span>} />);
+
+    const header = screen.getByRole('heading', { level: 1 }).closest('[data-page-header]');
+    expect(header).toHaveAttribute('data-page-header', 'case');
+    for (const kind of ['guilloche-band', 'microtext']) {
+      expect(header?.querySelector(`[data-decoration="${kind}"]`)).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+    }
+    expect(within(header as HTMLElement).getByText('Needs review')).toBeVisible();
+  });
+
+  it('marks an empty state with a faint rosette that assistive tech skips', () => {
+    render(<EmptyState title="No webhooks yet" />);
+
+    const rosette = screen
+      .getByRole('heading', { name: 'No webhooks yet' })
+      .parentElement?.querySelector('[data-decoration="rosette"]');
+    expect(rosette).toHaveAttribute('aria-hidden', 'true');
+  });
+});

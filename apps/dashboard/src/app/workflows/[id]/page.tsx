@@ -234,7 +234,7 @@ export default async function WorkflowPage({ params, searchParams }: WorkflowPag
           </PageSection>
         )}
         <PageSection id="workflow-details" title="Details">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Status">{wordOf(WORKFLOW_STATUS_WORDS, attributes.status)}</Detail>
             <Detail term="Kind">{attributes.kind === 'module' ? 'Module' : 'Workflow'}</Detail>
             <Detail term="Live version">

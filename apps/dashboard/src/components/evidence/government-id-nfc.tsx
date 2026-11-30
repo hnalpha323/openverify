@@ -66,7 +66,7 @@ function BetaLabel() {
   return (
     <span
       data-stage="beta"
-      className="inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink ring-1 ring-control ring-inset"
+      className="inline-flex items-center rounded-sm border border-control bg-surface px-1.5 py-px text-xs font-medium whitespace-nowrap text-ink"
     >
       Beta
     </span>
@@ -168,7 +168,7 @@ function AnchorSource({ evidence }: { readonly evidence: PassiveAuthenticationEv
       {code(evidence.anchorSource)}
       {evidence.anchorSandboxOnly === true && (
         <>
-          <span className="inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink ring-1 ring-control ring-inset">
+          <span className="inline-flex items-center rounded-sm border border-control bg-surface px-1.5 py-px text-xs font-medium whitespace-nowrap text-ink">
             Sandbox-only
           </span>
           {note(SANDBOX_ANCHOR_NOTE)}
@@ -407,6 +407,7 @@ function PortraitPart({
               alt="Chip portrait"
               media={media}
               caption="Signed on the chip (DG2)"
+              frame="portrait"
             />
           )}
         </Detail>
@@ -420,6 +421,7 @@ function PortraitPart({
                 alt="Selfie centre photo the portrait was compared with"
                 media={media}
                 caption="The selfie’s centre photo"
+                frame="portrait"
               />
             ))}
         </Detail>
@@ -475,7 +477,7 @@ export function GovernmentIdNfcEvidence(props: ChipEvidenceProps) {
           aria-label={SANDBOX_CHIP_LABEL}
           className="flex flex-col items-start gap-1 text-sm"
         >
-          <span className="inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink ring-1 ring-control ring-inset">
+          <span className="inline-flex items-center rounded-sm border border-control bg-surface px-1.5 py-px text-xs font-medium whitespace-nowrap text-ink">
             {SANDBOX_CHIP_LABEL}
           </span>
           <span>Scenario: {code(data.sandboxChip)}</span>

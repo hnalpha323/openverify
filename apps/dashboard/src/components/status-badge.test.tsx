@@ -87,3 +87,35 @@ describe('CheckStatusBadge', () => {
     expect(badge('not_applicable')).toHaveTextContent('Not applicable');
   });
 });
+
+describe('the status chips (security-printing identity)', () => {
+  it('are outlined, squared, uppercase chips whose words carry the meaning', () => {
+    render(<InquiryStatusBadge status="approved" />);
+
+    const chip = badge('approved');
+    expect(chip).toHaveTextContent('Approved');
+    expect(chip).toHaveClass('border', 'uppercase', 'rounded-sm');
+    expect(chip).not.toHaveClass('rounded-full');
+  });
+
+  it('draw a state that needs no decision with a dashed outline, a decision with a solid one', () => {
+    render(
+      <>
+        <InquiryStatusBadge status="created" />
+        <InquiryStatusBadge status="declined" />
+      </>,
+    );
+
+    expect(badge('created')).toHaveClass('border-dashed');
+    expect(badge('declined')).toHaveClass('border-solid', 'text-danger');
+  });
+
+  it('can be the case file’s verdict stamp: larger, rotated, double-ruled, landing once', () => {
+    render(<InquiryStatusBadge status="needs_review" stamp />);
+
+    const stamp = badge('needs_review');
+    expect(stamp).toHaveTextContent('Needs review');
+    expect(stamp).toHaveAttribute('data-stamp', 'true');
+    expect(stamp).toHaveClass('border-double', '-rotate-3', 'ov-stamp-land', 'text-stamp');
+  });
+});

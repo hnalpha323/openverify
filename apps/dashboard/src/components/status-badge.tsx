@@ -15,15 +15,23 @@ export { INQUIRY_STATUS_LABELS };
 export type BadgeTone = 'neutral' | 'progress' | 'success' | 'attention' | 'review' | 'danger';
 type Tone = BadgeTone;
 
-// The label always carries the meaning; colour only reinforces it.
-const TONE_CLASSES: Record<Tone, string> = {
-  neutral: 'bg-gray-50 text-gray-700 ring-gray-500/20',
-  progress: 'bg-blue-50 text-blue-800 ring-blue-600/20',
-  success: 'bg-green-50 text-green-800 ring-green-600/20',
-  attention: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-  review: 'bg-violet-50 text-violet-800 ring-violet-600/20',
-  danger: 'bg-red-50 text-red-800 ring-red-600/20',
+// The label always carries the meaning; the ink and the outline only reinforce it: a dashed outline
+// for a state that asks nothing of the operator, a solid one for a decision or a state to act on.
+const TONE_CLASSES: Record<Tone, { readonly outline: string; readonly ink: string }> = {
+  neutral: { outline: 'border-dashed', ink: 'border-control text-ink-muted' },
+  progress: { outline: 'border-solid', ink: 'border-primary text-primary' },
+  success: { outline: 'border-solid', ink: 'border-pass text-pass' },
+  attention: { outline: 'border-solid', ink: 'border-warn text-warn' },
+  review: { outline: 'border-solid', ink: 'border-stamp text-stamp' },
+  danger: { outline: 'border-solid', ink: 'border-danger text-danger' },
 };
+
+const CHIP =
+  'inline-flex items-center rounded-sm border bg-surface px-1.5 py-px text-[0.6875rem] leading-4 font-semibold tracking-[0.08em] whitespace-nowrap uppercase';
+
+// The case file's verdict: a rubber stamp, set at a slight angle, that lands once (globals.css).
+const STAMP =
+  'ov-stamp-land inline-flex -rotate-3 items-center rounded-sm border-[3px] border-double bg-surface px-3 py-1 text-sm leading-5 font-extrabold tracking-[0.16em] whitespace-nowrap uppercase';
 
 // Decisions are coloured; states that need no operator action stay neutral or blue.
 const INQUIRY_TONES: Record<InquiryStatus, Tone> = {
@@ -56,33 +64,49 @@ const CHECK_TONES: Record<CheckStatus, Tone> = {
   pending: 'attention',
 };
 
-/** The console's status pill: every status badge renders it (Workflow 2D K004). */
+/**
+ * The console's status chip: every status badge renders it (Workflow 2D K004). An outlined,
+ * squared, uppercase chip; with `stamp`, the case file's verdict stamp.
+ */
 export function Badge({
   status,
   label,
   tone,
+  stamp = false,
 }: {
   readonly status: string;
   readonly label: string;
   readonly tone: BadgeTone;
+  readonly stamp?: boolean;
 }) {
+  const { outline, ink } = TONE_CLASSES[tone];
   return (
     <span
       data-status={status}
       data-tone={tone}
-      className={cx(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset',
-        TONE_CLASSES[tone],
-      )}
+      data-stamp={stamp ? 'true' : undefined}
+      className={stamp ? cx(STAMP, ink) : cx(CHIP, outline, ink)}
     >
       {label}
     </span>
   );
 }
 
-export function InquiryStatusBadge({ status }: { readonly status: InquiryStatus }) {
+export function InquiryStatusBadge({
+  status,
+  stamp = false,
+}: {
+  readonly status: InquiryStatus;
+  /** The case file's verdict stamp rather than a chip. */
+  readonly stamp?: boolean;
+}) {
   return (
-    <Badge status={status} label={INQUIRY_STATUS_LABELS[status]} tone={INQUIRY_TONES[status]} />
+    <Badge
+      status={status}
+      label={INQUIRY_STATUS_LABELS[status]}
+      tone={INQUIRY_TONES[status]}
+      stamp={stamp}
+    />
   );
 }
 

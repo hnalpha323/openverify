@@ -136,7 +136,7 @@ export default async function ListPage({ params, searchParams }: ListPageProps) 
         )}
 
         <PageSection id="list-details" title="Details">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Type">{LIST_KIND_LABELS[kind]}</Detail>
             <Detail term="Version">{`v${String(attributes.version)}`}</Detail>
             <Detail term="Items">{formatCount(attributes['item-count'])}</Detail>

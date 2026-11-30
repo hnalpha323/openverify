@@ -10,7 +10,7 @@ export function TierStage({ tier, stage }: { readonly tier: string; readonly sta
       {stage !== 'ga' && (
         <span
           data-stage={stage}
-          className="inline-flex items-center rounded-full bg-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink ring-1 ring-control ring-inset"
+          className="inline-flex items-center rounded-sm border border-control bg-surface px-1.5 py-px text-xs font-medium whitespace-nowrap text-ink"
         >
           {stage === 'beta' ? 'beta' : stage}
         </span>

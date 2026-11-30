@@ -99,7 +99,7 @@ function MatchCard({
           Not found by the last run: it stays open until a person dismisses it.
         </p>
       )}
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="Status">{REPORT_MATCH_STATUS_LABELS[match.status]}</Detail>
         <Detail term="Review">{REPORT_REVIEW_STATUS_LABELS[match['review-status']]}</Detail>
         <Detail term="Risk level">

@@ -8,7 +8,7 @@ The first public source release. No version has been tagged and no artifact is p
 
 ### Added
 
-- The API and worker: inquiries, sessions and one-time links, verifications, 89 checks, 11 report types, 19 signals, accounts, cases, lists, the relationship graph, transactions, workflows with sandboxed code steps, webhooks, Connect, analytics and exports.
+- The API and worker: inquiries, sessions and one-time links, verifications, 89 checks, 11 report types, 32 signals, accounts, cases, lists, the relationship graph, transactions, workflows with sandboxed code steps, webhooks, Connect, analytics and exports.
 - The verification flow (hosted, embedded or inline) in five languages, with themes and on-device capture guidance.
 - The operator console: review, cases, the template and flow builder, the workflow editor, the graph explorer, analytics and organisation settings with SSO and MFA.
 - The vision service: face detection and match, liveness, OCR, MRZ, PDF417 and document forensics.
@@ -16,5 +16,8 @@ The first public source release. No version has been tagged and no artifact is p
 - The web SDKs `@openverify/node`, `@openverify/js` and `@openverify/react`.
 - Production images, a Docker Compose profile and a Helm chart; the self-hosting, security and compliance documentation.
 - Reading Quebec driver's licences from phone captures: higher capture resolution, PDF417 recovery on the card's back, the province's printed layout, a document blur threshold calibrated for phone cameras, and manual review instead of failure when a required field cannot be read.
+- Location, motion and environment signals in the web flow: an opt-in location step (per template, `signal-config` `collect-location`) with GPS precision, GPS-to-IP distance and mock-location heuristics; device motion plausibility; clock skew, time zone and language mismatches; virtual camera, web emulator and WebView detection; IP changes mid-session, shortcut use and off-hours activity. The console shows them on the inquiry and offers the location switch in the template editor.
+- `OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP` and `OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL`, to tune the console sign-in limits (defaults unchanged: 50 per address and 10 per email every 15 minutes).
+- Community and project files: [GOVERNANCE.md](GOVERNANCE.md), [MAINTAINERS.md](MAINTAINERS.md), [ROADMAP.md](ROADMAP.md), [CITATION.cff](CITATION.cff), a documentation index ([docs/README.md](docs/README.md)), a documentation issue form, Dependabot version updates with a 14-day cooldown, OpenSSF Scorecard and dependency review in CI, and a protected `main` branch.
 
 [Unreleased]: https://github.com/hnalpha323/openverify/commits/main

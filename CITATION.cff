@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: 'If you use OpenVerify in research or a publication, please cite it as below.'
+title: 'OpenVerify: open-source, self-hostable identity verification'
+type: software
+authors:
+  - name: 'The OpenVerify contributors'
+repository-code: 'https://github.com/hnalpha323/openverify'
+url: 'https://github.com/hnalpha323/openverify'
+license: Apache-2.0
+abstract: >-
+  OpenVerify verifies that a person is who they say they are without sending their documents and
+  face to a third party: government ID checks, selfie liveness and face match, NFC passport chips,
+  watchlist and PEP screening, fraud signals, workflows and case review, with a web flow, an Android
+  SDK and an operator console that all run on your own servers.
+keywords:
+  - identity verification
+  - kyc
+  - liveness detection
+  - face recognition
+  - document verification
+  - mrz
+  - nfc
+  - watchlist screening
+  - self-hosted

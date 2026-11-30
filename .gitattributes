@@ -1,0 +1,27 @@
+# Line endings: every text file is stored and checked out with LF, whatever the contributor's
+# platform or `core.autocrlf` setting, so a Windows checkout cannot commit CRLF files (the
+# release-notes and headers checks read them byte for byte). android/.gitattributes keeps
+# gradlew.bat in CRLF.
+* text=auto eol=lf
+
+# Binary files: never diffed or converted.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.pdf    binary
+*.jar    binary
+*.onnx   binary
+*.mmdb   binary
+*.gz     binary
+*.zip    binary
+
+# Generated files: collapsed in pull request diffs and left out of the language statistics.
+pnpm-lock.yaml                 linguist-generated
+**/uv.lock                     linguist-generated
+**/gradle.lockfile             linguist-generated
+docs/api/openapi.json          linguist-generated
+docs/api/route-table.json      linguist-generated
+docs/checks/catalog.md         linguist-generated

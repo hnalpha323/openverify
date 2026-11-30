@@ -8,7 +8,7 @@ Please read and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report securit
 
 - **Report a bug** or **suggest a feature** through the [issue forms](https://github.com/hnalpha323/openverify/issues/new/choose).
 - **Ask a question** or share an idea in [Discussions](https://github.com/hnalpha323/openverify/discussions).
-- **Improve the documentation**: the guides under [`docs/`](docs), the package READMEs, and examples.
+- **Improve the documentation**: the guides under [`docs/`](docs/README.md), the package READMEs, and examples. Report a gap with the documentation form, or fix it directly in a pull request.
 - **Review a translation** of the flow's built-in texts ([`docs/i18n/`](docs/i18n/README.md) explains the review status of each catalog).
 - **Contribute calibration data or measurements** for a check, made from synthetic or properly licensed data ([`docs/calibration/`](docs/calibration)).
 - **Write code**: pick an issue labelled `good first issue` or `help wanted`, or open an issue first for anything larger than a small fix, so the design can be agreed before you invest time.
@@ -83,6 +83,20 @@ These are the project's non-negotiables. A pull request that breaks one is not m
 - Update the documentation in the same pull request as the behaviour it describes.
 - Never force-push to `main`. Rebase your own branch freely.
 - A maintainer reviews every pull request; CI must be green before merge.
+
+### What happens to your pull request
+
+1. `main` is protected: changes land only through pull requests, the required CI checks must pass, review conversations must be resolved, and history is never rewritten. Forks run the same CI; a maintainer may need to approve the first run of a first-time contributor's workflows.
+2. A maintainer labels it (`area: ...` for the component, plus `bug`, `enhancement`, `documentation`, `security` or `breaking-change`) and reviews it. The labels also sort the generated release notes.
+3. Once it is approved and green, a maintainer merges it. Every merged contributor is credited in the release notes.
+
+Dependency updates come from Dependabot, grouped weekly and only after a release is 14 days old (rule 4). They go through the same checks and review as any other pull request.
+
+## Your first contribution
+
+Look for issues labelled [`good first issue`](https://github.com/hnalpha323/openverify/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/hnalpha323/openverify/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22), and comment that you are taking one so nobody duplicates the work. Documentation fixes, translations reviewed by a native speaker and new tests for an existing check are all good first pull requests and need no prior discussion. If you get stuck, ask in the issue or in [Discussions](https://github.com/hnalpha323/openverify/discussions); nobody expects a first pull request to be perfect.
+
+How the project makes decisions, and how contributors become maintainers, is in [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Documentation assets
 

@@ -1,0 +1,44 @@
+name: Documentation
+description: Something in the documentation is missing, wrong or unclear.
+title: '[Docs]: '
+labels: ['documentation', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make the documentation better. Small fixes (a typo, a broken link) are welcome directly as a pull request.
+
+        **Never include personal data**: no real identity documents, selfies, names, document numbers, API keys or tokens.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The file or URL of the page, for example `docs/self-hosting/install-compose.md`.
+      placeholder: docs/...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - Something is missing
+        - Something is wrong or out of date
+        - Something is unclear
+        - A broken link or image
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What did you expect to find, and what did you find instead? If you know the right answer, please include it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to open a pull request for this myself.

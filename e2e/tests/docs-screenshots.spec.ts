@@ -24,7 +24,11 @@
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import type { ListConfig, SignalConfig } from '@openverify/contracts';
+import {
+  DEFAULT_EMAIL_ADDRESS_CHECKS,
+  type ListConfig,
+  type SignalConfig,
+} from '@openverify/contracts';
 import type { OpenVerifyClient } from '@openverify/node';
 import {
   type Browser,
@@ -41,6 +45,7 @@ import { archiveBuilderDraft, builderDraft } from './support/ui-flow-builder.js'
 import { fakeCameraArgs, giveConsent, selfieAnnouncement, takeSelfie } from './support/flow.js';
 import { consentStep, publishV2, startV2Inquiry } from './support/flow-v2.js';
 import { presentAddress } from './support/network.js';
+import { typeConfig } from './support/phase5.js';
 import { databaseDraft, databaseTemplate, enterDatabaseRecord } from './support/ui-signals.js';
 import {
   accountFieldTemplate,
@@ -282,10 +287,21 @@ test.describe('the README screenshots', () => {
       {
         metadata: { specVersion: 2, id: `docs-arabic-${run}`, version: 1, name: 'Arabic' },
         entry: 'consent',
-        steps: [consentStep(), { id: 'done', type: 'completion' }],
-        edges: [{ id: 'e1', from: 'consent', port: 'next', to: 'done' }],
+        steps: [
+          consentStep(),
+          { id: 'email', type: 'email_otp' },
+          { id: 'done', type: 'completion' },
+        ],
+        edges: [
+          { id: 'e1', from: 'consent', port: 'next', to: 'email' },
+          { id: 'e2', from: 'email', port: 'next', to: 'done' },
+        ],
       },
-      { 'enabled-locales': ['en', 'ar'], 'default-locale': 'en' },
+      {
+        'verification-config': { 'email-address': typeConfig(DEFAULT_EMAIL_ADDRESS_CHECKS) },
+        'enabled-locales': ['en', 'ar'],
+        'default-locale': 'en',
+      },
     );
     const arabicInquiry = await startV2Inquiry(
       stack,

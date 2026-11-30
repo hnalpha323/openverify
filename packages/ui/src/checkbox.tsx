@@ -27,11 +27,11 @@ export function Checkbox({
         type="checkbox"
         id={inputId}
         aria-describedby={joinIds(descriptionId, describedBy)}
-        className="mt-0.5 size-6 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+        className="mt-px size-6 shrink-0 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
         {...props}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor={inputId} className="text-sm text-ink">
+        <label htmlFor={inputId} className="text-[0.9375rem] leading-snug text-ink">
           {label}
         </label>
         {descriptionId !== undefined && (

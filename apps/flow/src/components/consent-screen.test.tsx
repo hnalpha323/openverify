@@ -151,3 +151,25 @@ describe('ConsentScreen texts and saving', () => {
     });
   });
 });
+
+describe('ConsentScreen: the security-printing identity', () => {
+  it('opens with an ID-1 specimen card, which is decoration only', () => {
+    const { container } = renderWithI18n(<ConsentScreen onContinue={vi.fn()} />);
+
+    const specimen = container.querySelector('[data-ornament="specimen"]');
+    expect(specimen).toHaveAttribute('aria-hidden', 'true');
+    // The page heading stays the first thing the region names.
+    expect(screen.getByRole('region', { name: TITLE })).not.toContainElement(
+      specimen as HTMLElement,
+    );
+  });
+
+  it('sets the required consent apart as a ruled box, and the primary action across the thumb zone', () => {
+    const { container } = renderWithI18n(<ConsentScreen onContinue={vi.fn()} />);
+
+    const box = container.querySelector('[data-consent-box="required"]');
+    expect(box).toContainElement(screen.getByRole('checkbox', { name: CHECKBOX }));
+    expect(box).toHaveClass('border-ink');
+    expect(screen.getByRole('button', { name: 'Continue' })).toHaveClass('w-full', 'min-h-14');
+  });
+});

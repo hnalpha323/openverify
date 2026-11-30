@@ -267,7 +267,7 @@ describe('resolveThemeForVersion, the preview’s theme (C156.1; B46, review H15
       pointer: '/data/attributes/styles/light/palette/ink',
       foreground: 'ink',
       background: 'surface',
-      ratio: contrastRatio('#777777', '#ffffff'),
+      ratio: contrastRatio('#777777', BUILTIN_PALETTES.light.surface),
       required: 4.5,
       level: 'fail',
     });

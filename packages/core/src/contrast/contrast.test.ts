@@ -244,6 +244,39 @@ describe('the built-in palettes (C160.4; reviews F13, H29)', () => {
     expect(BUILTIN_PALETTES.dark).not.toEqual(BUILTIN_PALETTES.light);
   });
 
+  it('is the security-printing identity: cobalt on blue-grey paper, and the same under a UV lamp', () => {
+    // docs/themes/README.md, "The built-in palettes" (2026-11-30): the values every client uses
+    // (the web stylesheet, the contract fixture and the Android SDK's default theme).
+    expect(BUILTIN_PALETTES.light).toEqual({
+      primary: '#3354cc',
+      'primary-hover': '#24399a',
+      'on-primary': '#ffffff',
+      danger: '#b0212d',
+      'danger-hover': '#8c1a24',
+      surface: '#fbfcfe',
+      canvas: '#eef1f6',
+      ink: '#131a29',
+      'ink-muted': '#47526a',
+      line: '#d3d9e4',
+      control: '#6b768d',
+      focus: '#000000',
+    });
+    expect(BUILTIN_PALETTES.dark).toEqual({
+      primary: '#6a83ef',
+      'primary-hover': '#93a7f6',
+      'on-primary': '#0d121b',
+      danger: '#ff8f85',
+      'danger-hover': '#ffb4ac',
+      surface: '#141b27',
+      canvas: '#0d121b',
+      ink: '#e4e9f2',
+      'ink-muted': '#a6b0c3',
+      line: '#253043',
+      control: '#7884a0',
+      focus: '#ffffff',
+    });
+  });
+
   it.each(BUILTIN_PALETTE_VARIANTS)('the %s palette passes every pair of the gate', (variant) => {
     expect(
       checkPaletteContrast(BUILTIN_PALETTES[variant]).filter(({ level }) => level === 'fail'),

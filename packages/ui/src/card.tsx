@@ -9,7 +9,19 @@ export interface CardProps extends Omit<ComponentPropsWithRef<'section'>, 'title
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
-/** A surface for grouped content. With a title it is a named `region` landmark. */
+/**
+ * A page title is a large, tight, heavy headline; a section title an uppercase, letter-spaced
+ * micro-label (the security-printing identity).
+ */
+const TITLE_CLASSES = {
+  page: 'mb-5 text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.01em] text-balance text-ink focus:outline-none',
+  section: 'mb-4 text-xs leading-snug font-bold tracking-[0.12em] text-ink-muted uppercase',
+} as const;
+
+/**
+ * A surface for grouped content: a sheet of paper with a hairline edge and no drop shadow. With a
+ * title it is a named `region` landmark.
+ */
 export function Card({ title, headingLevel = 2, className, children, ...props }: CardProps) {
   const id = useId();
   const hasTitle = hasContent(title);
@@ -19,11 +31,14 @@ export function Card({ title, headingLevel = 2, className, children, ...props }:
   return (
     <section
       aria-labelledby={hasTitle ? headingId : undefined}
-      className={cx('rounded-xl border border-line bg-surface p-6 shadow-sm', className)}
+      className={cx('rounded-md border border-line bg-surface p-5 sm:p-7', className)}
       {...props}
     >
       {hasTitle && (
-        <Heading id={headingId} className="mb-4 text-xl font-semibold text-ink">
+        <Heading
+          id={headingId}
+          className={headingLevel === 1 ? TITLE_CLASSES.page : TITLE_CLASSES.section}
+        >
           {title}
         </Heading>
       )}

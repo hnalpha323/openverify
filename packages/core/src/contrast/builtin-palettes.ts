@@ -4,15 +4,16 @@
  * `contracts/fixtures/theme/builtin-palettes.json` from it, and the API resolves an absent cell of a
  * theme set's palette to it (C160.3). Keep the name and its shape stable.
  *
- * - **light** is the stylesheet's former `oklch()` tokens converted once, as Chromium 156 renders
- *   them (a 2D canvas filled with each value and read back with `getImageData`, 8-bit sRGB; review
- *   H29: what a browser renders, not our own OKLab conversion), except `focus`: the converted
- *   `#155dfc` is 1.30:1 on `primary` (`#1447e6`), below the 3:1 C160.4 asks of `focus` on
- *   `primary`, and only a near-black passes it while keeping 3:1 on white, so `focus` is `#000000`
- *   (3.07:1 on `primary`, 21:1 on `surface`). The record is `docs/themes/README.md`.
- * - **dark** is ours (review F13), checked by the same gate. In the stylesheet it applies only under
- *   `:root[data-openverify-variant='dark']`, which only the flow sets, so the console keeps its
- *   light look.
+ * Since 2026-11-30 both are the "security printing" identity (`docs/themes/README.md` records the
+ * values, why they changed and the ratios each pair reaches):
+ *
+ * - **light** is security paper in daylight: a cool blue-grey `canvas` and `surface`, cobalt
+ *   intaglio `primary`, and `focus` still `#000000`, the only kind of colour with 3:1 on both the
+ *   paper and the primary (3.28:1 on `primary`).
+ * - **dark** is the same document under a UV inspection lamp: deep navy paper and a light cobalt
+ *   `primary` with a dark label on it, checked by the same gate. In the stylesheet it applies only
+ *   under `:root[data-openverify-variant='dark']`, which only the flow sets, so the console keeps
+ *   its light look.
  */
 import type { ContrastPalette } from './index.js';
 
@@ -21,32 +22,32 @@ export const BUILTIN_PALETTE_VARIANTS = Object.freeze(['light', 'dark'] as const
 export type BuiltinPaletteVariant = (typeof BUILTIN_PALETTE_VARIANTS)[number];
 
 const LIGHT: ContrastPalette = Object.freeze({
-  primary: '#1447e6',
-  'primary-hover': '#193cb8',
+  primary: '#3354cc',
+  'primary-hover': '#24399a',
   'on-primary': '#ffffff',
-  danger: '#c10007',
-  'danger-hover': '#9f0712',
-  surface: '#ffffff',
-  canvas: '#f9fafb',
-  ink: '#101828',
-  'ink-muted': '#4a5565',
-  line: '#d1d5dc',
-  control: '#6a7282',
+  danger: '#b0212d',
+  'danger-hover': '#8c1a24',
+  surface: '#fbfcfe',
+  canvas: '#eef1f6',
+  ink: '#131a29',
+  'ink-muted': '#47526a',
+  line: '#d3d9e4',
+  control: '#6b768d',
   focus: '#000000',
 });
 
 const DARK: ContrastPalette = Object.freeze({
-  primary: '#3b8bff',
-  'primary-hover': '#8ec5ff',
-  'on-primary': '#030712',
-  danger: '#ff6467',
-  'danger-hover': '#ffa2a2',
-  surface: '#101828',
-  canvas: '#030712',
-  ink: '#f9fafb',
-  'ink-muted': '#99a1af',
-  line: '#364153',
-  control: '#6a7282',
+  primary: '#6a83ef',
+  'primary-hover': '#93a7f6',
+  'on-primary': '#0d121b',
+  danger: '#ff8f85',
+  'danger-hover': '#ffb4ac',
+  surface: '#141b27',
+  canvas: '#0d121b',
+  ink: '#e4e9f2',
+  'ink-muted': '#a6b0c3',
+  line: '#253043',
+  control: '#7884a0',
   focus: '#ffffff',
 });
 

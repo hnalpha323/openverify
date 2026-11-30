@@ -77,58 +77,90 @@ screens; nothing here claims conformance.
 `BUILTIN_PALETTES` (`@openverify/core`) is the one typed constant of both built-in palettes; the
 stylesheet (`packages/ui/src/styles.css`) stores the same values as hex, and a test holds the two
 equal and passes both through the gate. Phase 10 (C221.8) generates
-`contracts/fixtures/theme/builtin-palettes.json` from it.
+`contracts/fixtures/theme/builtin-palettes.json` from the stylesheet
+(`packages/ui/src/export-palettes.test.ts` with `UPDATE_CONTRACT_FIXTURES=1`), and the Android SDK's
+default theme uses the same values.
 
-**How the light palette was converted (review H29).** Until Workflow 9B the tokens were `oklch()`
-values. Each was converted once by the conversion a browser performs: Chromium 156.0.8078.4 (the
-Playwright build in this repository) filled a 1×1 2D canvas (`colorSpace: "srgb"`) with the `oklch()`
-value and read the pixel back with `getImageData`, 8-bit sRGB. Chromium's computed style keeps
-`oklch()`, so it could not be read there. Our own OKLab conversion (Björn Ottosson's matrices, rounded
-to 8 bits) gave the same twelve values.
+### The security-printing palettes (since 2026-11-30)
 
-| Token | Former value | Hex |
+**Why they changed.** The flow, the console and the Android SDK took one visual identity, "security
+printing": each screen is a page of a travel document. The light palette is security paper in
+daylight (a cool blue-grey paper and cobalt intaglio ink); the dark palette is the same document under
+a UV inspection lamp (deep navy paper, light cobalt ink). The former palettes were Tailwind's stock
+blue and grey on pure white, which said nothing about identity documents. The values were chosen
+against this gate before any code changed, and every pair passes in both palettes; only the colours
+changed, not the tokens, the pairs or the gate.
+
+| Token | Light | Dark |
 |---|---|---|
-| `primary` | `oklch(48.8% 0.243 264.376)` | `#1447e6` |
-| `primary-hover` | `oklch(42.4% 0.199 265.638)` | `#193cb8` |
-| `on-primary` | `oklch(100% 0 0)` | `#ffffff` |
-| `danger` | `oklch(50.5% 0.213 27.518)` | `#c10007` |
-| `danger-hover` | `oklch(44.4% 0.177 26.899)` | `#9f0712` |
-| `surface` | `oklch(100% 0 0)` | `#ffffff` |
-| `canvas` | `oklch(98.5% 0.002 247.839)` | `#f9fafb` |
-| `ink` | `oklch(21% 0.034 264.665)` | `#101828` |
-| `ink-muted` | `oklch(44.6% 0.03 256.802)` | `#4a5565` |
-| `line` | `oklch(87.2% 0.01 258.338)` | `#d1d5dc` |
-| `control` | `oklch(55.1% 0.027 264.364)` | `#6a7282` |
-| `focus` | `oklch(54.6% 0.245 262.881)` | `#155dfc`, **replaced by `#000000`** |
+| `primary` | `#3354cc` | `#6a83ef` |
+| `primary-hover` | `#24399a` | `#93a7f6` |
+| `on-primary` | `#ffffff` | `#0d121b` |
+| `danger` | `#b0212d` | `#ff8f85` |
+| `danger-hover` | `#8c1a24` | `#ffb4ac` |
+| `surface` | `#fbfcfe` | `#141b27` |
+| `canvas` | `#eef1f6` | `#0d121b` |
+| `ink` | `#131a29` | `#e4e9f2` |
+| `ink-muted` | `#47526a` | `#a6b0c3` |
+| `line` | `#d3d9e4` | `#253043` |
+| `control` | `#6b768d` | `#7884a0` |
+| `focus` | `#000000` | `#ffffff` |
 
-**One change beyond the conversion: `focus`.** The converted `#155dfc` is 1.30:1 on `primary`
-(`#1447e6`), below the 3:1 the gate asks of `focus` on `primary`. A colour with 3:1 on `primary` and
-on white at once must be near black (relative luminance at most about 0.0012), so the built-in focus
-ring is `#000000`: 3.07:1 on `primary`, 21:1 on `surface`, 20.1:1 on `canvas`. The console's focus
-rings change from blue to black accordingly; nothing else in the console changes. (The rings are drawn
-with a 2 px offset, so in today's components they sit on the page background; the pair is kept because
-C160.4 lists it and an operator's component could put a ring on `primary`.)
+The ratios the gate computes (unrounded there; two decimals here):
 
-The built-in light palette passes every pair; `danger` (6.42, 6.14), `on-primary` on `primary` and
-`danger` (6.83, 6.42) and `primary` on `surface` (6.83) are below 7:1 and are warnings.
+| Pair | Light | Dark |
+|---|---|---|
+| `ink` on `surface`, `canvas` | 16.94, 15.36 | 14.18, 15.40 |
+| `ink-muted` on `surface`, `canvas` | 7.62, 6.91 (warning) | 7.91, 8.59 |
+| `danger` on `surface`, `canvas` | 6.60, 5.98 (warnings) | 7.83, 8.50 |
+| `on-primary` on `primary`, `primary-hover` | 6.40 (warning), 9.87 | 5.45 (warning), 8.13 |
+| `on-primary` on `danger`, `danger-hover` | 6.77 (warning), 9.18 | 8.50, 11.06 |
+| `primary` on `surface` | 6.24 (warning) | 5.02 (warning) |
+| `control` on `surface`, `canvas` | 4.45, 4.03 | 4.61, 5.01 |
+| `focus` on `surface`, `canvas`, `primary` | 20.46, 18.55, 3.28 | 17.27, 18.76, 3.44 |
 
-**The built-in dark palette (ours, review F13)** is chosen to pass the same gate: a light `primary`
-for links on a dark surface with a dark label on it, and a white focus ring, the only colour with 3:1
-on both the dark surface and the light primary.
-
-| Token | Hex | | Token | Hex |
-|---|---|---|---|---|
-| `primary` | `#3b8bff` | | `surface` | `#101828` |
-| `primary-hover` | `#8ec5ff` | | `canvas` | `#030712` |
-| `on-primary` | `#030712` | | `ink` | `#f9fafb` |
-| `danger` | `#ff6467` | | `ink-muted` | `#99a1af` |
-| `danger-hover` | `#ffa2a2` | | `line` | `#364153` |
-| `control` | `#6a7282` | | `focus` | `#ffffff` |
+`focus` stays black in the light palette and white in the dark one: as before, only a near-black
+(light) or near-white (dark) ring reaches 3:1 on both the paper and the primary. Pairs below 7:1 are
+the gate's warnings, never refusals.
 
 **The dark palette is scoped to the flow.** A `prefers-color-scheme` rule in the shared stylesheet
 would switch the console to a dark look it was never designed or audited for, so the stylesheet
 applies the built-in dark palette only under `:root[data-openverify-variant='dark']`, an attribute
 only the flow's theme application sets. The console keeps its light look.
+
+### Decorative accents (not tokens)
+
+The identity's ornaments (guilloché line-work, the stamp on the completion screen, the camera's
+viewfinder stage) use four custom properties beside the palette, which are **not** part of the
+twelve-token contract: a theme set never names them, the gate never checks them, and nothing a person
+must read is drawn in them alone (the completion stamp repeats the heading and is hidden from
+assistive technology).
+
+| Property | Light | Dark | Under an operator's theme set |
+|---|---|---|---|
+| `--ov-guilloche` | `#2b7774` | `#4fd1c1` | `color-mix(in srgb, var(--color-primary) 55%, transparent)` |
+| `--ov-stamp` | `#5b3a9e` | `#c4a2ff` | `var(--color-primary)` |
+| `--ov-stage` | `#0c1517` | `#0c1517` | `color-mix(in srgb, var(--color-primary) 10%, #05080b)` |
+| `--ov-stage-ink` | `#eaf2f0` | `#eaf2f0` | `#f4f6fa` |
+
+The flow's theme application (`apps/flow/src/theme/apply.ts`) writes the last column with the
+operator's palette, so a branded flow never shows OpenVerify's teal or violet; without a theme set the
+stylesheet's values apply.
+
+### History: the first hex palettes (Workflow 9B, review H29)
+
+Until Workflow 9B the tokens were `oklch()` values. Each was converted once by the conversion a
+browser performs: Chromium 156.0.8078.4 (the Playwright build in this repository) filled a 1×1 2D
+canvas (`colorSpace: "srgb"`) with the `oklch()` value and read the pixel back with `getImageData`,
+8-bit sRGB. Our own OKLab conversion (Björn Ottosson's matrices, rounded to 8 bits) gave the same
+twelve values: light `primary` `#1447e6`, `primary-hover` `#193cb8`, `on-primary` `#ffffff`, `danger`
+`#c10007`, `danger-hover` `#9f0712`, `surface` `#ffffff`, `canvas` `#f9fafb`, `ink` `#101828`,
+`ink-muted` `#4a5565`, `line` `#d1d5dc`, `control` `#6a7282`, and `focus` `#000000` (the converted
+`#155dfc` was 1.30:1 on `primary`, below the 3:1 the gate asks, so the ring became black). The first
+dark palette (review F13) was `primary` `#3b8bff`, `primary-hover` `#8ec5ff`, `on-primary` `#030712`,
+`danger` `#ff6467`, `danger-hover` `#ffa2a2`, `surface` `#101828`, `canvas` `#030712`, `ink`
+`#f9fafb`, `ink-muted` `#99a1af`, `line` `#364153`, `control` `#6a7282`, `focus` `#ffffff`. The
+security-printing palettes above replaced both.
 
 ## Assets: logos and fonts
 

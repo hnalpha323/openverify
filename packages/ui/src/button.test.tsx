@@ -82,4 +82,12 @@ describe('Button', () => {
     expect(button).toHaveClass('w-full');
     expect(ref.current).toBe(button);
   });
+
+  it('outlines the secondary button with the control token, so its edge reads at 3:1', () => {
+    render(<Button variant="secondary">Retake</Button>);
+
+    const button = screen.getByRole('button', { name: 'Retake' });
+    expect(button).toHaveClass('border-control', 'rounded-md');
+    expect(button).not.toHaveClass('border-line');
+  });
 });

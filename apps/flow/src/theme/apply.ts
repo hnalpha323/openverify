@@ -231,6 +231,20 @@ export function chooseVariant(
   return theme.mode === 'auto' && prefersDark ? 'dark' : 'light';
 }
 
+/**
+ * The decorative accents of the security-printing identity (`--ov-*` in `packages/ui/src/styles.css`)
+ * under an operator's theme set: derived from the operator's primary, so a branded flow never shows
+ * OpenVerify's teal guilloché or violet stamp. The viewfinder stays near black, tinted by the brand,
+ * with a light ink on it. None of them is a theme token: the gate never checks them, because nothing
+ * a person must read is drawn with them alone (the stamp repeats the heading).
+ */
+const THEMED_ACCENTS: readonly (readonly [string, string])[] = [
+  ['--ov-guilloche', 'color-mix(in srgb, var(--color-primary) 55%, transparent)'],
+  ['--ov-stamp', 'var(--color-primary)'],
+  ['--ov-stage', 'color-mix(in srgb, var(--color-primary) 10%, #05080b)'],
+  ['--ov-stage-ink', '#f4f6fa'],
+];
+
 function paint(
   root: HTMLElement,
   style: CSSStyleDeclaration | null,
@@ -255,6 +269,9 @@ function paint(
     for (const [property] of radiusScale(0)) {
       remove(style, property);
     }
+  }
+  for (const [property, accent] of THEMED_ACCENTS) {
+    set(style, property, accent);
   }
   set(style, 'color-scheme', variant);
 }

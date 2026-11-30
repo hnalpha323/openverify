@@ -263,7 +263,7 @@ export function DocumentStep({ position, client, onSubmitted }: DocumentStepProp
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p>{t('document.intro')}</p>
-          <p className="text-sm font-medium text-ink-muted">
+          <p className="font-mono text-xs tracking-[0.08em] text-ink-muted">
             {t('attempt', { current: attempt, max: maxAttempts })}
           </p>
         </div>
@@ -339,7 +339,7 @@ export function DocumentStep({ position, client, onSubmitted }: DocumentStepProp
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-3 rounded-lg border border-line p-4">
+          <div className="flex flex-col gap-3 rounded-md border border-line bg-canvas p-4">
             <p ref={pickedRef} tabIndex={-1} className="font-medium break-all focus:outline-none">
               {tb('document.picked', {
                 name: picked.name,

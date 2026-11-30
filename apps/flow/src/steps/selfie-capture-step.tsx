@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '../api/error-message';
 import type { FlowApiClient } from '../api/flow-api-client';
 import { RetryHints } from '../components/retry-hints';
+import { CornerMarks } from '../identity/ornaments';
+import { Viewfinder } from '../identity/viewfinder';
 import { useFlowEnvironment } from '../flow/flow-environment';
 import type { FlowPosition, SelfieStep } from '../flow/flow-position';
 import { newSubmissionProgress } from '../flow/submit-verification';
@@ -446,11 +448,12 @@ export function SelfieCaptureStep({
           <div className="flex flex-col gap-2">
             <p>{t('selfie.intro')}</p>
             <p>{t(isCentreOnly ? 'selfie.howItWorksCenter' : 'selfie.howItWorks')}</p>
-            <p className="text-sm font-medium text-ink-muted">
+            <p className="font-mono text-xs tracking-[0.08em] text-ink-muted">
               {t('attempt', { current: attempt, max: maxAttempts })}
             </p>
           </div>
           <RetryHints hints={hints} />
+          <Viewfinder idle shape="face" className="aspect-[4/3]" />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             {sandbox && (
               <Button
@@ -613,16 +616,20 @@ export function SelfieCaptureStep({
   return (
     <Card title={t('selfie.title')} headingLevel={1}>
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           {total > 1 && (
-            <p className="text-sm font-medium text-ink-muted">
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-primary">
               {t('capture.progress', { current, total })}
             </p>
           )}
-          <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+          <h2
+            ref={heading}
+            tabIndex={-1}
+            className="text-[0.8125rem] font-bold tracking-[0.1em] text-ink uppercase focus:outline-none"
+          >
             {promptTitle}
           </h2>
-          {pose !== null && <p>{t(`selfie.${pose}.instruction`)}</p>}
+          {pose !== null && <p className="text-ink-muted">{t(`selfie.${pose}.instruction`)}</p>}
         </div>
 
         {run?.restarted === true && <Alert tone="info">{t('selfie.restarted')}</Alert>}
@@ -637,7 +644,20 @@ export function SelfieCaptureStep({
         ) : null}
 
         {method === 'camera' && camera.status !== 'failed' && (
-          <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-black sm:aspect-[4/3]">
+          <Viewfinder
+            shape="face"
+            className="aspect-[3/4] sm:aspect-[4/3]"
+            overlay={
+              guidance !== null && (
+                <p
+                  data-testid="guidance-message"
+                  className="absolute inset-x-3 bottom-3 rounded-sm bg-(--ov-stage)/80 px-3 py-2 text-center text-sm font-semibold text-(--ov-stage-ink) backdrop-blur-sm"
+                >
+                  {t(`selfie.guidance.${guidance.message}`)}
+                </p>
+              )
+            }
+          >
             <video
               ref={video}
               aria-label={t('capture.preview')}
@@ -653,22 +673,7 @@ export function SelfieCaptureStep({
               }}
               className="size-full -scale-x-100 object-contain"
             />
-            <div
-              aria-hidden="true"
-              data-guide="face"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            >
-              <div className="aspect-[3/4] h-[78%] rounded-[50%] border-4 border-white/90 shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]" />
-            </div>
-            {guidance !== null && (
-              <p
-                data-testid="guidance-message"
-                className="absolute inset-x-0 bottom-0 bg-black/60 px-3 py-2 text-center text-sm font-medium text-white"
-              >
-                {t(`selfie.guidance.${guidance.message}`)}
-              </p>
-            )}
-          </div>
+          </Viewfinder>
         )}
 
         {method === 'upload' && pose !== null && (
@@ -773,8 +778,13 @@ function SelfiePreview({ photo, alt }: { readonly photo: Blob; readonly alt: str
     };
   }, [photo]);
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-canvas">
-      <img ref={image} alt={alt} className={cx('mx-auto max-h-96 w-full object-contain')} />
+    <div className="relative overflow-hidden rounded-md bg-(--ov-stage) p-3">
+      <img
+        ref={image}
+        alt={alt}
+        className={cx('mx-auto max-h-96 w-full rounded-sm object-contain')}
+      />
+      <CornerMarks className="inset-1.5 text-(--ov-stage-ink)/70" />
     </div>
   );
 }

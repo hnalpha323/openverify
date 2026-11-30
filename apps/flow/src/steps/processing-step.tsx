@@ -60,7 +60,7 @@ export function ProcessingStep({
     <Card title={t(photos ? 'processing.title' : 'processing.verificationTitle')} headingLevel={1}>
       <div className="flex flex-col gap-4">
         <WaitingStatus message={t('processing.message')} />
-        <p className="text-sm font-medium text-ink-muted">
+        <p className="font-mono text-xs tracking-[0.08em] text-ink-muted">
           {t('attempt', { current: attempt, max: maxAttempts })}
         </p>
         <WaitProblem polling={polling} />

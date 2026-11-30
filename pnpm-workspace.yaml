@@ -17,7 +17,7 @@ catalog:
   turbo: ^2.11.9
   eslint: ^10.13.0
   '@eslint/js': ^10.0.1
-  typescript-eslint: ~8.71.1
+  typescript-eslint: ~8.73.0
   eslint-config-prettier: ^10.1.8
   eslint-plugin-react-hooks: ^7.1.1
   globals: ^17.13.0
@@ -30,7 +30,7 @@ catalog:
   '@types/react-dom': ^19.3.0
   vite: ^8.3.4
   '@vitejs/plugin-react': ^6.1.2
-  next: 16.4.5
+  next: 16.4.6
   '@playwright/test': ^1.64.1
   # Phase 5 (Workflow 5A Stage 1b): exact pins, each at least 14 days old when adopted.
   # Crypto-wallet primitives (C57.1): packages/checks at runtime, e2e for the test signers.
@@ -39,12 +39,12 @@ catalog:
   '@scure/base': 2.4.0
   '@scure/btc-signer': 2.4.1
   # Phone numbers (C55.8): packages/checks (`/max` metadata) and apps/flow (`/min`).
-  libphonenumber-js: 1.13.14
+  libphonenumber-js: 1.13.16
   # Phase 7 (Workflow 7A Stage 1a): exact pins, each at least 14 days old when adopted, all MIT.
   # The user-agent parser (C94.5): packages/checks.
-  bowser: 2.14.1
+  bowser: 2.15.0
   # The network lookups over DB-IP's MMDB files (C92.3): packages/signals.
-  mmdb-lib: 3.0.3
+  mmdb-lib: 3.0.5
   # The dashboard's TOTP enrolment code (C22).
   qrcode: 1.5.4
   '@types/qrcode': 1.5.6
@@ -65,14 +65,14 @@ catalog:
   # Phase 7 (Workflow 7C Stage 1): exact pins, each at least 14 days old when adopted, all MIT.
   # The graph explorer (C108, decision 36): apps/dashboard. fcose brings cose-base 2.2.0 and
   # layout-base 2.0.1.
-  cytoscape: 3.34.3
+  cytoscape: 3.35.0
   cytoscape-fcose: 2.2.0
   # Phase 8 (Workflow 8A Stage 1a): exact pins, each at least 14 days old when adopted, all MIT.
   # The queue library, past 6.3.11 (decision 3): apps/api. Brings cron-parser 5.10.2.
-  bullmq: 6.3.14
+  bullmq: 6.7.6
   # Recurring triggers (C118.4): packages/workflow-engine; temporal-polyfill for the DST rules.
-  cron-parser: 5.10.2
-  temporal-polyfill: 1.0.5
+  cron-parser: 5.10.6
+  temporal-polyfill: 1.0.8
   # Evaluate Code (C123.1): the core and one release variant, never asyncify or quickjs-ng.
   quickjs-emscripten-core: 0.32.0
   '@jitl/quickjs-wasmfile-release-sync': 0.32.0
@@ -84,7 +84,7 @@ catalog:
   # release at least 14 days old.
   '@xyflow/react': 12.12.0
   # The editor's "tidy up" layout on demand (C141.3); never elkjs (EPL-2.0 or GPL-3.0).
-  '@dagrejs/dagre': 3.1.1
+  '@dagrejs/dagre': 3.1.3
   # The reviewer's compare panel (C142.3), with our own buttons and focus-scoped keys.
   '@panzoom/panzoom': 4.6.2
   # Phase 8 (Workflow 8D Stage 1, `platform-carry`): e2e test tooling only, at least 14 days old.
@@ -98,17 +98,17 @@ catalog:
   # reaches robust-predicates (The Unlicense, not on rule 4's list). They bring d3-array,
   # d3-format, d3-interpolate, d3-color, d3-time, d3-time-format, internmap and d3-path (ISC),
   # each resolved to a release at least 14 days old; the d3 patch releases of 2026-11-03 are not.
-  d3-scale: 4.0.2
-  d3-shape: 3.2.0
+  d3-scale: 4.0.3
+  d3-shape: 3.2.1
   '@types/d3-scale': 4.0.9
   '@types/d3-shape': 3.2.0
   # Phase 11 (Workflow 11B Stage 1a, contracts-11b): OIDC sign-in for the console (C248.2), apps/api,
   # all MIT, all three published 2026-09-05 (read from the registry on 2026-11-13, 69 days old).
   # openid-client asks for oauth4webapi ^3.8.8 and jose ^6.2.12; jose is held at 6.2.12 (the
   # plan's pins are released on or before 2026-10-15; 6.2.13 is of 2026-10-20).
-  openid-client: 6.8.8
+  openid-client: 6.9.0
   oauth4webapi: 3.8.8
-  jose: 6.2.12
+  jose: 6.2.17
 
 # Optional dependencies that are never installed. `sharp` (optional for next) serves only the
 # image optimizer, which the dashboard turns off (`images.unoptimized`); its prebuilt binaries

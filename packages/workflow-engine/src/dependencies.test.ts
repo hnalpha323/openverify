@@ -16,9 +16,9 @@ const manifest = (file: string) =>
 
 describe('the Workflow 8A dependencies', () => {
   it.each([
-    ['bullmq', '6.3.14'],
-    ['cron-parser', '5.10.2'],
-    ['temporal-polyfill', '1.0.5'],
+    ['bullmq', '6.7.6'],
+    ['cron-parser', '5.10.4'],
+    ['temporal-polyfill', '1.0.8'],
     ['quickjs-emscripten-core', '0.32.0'],
     ['@jitl/quickjs-wasmfile-release-sync', '0.32.0'],
     ['json-logic-js', '2.0.5'],
@@ -48,7 +48,7 @@ describe('the Workflow 8A dependencies', () => {
   it('gives the API the polyfill for business time, through the catalog (C133.3, V14)', () => {
     expect(manifest('apps/api/package.json').dependencies?.['temporal-polyfill']).toBe('catalog:');
     expect(read('THIRD_PARTY_LICENSES.md')).toMatch(
-      /\| temporal-polyfill \| 1\.0\.5[^\n]*`apps\/api`[^\n]*business time/,
+      /\| temporal-polyfill \| 1\.0\.8[^\n]*`apps\/api`[^\n]*business time/,
     );
   });
 
@@ -65,18 +65,18 @@ describe('the Workflow 8A dependencies', () => {
     // The packages section and the snapshots section each list a version once.
     const versions = (name: string) =>
       new Set(lock.match(new RegExp(`^ {2}${name}@[\\d.]+`, 'gm')) ?? []);
-    expect(versions('cron-parser')).toEqual(new Set(['  cron-parser@5.10.2']));
-    expect(versions('bullmq')).toEqual(new Set(['  bullmq@6.3.14']));
+    expect(versions('cron-parser')).toEqual(new Set(['  cron-parser@5.10.4']));
+    expect(versions('bullmq')).toEqual(new Set(['  bullmq@6.7.6']));
   });
 
   it('carries a licence row for each, and the Emscripten notice', () => {
     const licences = read('THIRD_PARTY_LICENSES.md');
     for (const row of [
-      '| bullmq | 6.3.14',
-      '| cron-parser | 5.10.2',
-      '| temporal-polyfill | 1.0.5',
+      '| bullmq | 6.7.6',
+      '| cron-parser | 5.10.4',
+      '| temporal-polyfill | 1.0.8',
       '| temporal-spec | 1.0.1',
-      '| temporal-utils | 1.0.3',
+      '| temporal-utils | 1.0.4',
       '| quickjs-emscripten-core | 0.32.0',
       '| @jitl/quickjs-wasmfile-release-sync | 0.32.0',
       '| @jitl/quickjs-ffi-types | 0.32.0',

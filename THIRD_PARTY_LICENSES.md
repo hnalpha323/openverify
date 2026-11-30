@@ -64,7 +64,7 @@ OpenVerify is Apache-2.0. The optional NFC module (`android/openverify-nfc`) is 
 | kubectl | 1.35.9 (2026-09-23) | Apache-2.0 | dl.k8s.io, release binary, version and SHA-256 pinned in `infra/scripts/install-kubectl.sh` (Workflow 11C, scanners-11c), checked against the release's own checksum file (`kubectl.sha256`); its Sigstore signature verified (identity `krel-staging@k8s-releng-prod.iam.gserviceaccount.com`, issuer `https://accounts.google.com`) | `ct install` and `kind.sh` (C265.4). Dev tool, not shipped | verified 2026-11-14 |
 | ZAP (`ghcr.io/zaproxy/zaproxy`) | 2.17.0 (2025-12-15; the version tag's image build of 2026-11-03, 18 days old on adoption) | Apache-2.0 (`LICENSE` read at the `v2.17.0` tag on 2026-11-20) | github.com/zaproxy/zaproxy, the project's own image at its version tag by index digest `sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af` (`ZAP_IMAGE` in `security/zap/run.sh`, resolved with `infra/scripts/refresh-digests.sh` on 2026-11-21 UTC, held by `infra/tests/images.test.sh pins`; Workflow 11F, dast-11f) | DAST (C283): the API scan and the baseline scans of the hosted flow and the console, run by hand with `docker run` under the e2e lock against the local e2e stack only; never in CI, `release.yml` or against a production install. An unmodified tool image, pulled and run as a separate process; dev tool, never shipped or in an image of ours | verified 2026-11-20 |
 | CycloneDX Gradle plugin (`org.cyclonedx.bom`) | 3.5.1 (2026-10-09) | Apache-2.0 | Gradle Plugin Portal (the plugin is not on Maven Central), through `pluginManagement` filtered to its two groups; its classpath in `android/gradle/verification-metadata.xml` (§2.1.22) | `cyclonedxBom` per published module, each over its release runtime classpath (C261.1). Build tooling, not shipped | verified 2026-11-14 |
-| eslint-plugin-security | 4.2.0 (2026-10-01) | Apache-2.0 | npm (the root `package.json`, beside `eslint-plugin-regexp`) | The SAST rules in `pnpm lint` through `phase5Config()` (C260.1; OD-11C-1). Dev tool, not shipped | verified 2026-11-14 |
+| eslint-plugin-security | 4.2.1 (2026-10-30) | Apache-2.0 | npm (the root `package.json`, beside `eslint-plugin-regexp`) | The SAST rules in `pnpm lint` through `phase5Config()` (C260.1; OD-11C-1). Dev tool, not shipped | verified 2026-11-14; 4.2.1 on 2026-11-30 |
 | actions/attest-build-provenance | v4.2.2 (2026-08-06) | MIT | github.com/actions/attest-build-provenance, by commit `4d101475d8b20a2381f78447822ac1eab6504dd8` | Only in `release.yml`'s owner-gated publish job (Q1, Q3, C262); never runs before the owner decides | verified 2026-11-14 |
 | slsa-framework/slsa-github-generator | v2.1.0 (2025-02-24) | Apache-2.0 | github.com/slsa-framework/slsa-github-generator, by commit `f7dd8c54c2067bafc12ca7a55595d5ee9b75204a` | The alternative provenance path of the owner-gated publish job (C262); never runs before the owner decides | verified 2026-11-14 |
 | github/codeql-action | v4.39.3 (2026-11-04) | MIT (the action, `LICENSE` at the tag); the CodeQL CLI and query packs it downloads, `codeql-bundle-v2.27.4` (2026-11-02, the tag's `src/defaults.json`), are under the GitHub CodeQL Terms and Conditions (proprietary: free for OSI-licensed code on a public repository; code scanning on a private repository needs GitHub Code Security, which Q9 declined) | github.com/github/codeql-action, by commit `33d7b85da1a04171e211befe2c739303b9a4c066` (the annotated tag `v4.39.3`; released 2026-11-04T16:49Z, 17 days old on 2026-11-21, Workflow 11G contracts-11g) | Only in `.github/workflows/codeql.yml` (codeql-11g), plus its `upload-sarif` sub-action alone in `.github/workflows/scorecard.yml` (the open-source readiness change), whose job runs only while the repository is public (Q1 granted 2026-11-21: public at the owner's release step); informational, never a required gate; GitHub's own action, never a third-party scanner action (C258.2 amended for C260.2 in `infra/tests/ci-workflow.test.sh`); never shipped | verified 2026-11-21 |
@@ -88,19 +88,19 @@ Versions are the ones `pnpm-lock.yaml`, `services/vision/uv.lock` and `android/g
 | Component | Version | License | Source | Usage | Status |
 |---|---|---|---|---|---|
 | TypeScript, pnpm, Turborepo | 6.0.3, 12.14.0, 2.11.9 | Apache-2.0, MIT, MIT | npm | Monorepo toolchain | verified 2026-10-20 |
-| Fastify, fastify-plugin, fastify-type-provider-zod, @fastify/swagger | 5.12.7, 6.0.1, 7.0.0, 9.9.2 | MIT | npm | `apps/api` HTTP server and OpenAPI | verified 2026-10-20 |
-| @fastify/cors, @fastify/multipart | 11.3.1, 10.1.3 | MIT | npm | `apps/api` flow CORS and uploads | verified 2026-10-20 |
-| @aws-sdk/client-s3 | 3.1150.0 | Apache-2.0 | npm | `apps/api` S3-compatible file storage | verified 2026-10-20 |
-| BullMQ, ioredis | 6.3.14 (§2.1.14), 6.0.0 | MIT | npm | `apps/api` queues and workers (Redis protocol). `msgpackr-extract`'s native build is denied (`allowBuilds`); msgpackr (MIT) falls back to JS | verified 2026-11-30 |
+| Fastify, fastify-plugin, fastify-type-provider-zod, @fastify/swagger | 5.12.8, 6.0.1, 7.0.0, 9.9.5 | MIT | npm | `apps/api` HTTP server and OpenAPI | verified 2026-10-20; 5.12.8 and 9.9.5 on 2026-11-30 (Dependabot's minor-and-patch group) |
+| @fastify/cors, @fastify/multipart | 11.4.3, 10.1.9 | MIT | npm | `apps/api` flow CORS and uploads | verified 2026-10-20; 11.4.3 and 10.1.9 on 2026-11-30 (Dependabot's minor-and-patch group) |
+| @aws-sdk/client-s3 | 3.1169.0 | Apache-2.0 | npm | `apps/api` S3-compatible file storage | verified 2026-10-20; 3.1169.0 on 2026-11-30 (Dependabot's minor-and-patch group) |
+| BullMQ, ioredis | 6.7.6 (§2.1.14), 6.0.0 | MIT | npm | `apps/api` queues and workers (Redis protocol). `msgpackr-extract`'s native build is denied (`allowBuilds`); msgpackr (MIT) falls back to JS | verified 2026-11-30 |
 | undici | 7.30.1 | MIT | npm | `apps/api` SSRF-guarded webhook sender | verified 2026-10-20 |
 | pino | 10.4.0 | MIT | npm | Worker logging with redaction | verified 2026-10-20 |
 | @node-rs/argon2 (+ `@node-rs/argon2-linux-x64-gnu` prebuilt) | 2.2.2 | MIT | npm | `apps/api` operator passwords (Argon2id). No install script | verified 2026-10-20 |
 | pg, Drizzle ORM | 8.23.1, 0.45.4 | MIT, Apache-2.0 | npm | `packages/db`, `apps/api` | verified 2026-10-20 |
 | zod | 4.6.7 | MIT | npm | API contracts (`packages/contracts`, source of truth for OpenAPI) | verified 2026-10-20 |
-| Next.js, React, react-dom | 16.4.5, 19.3.1, 19.3.1 | MIT | npm | `apps/dashboard`. `sharp` is never installed (see §5). Next.js moved from 16.4.2 on 2026-11-21 (Workflow 11G contracts-11g, KP11-42 and KP11-96): 16.4.5 (2026-11-03T18:01Z, 18 days old) fixes the seven medium advisories GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-mfr8-8qww-v76h, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8 and GHSA-vvgp-ww4w-46vf, and GitHub's advisory database lists none against it; 16.4.6 (2026-11-09) was 12 days old | verified 2026-10-20; 16.4.5 2026-11-21 |
+| Next.js, React, react-dom | 16.4.6, 19.3.1, 19.3.1 | MIT | npm | `apps/dashboard`. `sharp` is never installed (see §5). Next.js moved from 16.4.2 on 2026-11-21 (Workflow 11G contracts-11g, KP11-42 and KP11-96): 16.4.5 (2026-11-03T18:01Z, 18 days old) fixes the seven medium advisories GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-mfr8-8qww-v76h, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8 and GHSA-vvgp-ww4w-46vf, and GitHub's advisory database lists none against it; 16.4.6 (2026-11-09) was 12 days old then, and came on 2026-11-30 with Dependabot's minor-and-patch group | verified 2026-10-20; 16.4.5 2026-11-21; 16.4.6 2026-11-30 |
 | server-only | 0.0.1 | MIT | npm | `apps/dashboard` server-module guard | verified 2026-10-20 |
-| Vite, Tailwind CSS (`tailwindcss`, `@tailwindcss/vite`) | 8.3.4, 4.3.3 | MIT | npm | `apps/flow`, `packages/ui` | verified 2026-10-20 |
-| i18next, react-i18next, react-router | 26.5.2, 17.1.0, 8.4.0 | MIT | npm | `apps/flow` | verified 2026-10-20 |
+| Vite, Tailwind CSS (`tailwindcss`, `@tailwindcss/vite`) | 8.3.8, 4.3.5 | MIT | npm | `apps/flow`, `packages/ui` | verified 2026-10-20; 8.3.8 and 4.3.5 on 2026-11-30 (Dependabot's minor-and-patch group) |
+| i18next, react-i18next, react-router | 27.1.3, 17.1.0, 8.5.1 | MIT | npm | `apps/flow` | verified 2026-10-20; i18next 27 (pull request #12), then 27.1.3 and react-router 8.5.1 (Dependabot's minor-and-patch group) on 2026-11-30 |
 | FastAPI, Starlette, Pydantic, pydantic-settings, Uvicorn | 0.150.0, 1.9.0, 2.14.1, 2.16.0, 0.54.0 | MIT, BSD-3-Clause, MIT, MIT, BSD-3-Clause | PyPI | `services/vision` | verified 2026-10-20 |
 | python-multipart | 0.0.32 | Apache-2.0 | PyPI | `services/vision` uploads | verified 2026-10-20 |
 | OpenCV (`opencv-python-headless`), onnxruntime | 5.0.0.93, 1.31.0 | Apache-2.0, MIT | PyPI | `services/vision` YuNet and SFace inference | verified 2026-10-20 |
@@ -119,21 +119,21 @@ Read with `npm view <pkg>@<version> license` at the versions `pnpm-lock.yaml` re
 
 | Component | Version | License | Source | Usage | Status |
 |---|---|---|---|---|---|
-| @simplewebauthn/server | 14.0.3 | MIT | npm | `apps/api` WebAuthn registration and MFA login (C15) | verified 2026-10-20 |
+| @simplewebauthn/server | 14.1.0 | MIT | npm | `apps/api` WebAuthn registration and MFA login (C15) | verified 2026-10-20; 14.1.0 on 2026-11-30 (Dependabot's minor-and-patch group) |
 | @peculiar/asn1-* (android, asym-key, cms, csr, ecc, pfx, pkcs8, pkcs9, rsa, schema, x509, x509-attr, x509-post-quantum), @peculiar/x509, @peculiar/utils | 2.11.0, 2.2.0, 2.0.3 | MIT | npm | Transitive, through @simplewebauthn/server (attestation certificates) | verified 2026-10-20 |
 | @hexagon/base64, @levischuck/tiny-cbor, pvtsutils, pvutils, tsyringe | 1.1.28, 0.2.11, 1.3.6, 1.2.0, 4.10.0 | MIT | npm | Transitive, through @simplewebauthn/server | verified 2026-10-20 |
 | asn1js | 3.1.0 | BSD-3-Clause | npm | Transitive, through @simplewebauthn/server | verified 2026-10-20 |
 | reflect-metadata | 0.2.2 | Apache-2.0 | npm | Transitive, through tsyringe | verified 2026-10-20 |
-| tslib | 1.14.1, 2.8.1 | 0BSD | npm | Transitive TypeScript helpers (1.14.1 through tsyringe) | verified 2026-10-20. 0BSD (BSD Zero Clause, public-domain equivalent) is accepted under rule 4 by Phase 5 decision 46, which the owner-delegated decisions after Workflow 5B confirmed (`docs/plans/phase-5.plan.md:1265`); Workflow 11E corrected this row's stale wording on 2026-11-20 (C282, review H19) |
-| nodemailer | 10.1.6 (2026-10-18; moved from 10.0.15 on 2026-11-01 under C67: GHSA-8c8m-p3m8-cjg8, GHSA-m943-m63m-w62w and GHSA-85x2-q946-cp5h are fixed in 10.1.4; 10.1.7 was not yet 14 days old) | **MIT-0** | npm | `apps/api` SMTP mailer for invitation email (C15) and email codes (C55; Mailpit in development) | verified 2026-11-01 (LICENSE unchanged since 10.0.15). **Accepted (Phase 11 Q11, granted 2026-11-21 by the orchestrator under the owner's delegation):** MIT-0 is MIT without the attribution condition, so it grants more than MIT; rule 4 names MIT, and Q11 accepts MIT-0 beside it for this runtime dependency (the CLAUDE.md rule-4 line is the owner's) |
+| tslib | 1.14.1, 2.8.1, 2.9.1 | 0BSD | npm | Transitive TypeScript helpers (1.14.1 through tsyringe; 2.9.1 through bullmq 6.7.6) | verified 2026-10-20. 0BSD (BSD Zero Clause, public-domain equivalent) is accepted under rule 4 by Phase 5 decision 46, which the owner-delegated decisions after Workflow 5B confirmed (`docs/plans/phase-5.plan.md:1265`); Workflow 11E corrected this row's stale wording on 2026-11-20 (C282, review H19) |
+| nodemailer | 10.6.0 (2026-11-15; Dependabot's minor-and-patch group, 2026-11-30, from 10.1.6 (2026-10-18), which had moved from 10.0.15 on 2026-11-01 under C67: GHSA-8c8m-p3m8-cjg8, GHSA-m943-m63m-w62w and GHSA-85x2-q946-cp5h are fixed in 10.1.4) | **MIT-0** | npm | `apps/api` SMTP mailer for invitation email (C15) and email codes (C55; Mailpit in development) | verified 2026-11-01 (LICENSE unchanged since 10.0.15); re-read 2026-11-30 at 10.6.0, still MIT-0. **Accepted (Phase 11 Q11, granted 2026-11-21 by the orchestrator under the owner's delegation):** MIT-0 is MIT without the attribution condition, so it grants more than MIT; rule 4 names MIT, and Q11 accepts MIT-0 beside it for this runtime dependency (the CLAUDE.md rule-4 line is the owner's) |
 
 Test and dev tooling (never shipped):
 
 | Component | Version | License | Usage | Status |
 |---|---|---|---|---|
-| Vitest, @vitest/coverage-v8 | 5.0.5 | MIT | Unit tests and the 80% coverage gate | verified 2026-10-20 |
-| Playwright (`@playwright/test`, `playwright-core`) | 1.64.1 | Apache-2.0 | `apps/flow` mocked e2e and the full-stack `e2e/` project | verified 2026-10-20 |
-| @aws-sdk/client-s3, pg, @types/pg (in `e2e/`) | 3.1150.0, 8.23.1, 8.23.1 | Apache-2.0, MIT, MIT | The full-stack e2e checks that redaction leaves no stored version (S3 API) and finds a file's object key (Postgres). Same packages as `apps/api` | verified 2026-10-20 |
+| Vitest, @vitest/coverage-v8 | 5.1.0 | MIT | Unit tests and the 80% coverage gate | verified 2026-10-20; 5.1.0 on 2026-11-30 (Dependabot's minor-and-patch group) |
+| Playwright (`@playwright/test`, `playwright-core`) | 1.65.1 | Apache-2.0 | `apps/flow` mocked e2e and the full-stack `e2e/` project | verified 2026-10-20; 1.65.1 on 2026-11-30 (Dependabot's minor-and-patch group) |
+| @aws-sdk/client-s3, pg, @types/pg (in `e2e/`) | 3.1169.0, 8.23.1, 8.23.1 | Apache-2.0, MIT, MIT | The full-stack e2e checks that redaction leaves no stored version (S3 API) and finds a file's object key (Postgres). Same packages as `apps/api` | verified 2026-10-20 |
 | Testcontainers, @testcontainers/postgresql | 12.2.1 | MIT | Integration tests | verified 2026-10-20 |
 | @electric-sql/pglite | 0.4.6 | Apache-2.0 (bundled PostgreSQL 17.5 and pgvector 0.8.1: PostgreSQL License) | In-memory Postgres for unit tests (`@openverify/db/testing`) | verified 2026-10-20 |
 | tsx | 4.23.15 | MIT | Runs the API and worker from source (`dev:*`, `seed:dev`, `db:migrate`, e2e) | verified 2026-10-20 |
@@ -232,13 +232,13 @@ Added once, in Stage 1b, for the whole of Workflow 5A (plan C55.8, C57.1, C58.7)
 
 | Component | Version | License | Source | Usage | Status |
 |---|---|---|---|---|---|
-| libphonenumber-js | 1.13.14 (2026-09-24) | MIT; its metadata derives from Google's libphonenumber and the package ships that licence as `LICENSE.Apache` (Apache-2.0) | npm | Runtime. `packages/checks`: phone destinations with the `/max` metadata (C55.8: validity, region, number type). `apps/flow`: country calling codes and input formatting with `/min`. **No carrier data** (§2.2). A web bundle that imports it must also serve `LICENSE.Apache`, as the flow does for onnxruntime-web | verified 2026-10-22 |
+| libphonenumber-js | 1.13.16 (2026-11-10) | MIT; its metadata derives from Google's libphonenumber and the package ships that licence as `LICENSE.Apache` (Apache-2.0) | npm | Runtime. `packages/checks`: phone destinations with the `/max` metadata (C55.8: validity, region, number type). `apps/flow`: country calling codes and input formatting with `/min`. **No carrier data** (§2.2). A web bundle that imports it must also serve `LICENSE.Apache`, as the flow does for onnxruntime-web | verified 2026-10-22 |
 | @noble/curves, @noble/hashes | 2.4.0 (2026-08-27), 2.4.0 (2026-08-27) | MIT | npm | Runtime, `packages/checks`: secp256k1 recovery, Schnorr, ed25519, keccak-256, SHA-256, RIPEMD-160 for the crypto-wallet checks (C57). Also dev-only in `e2e/` (the test signers, keys from fixed seeds) | verified 2026-10-22 |
 | @scure/base | 2.4.0 (2026-08-28) | MIT | npm | Runtime, `packages/checks`: base58, base58check, bech32 and bech32m address decoding (C57.1). Also dev-only in `e2e/` | verified 2026-10-22 |
 | @scure/btc-signer, micro-packed | 2.4.1 (2026-08-29), 0.11.1 (2026-08-29) | MIT | npm | Runtime, `packages/checks`: the BIP-143 and BIP-341 sighash preimages of BIP-322 verification (C57.1); micro-packed is its dependency. Also dev-only in `e2e/` | verified 2026-10-22 |
 | bitcoin-address-validation, with bech32, base58-js, sha256-uint8array | 4.0.0 (2026-09-18), 2.0.0, 3.0.3, 0.12.1 | MIT | npm | `packages/checks` dev dependency only: a cross-oracle for our own Bitcoin address validators (C57.6). Never imported by product code | verified 2026-10-22 |
 | micro-eth-signer, with @noble/ciphers | 0.20.1 (2026-08-29), 2.4.0 | MIT | npm | `packages/checks` dev dependency only: a cross-oracle for EIP-55 and EIP-191 (C57.6) | verified 2026-10-22 |
-| eslint-plugin-regexp, with refa, regexp-ast-analysis, scslre, comment-parser, jsdoc-type-pratt-parser | 3.3.1 (2026-09-20), 0.12.1, 0.7.1, 0.3.0, 1.4.9, 9.2.2 | MIT | npm | Root lint tooling only: refuses backtracking-prone regular expressions in the Phase 5 folders (C58.7). `jsdoc-type-pratt-parser` is held at 9.2.2 by a `pnpm-workspace.yaml` override, because 9.3.0 (2026-10-19) was younger than 14 days | verified 2026-10-22 |
+| eslint-plugin-regexp, with refa, regexp-ast-analysis, scslre, comment-parser, jsdoc-type-pratt-parser | 3.3.3 (2026-11-01), 0.12.1, 0.7.1, 0.3.0, 1.4.9, 9.2.2 | MIT | npm | Root lint tooling only: refuses backtracking-prone regular expressions in the Phase 5 folders (C58.7). `jsdoc-type-pratt-parser` is held at 9.2.2 by a `pnpm-workspace.yaml` override, because 9.3.0 (2026-10-19) was younger than 14 days | verified 2026-10-22 |
 
 ### 2.1.8 Added in Phase 5 (Workflow 5A Stage 2, `checks-matching`)
 
@@ -295,8 +295,8 @@ Added once, in Stage 1a, through the pnpm catalog, so no Stage 2 or 3 agent chan
 
 | Component | Version | License | Source | Usage | Status |
 |---|---|---|---|---|---|
-| bowser | 2.14.1 (2026-02-08; already locked through `@aws-sdk/core`) | MIT | npm | Runtime, `packages/checks`: the user agent parsed into the session's OS, browser and device fields (C94.5). `ua-parser-js` 2.x (AGPL-3.0) is refused by a lockfile test | verified 2026-10-30 |
-| mmdb-lib | 3.0.3 (2026-07-30) | MIT, no dependencies | npm | Runtime, `packages/signals/network`: reads DB-IP's Lite MMDB snapshots, synced by the operator (C92.3, ADR 0006) | verified 2026-10-30 |
+| bowser | 2.15.0 (2026-10-26; from 2.14.1 on 2026-11-30, Dependabot's minor-and-patch group; `@aws-sdk/core` still locks 2.14.1) | MIT | npm | Runtime, `packages/checks`: the user agent parsed into the session's OS, browser and device fields (C94.5). `ua-parser-js` 2.x (AGPL-3.0) is refused by a lockfile test | verified 2026-10-30 |
+| mmdb-lib | 3.0.5 (2026-11-09) | MIT, no dependencies | npm | Runtime, `packages/signals/network`: reads DB-IP's Lite MMDB snapshots, synced by the operator (C92.3, ADR 0006) | verified 2026-10-30 |
 | lean-qr | 2.7.4 (2026-09-07) | MIT ("Copyright (c) 2021-2025 David Evans") | npm | Runtime, `apps/flow`: the device handoff QR, drawn locally (C96.5). Chosen by flow-handoff's measurement (decision 24): +3,557 B gzipped in the flow bundle, against uqr 0.1.3 +3,795 B and qrcode 1.5.4 +9,501 B; integration-7a removed those two from the flow (qrcode stays the dashboard's, §2.1.2) | verified 2026-10-30 |
 | esbuild | 0.28.2 (2026-08-08; already locked through Vite) | MIT | npm | Test only, `packages/signals`: the collector's size test bundles the browser entry inside the test (`esbuild.build`, `write: false`) and gzips it against 4,096 B (C94.1, F19) | verified 2026-10-30 |
 | jsdom | 29.1.1 (§2.1.1, now through the catalog) | MIT | npm | Test only: the collector's DOM tests in `packages/signals`, beside the flow, dashboard and ui component tests | verified 2026-10-30 |
@@ -317,7 +317,7 @@ Added through the pnpm catalog for the graph explorer (plan C108, decision 36). 
 
 | Component | Version | License | Source | Usage | Status |
 |---|---|---|---|---|---|
-| cytoscape (Cytoscape.js) | 3.34.3 (2026-09-07) | MIT ("Copyright (c) 2016-2026, The Cytoscape Consortium"), no dependencies; ships its own types | npm | Runtime, `apps/dashboard`: the graph explorer's canvas renderer, WebGL off (C108) | verified 2026-11-01 |
+| cytoscape (Cytoscape.js) | 3.35.0 (2026-11-10) | MIT ("Copyright (c) 2016-2026, The Cytoscape Consortium"), no dependencies; ships its own types | npm | Runtime, `apps/dashboard`: the graph explorer's canvas renderer, WebGL off (C108) | verified 2026-11-01 |
 | cytoscape-fcose | 2.2.0 (2023-01-17) | MIT ("Copyright (c) 2018 - present, iVis-at-Bilkent") | npm | Runtime, `apps/dashboard`: the explorer's fCoSE layout, `animate: false` (C108) | verified 2026-11-01 |
 | cose-base | 2.2.0 (2023-01-17) | MIT ("Copyright (c) 2019 - present, iVis@Bilkent") | npm (through `cytoscape-fcose`) | Runtime, `apps/dashboard`: fCoSE's layout base | verified 2026-11-01 |
 | layout-base | 2.0.1 (2021-06-25) | MIT ("Copyright (c) 2019 iVis@Bilkent") | npm (through `cose-base`) | Runtime, `apps/dashboard`: the layout primitives under `cose-base` | verified 2026-11-01 |
@@ -328,11 +328,11 @@ Added through the pnpm catalog for the workflow engine (plan C118.4, C123.1, C11
 
 | Component | Version | License | Source | Use | Status |
 |---|---|---|---|---|---|
-| bullmq | 6.3.14 (2026-10-13) | MIT | npm | Runtime, `apps/api`: queues and workers, bumped from 6.3.11 (decision 3); it depends on `cron-parser` 5.10.2 | verified 2026-11-01 |
-| cron-parser | 5.10.2 (2026-10-09; already locked through `bullmq`, now direct) | MIT ("Copyright (c) 2014-2023 Harri Siirak") | npm | Runtime, `packages/workflow-engine`: parses the recurring trigger's five-field cron, in strict mode (C118.4) | verified 2026-11-01 |
-| temporal-polyfill | 1.0.5 (2026-09-11) | MIT ("Copyright (c) 2026 Adam Shaw") | npm | Runtime, `packages/workflow-engine`: `ZonedDateTime` with explicit disambiguation for the schedule DST rules (C118.4); `apps/api`: business time in `services/cases/sla/` (C133.3), kept out of `packages/core`, so it never reaches the flow or the console (F30) | verified 2026-11-01 |
+| bullmq | 6.7.6 (2026-11-12) | MIT | npm | Runtime, `apps/api`: queues and workers, bumped from 6.3.11 (decision 3), then from 6.3.14 on 2026-11-30 (Dependabot's minor-and-patch group); it depends on `cron-parser` 5.10.4 exactly | verified 2026-11-01 |
+| cron-parser | 5.10.4 (2026-11-06; the version `bullmq` 6.7.6 pins, so one cron-parser is locked; direct since Workflow 8A) | MIT ("Copyright (c) 2014-2023 Harri Siirak") | npm | Runtime, `packages/workflow-engine`: parses the recurring trigger's five-field cron, in strict mode (C118.4) | verified 2026-11-01 |
+| temporal-polyfill | 1.0.8 (2026-11-04) | MIT ("Copyright (c) 2026 Adam Shaw") | npm | Runtime, `packages/workflow-engine`: `ZonedDateTime` with explicit disambiguation for the schedule DST rules (C118.4); `apps/api`: business time in `services/cases/sla/` (C133.3), kept out of `packages/core`, so it never reaches the flow or the console (F30) | verified 2026-11-01 |
 | temporal-spec | 1.0.1 (through `temporal-polyfill`) | Apache-2.0 ("Copyright 2026 Adam Shaw") | npm | Runtime: the polyfill's type declarations | verified 2026-11-01 |
-| temporal-utils | 1.0.3 (through `temporal-polyfill`) | MIT | npm | Runtime: the polyfill's shared helpers | verified 2026-11-01 |
+| temporal-utils | 1.0.4 (through `temporal-polyfill`) | MIT | npm | Runtime: the polyfill's shared helpers | verified 2026-11-01 |
 | quickjs-emscripten-core | 0.32.0 (2026-02-16) | MIT ("quickjs-emscripten copyright (c) 2019-2024 Jake Teton-Landis") | npm | Runtime, `packages/workflow-engine`: the QuickJS wrapper for Evaluate Code, in a child process with no host functions (C123). The umbrella package is not used | verified 2026-11-01 |
 | @jitl/quickjs-wasmfile-release-sync | 0.32.0 (2026-02-16) | MIT; its `LICENSE` carries the wrapper's notice and QuickJS's own MIT notice | npm | Runtime, `packages/workflow-engine`: the release synchronous WebAssembly variant of the bellard engine at its 2025-12-22 commit; its `.wasm` loads from `node_modules`, never fetched at run time (C123.1). The `asyncify` and `quickjs-ng` variants are not used | verified 2026-11-01 |
 | @jitl/quickjs-ffi-types | 0.32.0 (through both) | MIT | npm | Runtime: the wrapper's FFI types | verified 2026-11-01 |
@@ -360,8 +360,8 @@ Added through the pnpm catalog for the workflow editor and the run graph (C142).
 | d3-ease | 3.0.1 (2021-06-05) | BSD-3-Clause (Mike Bostock and Robert Penner) | npm (through `d3-transition`) | Runtime: easing | verified 2026-11-03 |
 | d3-timer | 3.0.1 (2021-06-05) | ISC | npm (through `d3-transition`) | Runtime: animation timing | verified 2026-11-03 |
 | @types/d3-color, @types/d3-drag, @types/d3-interpolate, @types/d3-selection, @types/d3-transition, @types/d3-zoom | 3.1.3, 3.0.7, 3.0.4, 3.0.12, 3.0.9, 3.0.9 | MIT (Microsoft, DefinitelyTyped) | npm (through `@xyflow/system`) | Types only, never in the bundle | verified 2026-11-03 |
-| @dagrejs/dagre | 3.1.1 (2026-08-08) | MIT ("Copyright (c) 2012-2014 Chris Pettitt") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the workflow canvas's layered layout, instead of `elkjs` (see Excluded) | verified 2026-11-03 |
-| @dagrejs/graphlib | 4.0.5 (2026-08-03) | MIT ("Copyright (c) 2012-2014 Chris Pettitt") | npm (through `@dagrejs/dagre`, exact) | Runtime: the layout's graph structure | verified 2026-11-03 |
+| @dagrejs/dagre | 3.1.3 (2026-10-24) | MIT ("Copyright (c) 2012-2014 Chris Pettitt") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the workflow canvas's layered layout, instead of `elkjs` (see Excluded) | verified 2026-11-03 |
+| @dagrejs/graphlib | 4.0.6 (2026-10-23) | MIT ("Copyright (c) 2012-2014 Chris Pettitt") | npm (through `@dagrejs/dagre`, exact) | Runtime: the layout's graph structure | verified 2026-11-03 |
 | @panzoom/panzoom | 4.6.2 (2026-04-02) | MIT (`MIT-License.txt`, "Copyright 2016-2019 Timmy Willison") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: pan and zoom of a run's read-only graph | verified 2026-11-03 |
 
 ### 2.1.16 Added in Phase 9 (the gap after Workflow 9B; owner decision B9 (b), 2026-11-06)
@@ -370,13 +370,13 @@ The analytics charts' primitives (C164.9, decision 42), added through the pnpm c
 
 | Component | Version | License | Source | Use | Status |
 |---|---|---|---|---|---|
-| d3-scale | 4.0.2 (2021-09-24) | ISC ("Copyright 2010-2021 Mike Bostock") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the analytics charts' scales (C164.9) | verified 2026-11-06 |
-| d3-shape | 3.2.0 (2022-12-20) | ISC ("Copyright 2010-2022 Mike Bostock") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the analytics charts' lines, areas and bars (C164.9) | verified 2026-11-06 |
+| d3-scale | 4.0.3 (2026-11-03) | ISC ("Copyright 2010-2026 Mike Bostock") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the analytics charts' scales (C164.9) | verified 2026-11-06 |
+| d3-shape | 3.2.1 (2026-11-03) | ISC ("Copyright 2010-2026 Mike Bostock") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the analytics charts' lines, areas and bars (C164.9) | verified 2026-11-06 |
 | d3-array | 3.2.4 (2023-05-30) | ISC ("Copyright 2010-2023 Mike Bostock") | npm (through `d3-scale` and `d3-time`) | Runtime: extents, ticks and bisection | verified 2026-11-06 |
 | d3-format | 3.1.2 (2026-01-14) | ISC ("Copyright 2010-2026 Mike Bostock") | npm (through `d3-scale`) | Runtime: tick number formats | verified 2026-11-06 |
 | d3-time | 3.1.0 (2022-12-02) | ISC ("Copyright 2010-2022 Mike Bostock") | npm (through `d3-scale` and `d3-time-format`) | Runtime: time intervals for time scales | verified 2026-11-06 |
 | d3-time-format | 4.1.0 (2021-12-04) | ISC ("Copyright 2010-2021 Mike Bostock") | npm (through `d3-scale`) | Runtime: time tick formats | verified 2026-11-06 |
-| d3-path | 3.1.0 (2022-12-19) | ISC ("Copyright 2015-2022 Mike Bostock") | npm (through `d3-shape`) | Runtime: SVG path strings | verified 2026-11-06 |
+| d3-path | 3.1.1 (2026-11-03) | ISC ("Copyright 2015-2026 Mike Bostock") | npm (through `d3-shape`) | Runtime: SVG path strings | verified 2026-11-06 |
 | internmap | 2.0.3 (2021-09-20) | ISC ("Copyright 2021 Mike Bostock") | npm (through `d3-array`) | Runtime: maps keyed by dates | verified 2026-11-06 |
 | @types/d3-scale | 4.0.9 (2025-02-05) | MIT (Microsoft, DefinitelyTyped) | npm (catalog, `apps/dashboard`) | **Dev only**: type declarations | verified 2026-11-06 |
 | @types/d3-shape | 3.2.0 (2026-08-21) | MIT (Microsoft, DefinitelyTyped) | npm (catalog, `apps/dashboard`) | **Dev only**: type declarations | verified 2026-11-06 |
@@ -444,9 +444,9 @@ OIDC sign-in for the console (C248.2, decision 37), in the pnpm catalog and `app
 
 | Component | Version | License | Source | Use | Status |
 |---|---|---|---|---|---|
-| openid-client | 6.8.8 (2026-09-05) | MIT, depends on oauth4webapi and jose | npm | Runtime, `apps/api` (`sso-oidc`): the authorization code flow with PKCE (`S256`), `state` and `nonce`, discovery and the ID token's verification against the issuer's JWKS (C248.4) | verified 2026-11-13 |
+| openid-client | 6.9.0 (2026-11-13) | MIT, depends on oauth4webapi and jose | npm | Runtime, `apps/api` (`sso-oidc`): the authorization code flow with PKCE (`S256`), `state` and `nonce`, discovery and the ID token's verification against the issuer's JWKS (C248.4) | verified 2026-11-13; 6.9.0 (from 6.8.8) on 2026-11-30, Dependabot's minor-and-patch group |
 | oauth4webapi | 3.8.8 (2026-09-05) | MIT, no dependencies | npm | Runtime, `apps/api`: openid-client's protocol layer (RFC 9207's `iss` check among it) | verified 2026-11-13 |
-| jose | 6.2.12 (2026-09-05) | MIT, no dependencies | npm | Runtime, `apps/api`: the JOSE layer of openid-client; directly, only the in-process test provider's keys and ID tokens (`apps/api/src/test-support/oidc/`, generated per run, never committed). 6.2.13 (2026-10-20) and later are newer than the plan's cut-off | verified 2026-11-13 |
+| jose | 6.2.17 (2026-11-09) | MIT, no dependencies | npm | Runtime, `apps/api`: the JOSE layer of openid-client; directly, only the in-process test provider's keys and ID tokens (`apps/api/src/test-support/oidc/`, generated per run, never committed). It was 6.2.12 (2026-09-05) under the plan's 2026-10-15 cut-off; 6.2.17 came with Dependabot's minor-and-patch group on 2026-11-30 | verified 2026-11-13; 6.2.17 on 2026-11-30 |
 
 ### 2.1.22 Added in Phase 11 (Workflow 11C Stage 1a, `contracts-11c`)
 

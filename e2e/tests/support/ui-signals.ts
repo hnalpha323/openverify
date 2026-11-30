@@ -6,7 +6,7 @@
  * Every value is synthetic.
  */
 import { randomInt } from 'node:crypto';
-import { DEFAULT_DATABASE_CHECKS, type ListConfig } from '@openverify/contracts';
+import { DEFAULT_DATABASE_CHECKS, type ListConfig, type SignalConfig } from '@openverify/contracts';
 import type { OpenVerifyClient } from '@openverify/node';
 import { expect, type Browser, type Page } from '@playwright/test';
 import type { StackInfo } from '../../src/stack-info.js';
@@ -62,25 +62,42 @@ export function sandboxCityAddress(): string {
   return `203.0.113.${String(1 + randomInt(254))}`;
 }
 
-/** A published database template whose version collects the default signals and screens `listConfig`. */
+const databaseAttributes = (name: string) =>
+  phase5Template(name, DATABASE_STEPS, { database: typeConfig(DEFAULT_DATABASE_CHECKS) });
+
+/**
+ * A published database template whose version collects the default signals (or `signalConfig`)
+ * and screens `listConfig`.
+ */
 export async function databaseTemplate(
   client: OpenVerifyClient,
   name: string,
   listConfig: ListConfig,
+  signalConfig: SignalConfig = { collect: 'default' },
 ): Promise<string> {
-  const attributes = phase5Template(name, DATABASE_STEPS, {
-    database: typeConfig(DEFAULT_DATABASE_CHECKS),
-  });
-  const { data: template } = await client.inquiryTemplates.create(attributes);
+  const { data: template } = await client.inquiryTemplates.create(databaseAttributes(name));
+  const draftId = await databaseDraft(client, template.id, name, listConfig, signalConfig);
+  await client.inquiryTemplateVersions.publish(draftId);
+  return template.id;
+}
+
+/** A draft version of a database template (as `databaseTemplate` publishes one), left unpublished. */
+export async function databaseDraft(
+  client: OpenVerifyClient,
+  templateId: string,
+  name: string,
+  listConfig: ListConfig,
+  signalConfig: SignalConfig,
+): Promise<string> {
+  const attributes = databaseAttributes(name);
   const { data: draft } = await client.inquiryTemplateVersions.create({
-    'inquiry-template-id': template.id,
+    'inquiry-template-id': templateId,
     flow: attributes.flow,
     'verification-config': attributes['verification-config'],
-    'signal-config': { collect: 'default' },
+    'signal-config': signalConfig,
     'list-config': listConfig,
   });
-  await client.inquiryTemplateVersions.publish(draft.id);
-  return template.id;
+  return draft.id;
 }
 
 /** A page in its own context whose API requests come from `address` (through the trusted proxy). */

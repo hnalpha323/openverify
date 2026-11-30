@@ -1,5 +1,6 @@
-import { Alert, Card, type AlertTone } from '@openverify/ui';
+import { Alert, type AlertTone } from '@openverify/ui';
 import type { Metadata } from 'next';
+import { SignInFrame } from '../../components/brand/sign-in-frame';
 import { LoginForm } from '../../components/login-form';
 import { NO_ENVIRONMENT_ROLE_WORDS } from '../../lib/login-state';
 import { SsoSignIn, ssoChoicesFor, ssoNoticeOf } from '../(auth)/sso/sso-sign-in';
@@ -46,14 +47,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const choosing = await ssoChoicesFor(sso);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
-      <Card title="Sign in to OpenVerify" headingLevel={1} className="w-full max-w-sm">
-        <div className="flex flex-col gap-5">
-          {notice !== undefined && <Alert tone={notice.tone}>{notice.text}</Alert>}
-          <LoginForm action={login} />
-          <SsoSignIn choosing={choosing} />
-        </div>
-      </Card>
-    </main>
+    <SignInFrame title="Sign in to OpenVerify">
+      <div className="flex flex-col gap-5">
+        {notice !== undefined && <Alert tone={notice.tone}>{notice.text}</Alert>}
+        <LoginForm action={login} />
+        <SsoSignIn choosing={choosing} />
+      </div>
+    </SignInFrame>
   );
 }

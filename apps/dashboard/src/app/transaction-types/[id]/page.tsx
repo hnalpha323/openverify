@@ -107,7 +107,7 @@ export default async function TransactionTypePage({
           }
         />
         <PageSection id="transaction-type-versions" title="Version history">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Latest version">{`v${String(attributes['latest-version'])}`}</Detail>
             <Detail term="Published version">
               {published === null ? 'None' : `v${String(published)}`}

@@ -63,7 +63,7 @@ export function LocaleStatusList({
                   <span className="font-medium text-ink">{copy.names[locale]}</span>{' '}
                   <code className="font-mono text-xs">{locale}</code>
                   {locale === defaultLocale && (
-                    <span className="ms-2 rounded-full px-2 py-0.5 text-xs ring-1 ring-control ring-inset">
+                    <span className="ms-2 rounded-sm border border-control px-1.5 py-px text-xs">
                       {COPY_COPY.builder.defaultMark}
                     </span>
                   )}

@@ -298,7 +298,7 @@ export function VerificationView({
       )}
       <RejectedHandoffNote verification={verification} />
       <PageSection id="verification-details" title="Details">
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="ov-facts">
           <Detail term="Status">
             <VerificationStatusBadge status={attributes.status} />
           </Detail>

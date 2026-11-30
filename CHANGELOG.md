@@ -20,4 +20,8 @@ The first public source release. No version has been tagged and no artifact is p
 - `OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP` and `OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL`, to tune the console sign-in limits (defaults unchanged: 50 per address and 10 per email every 15 minutes).
 - Community and project files: [GOVERNANCE.md](GOVERNANCE.md), [MAINTAINERS.md](MAINTAINERS.md), [ROADMAP.md](ROADMAP.md), [CITATION.cff](CITATION.cff), a documentation index ([docs/README.md](docs/README.md)), a documentation issue form, Dependabot version updates with a 14-day cooldown, OpenSSF Scorecard and dependency review in CI, and a protected `main` branch.
 
+### Changed
+
+- The operator console has a security-printing look: the OpenVerify wordmark and a fine guilloché band in the header, a sandbox banner with hatched tape and a solid production bar, uppercase micro-label navigation and table heads, outlined status chips, the inquiry as a case file under a verdict stamp with its key facts first, document sides framed in ID-1 proportions, a ruled event timeline, and readable branch labels on the flow canvas. Behaviour, routes and wording are unchanged.
+
 [Unreleased]: https://github.com/hnalpha323/openverify/commits/main

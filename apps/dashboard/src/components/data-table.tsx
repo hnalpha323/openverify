@@ -37,25 +37,23 @@ export function DataTable<Row>({
       role="region"
       aria-labelledby={captionId}
       tabIndex={0}
-      className="overflow-x-auto rounded-xl border border-line bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="overflow-x-auto rounded-md border border-line bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <table className="w-full border-collapse text-start text-sm">
         <caption
           id={captionId}
           className={
-            captionHidden ? 'sr-only' : 'px-4 py-3 text-start text-base font-semibold text-ink'
+            captionHidden
+              ? 'sr-only'
+              : 'border-b border-line px-4 py-2.5 text-start text-sm font-bold text-ink'
           }
         >
           {caption}
         </caption>
-        <thead className="bg-canvas">
+        <thead className="border-b border-line bg-canvas/70">
           <tr>
             {columns.map((column) => (
-              <th
-                key={column.id}
-                scope="col"
-                className="px-4 py-3 text-start font-medium text-ink-muted"
-              >
+              <th key={column.id} scope="col" className="micro-label px-4 py-2 text-start">
                 {column.header}
               </th>
             ))}
@@ -64,20 +62,20 @@ export function DataTable<Row>({
         <tbody className="divide-y divide-line">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center text-ink-muted">
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-ink-muted">
                 {emptyMessage}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={getRowKey(row)}>
+              <tr key={getRowKey(row)} className="align-baseline hover:bg-canvas/60">
                 {columns.map((column) =>
                   column.rowHeader ? (
-                    <th key={column.id} scope="row" className="px-4 py-3 text-start font-normal">
+                    <th key={column.id} scope="row" className="px-4 py-2.5 text-start font-normal">
                       {column.cell(row)}
                     </th>
                   ) : (
-                    <td key={column.id} className="px-4 py-3">
+                    <td key={column.id} className="px-4 py-2.5">
                       {column.cell(row)}
                     </td>
                   ),

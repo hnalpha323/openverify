@@ -21,24 +21,33 @@ export interface EnvironmentSwitcherProps {
 
 const NAMES: Record<EnvironmentKind, string> = { sandbox: 'Sandbox', production: 'Production' };
 
+/** "Environment: <name>": a micro-label, then the name as an outlined chip. */
+function CurrentEnvironment({ kind }: { readonly kind: EnvironmentKind }) {
+  return (
+    <p className="flex items-center gap-2 text-sm">
+      <span className="micro-label">Environment:</span>{' '}
+      <span
+        data-environment={kind}
+        className="rounded-sm border border-control px-1.5 py-0.5 font-mono text-xs font-semibold tracking-[0.08em] text-ink uppercase"
+      >
+        {NAMES[kind]}
+      </span>
+    </p>
+  );
+}
+
 /** The header's environment switch (C21): `PUT /sessions/current/environment` via a server action. */
 export function EnvironmentSwitcher({ current, targets, action }: EnvironmentSwitcherProps) {
   // Each button posts its environment (the submitter's name and value).
   const { pending, problem, formProps } = useFormAction(action);
 
   if (targets.length === 0) {
-    return (
-      <p className="text-sm text-ink-muted">
-        Environment: <span className="font-medium text-ink">{NAMES[current.kind]}</span>
-      </p>
-    );
+    return <CurrentEnvironment kind={current.kind} />;
   }
   return (
     <div className="flex flex-col gap-2">
       <form aria-label="Environment" {...formProps} className="flex flex-wrap items-center gap-2">
-        <p className="text-sm text-ink-muted">
-          Environment: <span className="font-medium text-ink">{NAMES[current.kind]}</span>
-        </p>
+        <CurrentEnvironment kind={current.kind} />
         {targets.map((target) => (
           <SubmitButton
             key={target.id}

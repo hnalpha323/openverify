@@ -20,9 +20,9 @@ export function ForbiddenPanel({ permissions = [], headingLevel = 2 }: Forbidden
     <section
       aria-labelledby={headingId}
       data-testid="forbidden-panel"
-      className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-6"
+      className="flex flex-col gap-2 rounded-md border border-line border-s-4 border-s-control bg-surface p-6"
     >
-      <Heading id={headingId} className="text-lg font-semibold text-ink">
+      <Heading id={headingId} className="text-lg font-bold text-ink">
         You do not have access
       </Heading>
       <p className="text-sm text-ink-muted">

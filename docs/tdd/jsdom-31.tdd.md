@@ -2,8 +2,9 @@
 
 Dependabot's `26f70e4` moves the catalog's `jsdom` from 29.1.1 to 31.0.1 (2026-11-13, so 17 days
 old on 2026-11-30; `pnpm install` under `minimumReleaseAge` accepted it and every new transitive
-package). `origin/main` was merged in first (`17133a5`): `pnpm-lock.yaml` conflicted, so it is
-main's lockfile with the pin applied by `pnpm install`, and `pnpm install --frozen-lockfile` passes.
+package). Dependabot then rebased the bump onto `main` as `6ff15f6`, whose tree is the one a local
+merge of `origin/main` had produced (main's lockfile with the pin applied by `pnpm install`), and
+`pnpm install --frozen-lockfile` passes on it. The fixes below sit on `6ff15f6`.
 
 jsdom is a test dependency only: the vitest environment of `apps/dashboard`, `apps/flow`,
 `apps/demo-web`, `packages/sdk-js`, `packages/sdk-react` and `packages/ui`, and

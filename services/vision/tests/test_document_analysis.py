@@ -163,7 +163,7 @@ def test_a_bill_pdf_is_analysed_into_the_contract() -> None:
         "text_detector": "fake-det",
         "text_recognizer": "fake-rec",
         "pdf_renderer": "pdfium-156.0.8076.0",
-        "pdf_parser": "pypdf-6.21.4",
+        "pdf_parser": "pypdf-7.1.0",
     }
 
 

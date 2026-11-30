@@ -77,7 +77,7 @@ PDFium and OpenJPEG are large C and C++ parsers of untrusted input, so vision ne
 - **Static, in CI** (the `infra` job, on every push and pull request). It reads the compose configuration and the Dockerfile. It checks that vision sits alone on the internal network and runs as 10001 on a read-only root, with every capability dropped, no new privileges and Docker's default seccomp profile. It also checks for no published port, a memory limit and no `jbig2dec`.
 - **Live, on a developer machine only.** It builds the image and needs the model weights, so it is run by hand before a release:
   - From inside the vision container, `postgres` does not resolve and Postgres' address cannot be reached, while the running vision can (the control).
-  - The process runs as 10001 with no effective capability, no new privileges and a seccomp filter. `/` is read-only and `/tmp` writable. The image carries pypdfium2 5.14.0 and pypdf 6.21.2 and no `jbig2dec`.
+  - The process runs as 10001 with no effective capability, no new privileges and a seccomp filter. `/` is read-only and `/tmp` writable. The image carries pypdfium2 5.14.0 and pypdf 7.1.0 and no `jbig2dec`.
   - The guarded child is started inside the image as vision starts it. It reads back its limits, no new privileges and an empty environment. It can neither fork, start a thread nor read its non-dumpable parent's `/proc` entries.
   - A real PDF is analysed through the running vision: its page, its visible text and the OCR of it.
 

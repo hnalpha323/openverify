@@ -68,7 +68,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTICE = Path(__file__).resolve().parents[1] / "NOTICE"
 THIRD_PARTY_LICENSES = REPO_ROOT / "THIRD_PARTY_LICENSES.md"
 
-PDF_PINS = {"pypdfium2": "5.14.0", "pypdf": "6.21.4"}
+PDF_PINS = {"pypdfium2": "5.14.0", "pypdf": "7.1.0"}
 """C60.3: the researched pins (decision 30: a fixed build is adopted once it is 14 days old)."""
 
 PDFIUM_BUILD = 8076

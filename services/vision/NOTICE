@@ -103,7 +103,7 @@ Runtime libraries with notice requirements (Phase 5, Workflow 5B)
 The service parses and renders PDF documents with pypdfium2 5.14.0 (Apache-2.0 or
 BSD-3-Clause), which bundles a build of PDFium (BSD-3-Clause and Apache-2.0; PDFium build
 8076, 156.0.8076.0, from pdfium-binaries, MIT, Copyright 2014-2025 Benoit Blanchon), and reads
-PDF metadata with pypdf 6.21.4 (BSD-3-Clause). Both are used unmodified, and each wheel carries
+PDF metadata with pypdf 7.1.0 (BSD-3-Clause). Both are used unmodified, and each wheel carries
 its licence files in its dist-info directory. These notices are given because the components
 compiled into PDFium, or shipped inside pypdf, ask for them:
 

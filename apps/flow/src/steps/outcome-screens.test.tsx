@@ -129,3 +129,24 @@ describe('the contest route of a decline (C128.7; P40)', () => {
     expect(screen.getByText(route.contact).tagName).toBe('BDI');
   });
 });
+
+describe('the completion stamp (the security-printing identity)', () => {
+  it('stamps the completion with its own wording, hidden from assistive technology', () => {
+    const { container } = renderWithI18n(<CompletionScreen step={null} />);
+
+    const stamp = container.querySelector('[data-ornament="stamp"]');
+    expect(stamp).toHaveAttribute('aria-hidden', 'true');
+    expect(stamp).toHaveTextContent('Verification submitted');
+    // The heading stays the only accessible name of the moment.
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+  });
+
+  it('never stamps a failure or an expiry', () => {
+    const failure = renderWithI18n(<FailureScreen step={null} />);
+    expect(failure.container.querySelector('[data-ornament="stamp"]')).toBeNull();
+    failure.unmount();
+
+    const expired = renderWithI18n(<ExpiredScreen />);
+    expect(expired.container.querySelector('[data-ornament="stamp"]')).toBeNull();
+  });
+});

@@ -110,7 +110,7 @@ function ReportDetails({
     .filter((id) => id !== accountId);
   return (
     <PageSection id="report-details" title="Details">
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="Template">
           <LinkedId
             id={templateId}

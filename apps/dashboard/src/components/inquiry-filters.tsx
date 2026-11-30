@@ -99,10 +99,10 @@ export function InquiryFilters({
       aria-label="Filter inquiries"
       method="get"
       action="/inquiries"
-      className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4"
+      className="flex flex-col gap-4 rounded-md border border-line bg-surface p-4"
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium text-ink">Status</legend>
+        <legend className="micro-label mb-1">Status</legend>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           {Object.entries(INQUIRY_STATUS_LABELS).map(([value, label]) => (
             <Checkbox
@@ -115,7 +115,7 @@ export function InquiryFilters({
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
         {SELECT_FIELDS.map((field) => (
           <FormField key={field.name} label={field.label} error={errors[field.name]}>
             {(control) => (

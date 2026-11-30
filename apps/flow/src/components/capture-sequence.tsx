@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { rememberCaptureMethod } from '../lib/capture-methods';
 import { IMAGE_INPUT_ACCEPT, checkImageFile, type ImageFileError } from '../lib/image-file';
 import type { PhotoProblem } from '../lib/photo-check';
+import { Viewfinder } from '../identity/viewfinder';
 import { CameraCapture, type CaptureGuideShape } from './camera-capture';
 import { PhotoPreview } from './photo-preview';
 
@@ -130,20 +131,30 @@ export function CaptureSequence({ shots, onComplete }: CaptureSequenceProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5 border-t border-line pt-5">
         {shots.length > 1 && (
-          <p className="text-sm font-medium text-ink-muted">
+          <p className="font-mono text-xs font-medium tracking-[0.08em] text-primary">
             {t('capture.progress', { current: index + 1, total: shots.length })}
           </p>
         )}
-        <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="text-[0.8125rem] font-bold tracking-[0.1em] text-ink uppercase focus:outline-none"
+        >
           {shot.title}
         </h2>
-        <p>{shot.instruction}</p>
+        <p className="text-ink-muted">{shot.instruction}</p>
       </div>
 
       {mode.name === 'choose' && (
         <div className="flex flex-col gap-4">
+          <Viewfinder
+            idle
+            shape={shot.camera.guide}
+            barcode={shot.camera.barcode ?? false}
+            className="aspect-[16/11]"
+          />
           {fileError !== null && <Alert tone="error">{t(`capture.fileErrors.${fileError}`)}</Alert>}
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
             {shot.methods.includes('upload') && (

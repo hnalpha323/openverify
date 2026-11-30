@@ -112,12 +112,12 @@ internal class OpenVerifyThemeTest {
 
     @Test
     fun `without a session theme the built-in palettes are drawn, following the device`() {
-        assertEquals(colour("#1447e6"), draw().scheme?.primary)
+        assertEquals(colour("#3354cc"), draw().scheme?.primary)
     }
 
     @Test
     fun `without a session theme a dark device draws the built-in dark palette`() {
-        assertEquals(colour("#3b8bff"), draw(systemDark = true).scheme?.primary)
+        assertEquals(colour("#6a83ef"), draw(systemDark = true).scheme?.primary)
     }
 
     @Test
@@ -144,7 +144,7 @@ internal class OpenVerifyThemeTest {
     fun `DARK with no session dark palette draws the built-in dark palette`() {
         val drawn = draw(themed(mode = "light", dark = null), Appearance.DARK)
 
-        assertEquals(colour("#3b8bff"), drawn.scheme?.primary)
+        assertEquals(colour("#6a83ef"), drawn.scheme?.primary)
         assertEquals(ThemeVariant.DARK, drawn.extras?.variant)
     }
 

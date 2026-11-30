@@ -219,7 +219,7 @@ export default async function TemplatePage({ params, searchParams }: TemplatePag
           title="Current version"
           description="New inquiries use it. Each inquiry keeps the version it was created with."
         >
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Version">
               <Link
                 href={`/templates/${template.id}/versions/${current.id}`}

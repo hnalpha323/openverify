@@ -90,7 +90,7 @@ export default async function ImporterPage({ params, searchParams }: ImporterPag
             <span>{importerProgress(attributes)}</span>
           </p>
           <p className="text-sm">{modeOutcome(attributes)}</p>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Mode">{IMPORTER_MODE_LABELS[attributes.mode]}</Detail>
             <Detail term="Encoding">{attributes.encoding}</Detail>
             <Detail term="Started (UTC)">

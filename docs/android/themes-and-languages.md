@@ -6,14 +6,47 @@ The flow session carries the version's theme (Phase 9 C160.7): a light palette, 
 
 - **Every Material colour role comes from the twelve palette tokens**, none from Material's baseline. `primary`, `on-primary` and `surface` map directly; `canvas` is the background and the `surfaceContainer` role; `ink` is the text on surfaces; `danger` is `error`. The error containers sit on `canvas`, so Material's content-colour lookup gives body text `ink`, never `danger`. The full table is `ThemeMapping.kt`'s `COLOR_SCHEME_ROLES`.
 - **Contrast.** The server's contrast gate passed the palette when the theme was saved (Phase 9 C160.4). The SDK does not judge the palette again; a test runs every foreground and background pair its own composables draw through the mapping, against palettes at exactly the gate's minimums (4.5:1 and 3:1). That proves the mapping draws only gated pairs; it is not a per-screen audit.
-- **A theme the SDK cannot use** (a token missing, a colour not lower-case `#rrggbb`, a radius outside 0 to 24) is replaced by the built-in theme for the whole session, and the SDK logs one constant code (`theme.session_theme_refused`), never a value. The built-in light and dark palettes are the web flow's own, shared through `contracts/fixtures/theme/builtin-palettes.json`.
+- **A theme the SDK cannot use** (a token missing, a colour not lower-case `#rrggbb`, a radius outside 0 to 24) is replaced by the built-in theme for the whole session, and the SDK logs one constant code (`theme.session_theme_refused`), never a value. The built-in light and dark palettes are the web flow's own, shared through `contracts/fixtures/theme/builtin-palettes.json`: the security-printing identity's (below).
 - **Appearance.** `Appearance.SYSTEM` follows the device as the theme's mode allows; `LIGHT` and `DARK` force one; a forced dark with no dark palette uses the built-in dark palette.
-- **Fonts.** The system font, always: an uploaded font is for the web only, and Android parses font bytes without the browsers' sanitiser (decision 11). Operator fonts on native clients are deferred.
+- **Fonts.** The system font families, always: an uploaded font is for the web only, and Android parses font bytes without the browsers' sanitiser (decision 11). Operator fonts on native clients are deferred. The SDK bundles no font; its type scale (`ui/theme/Typography.kt`) sets heavy, slightly tight headlines, letter-spaced labels and the system monospace for counts and machine-readable lines over the system families, and a person's font scale applies to every text a screen reader reads.
 - **The logo** is read from the theme-asset route with the session token and decoded only after its first bytes say PNG or JPEG (the two formats the server's rendition emits), its size is at most 256 KiB and its header says at most 2,048 px a side. It is shown with its alternative text from the operator's copy, or beside the organisation's name when decorative; a logo that cannot be fetched or decoded shows the name alone. Placement is the header, the only placement Phase 9 defines.
 - **Per-component style overrides** do not exist in flow-spec 2's component schema (K9-4, deferred), so the SDK maps none.
 - The status and navigation bar icons follow the surface's luminance. A host cannot inject colours or override the SDK's resources by name.
 
 The console's preview shows the web flow; the Android app draws the same steps with the system font and Material's components, so its screens differ from the preview in type and shape.
+
+## The visual identity ("security printing")
+
+The SDK's screens share the web flow's and the console's identity: each screen is a page of a travel document. The light palette is security paper in daylight (cool blue-grey paper, cobalt ink); the dark palette is the same document under an inspection lamp (deep navy, bright line-work).
+
+| token | light | dark |
+|---|---|---|
+| primary | `#3354cc` | `#6a83ef` |
+| primary-hover | `#24399a` | `#93a7f6` |
+| on-primary | `#ffffff` | `#0d121b` |
+| danger | `#b0212d` | `#ff8f85` |
+| danger-hover | `#8c1a24` | `#ffb4ac` |
+| surface | `#fbfcfe` | `#141b27` |
+| canvas | `#eef1f6` | `#0d121b` |
+| ink | `#131a29` | `#e4e9f2` |
+| ink-muted | `#47526a` | `#a6b0c3` |
+| line | `#d3d9e4` | `#253043` |
+| control | `#6b768d` | `#7884a0` |
+| focus | `#000000` | `#ffffff` |
+
+The SDK follows the device's dark setting as before (`Appearance.SYSTEM`); `Appearance.LIGHT` and `DARK` force a palette.
+
+**Shapes.** Buttons take the theme's small corner (the built-in radius, 6 dp, or the session's radius) instead of Material's pill, at a visible height of 48 dp, the touch target itself.
+
+**Decorations.** Each is decorative only: it carries no meaning, nothing depends on its colour, and a screen reader never reaches it (each is drawn with `clearAndSetSemantics {}`; `DecorationsUiTest` holds every one to no text, no description and no children).
+
+- **The guilloché band**: fine interlaced curves behind every screen's header (`GuillocheBand`), under the brand header when the theme has a logo. It is symmetric about its centre, so it needs no mirroring in a right-to-left language.
+- **The specimen card** on the consent screen: an ID-1 card (85.60 × 53.98) with the organisation's display name (OpenVerify's name with the built-in theme and no display name; no name at all with an operator's theme and none), a portrait placeholder, redacted rows, a rosette, a turned stamp outline and two machine-readable lines for the fictional Utopia (`I<UTO<<…`, `SPECIMEN<<…`). It mirrors in Arabic, except the machine-readable lines, which are left to right on every document.
+- **The tile progress** on a capture screen: a row of tiles and the `01/02` count in the system monospace, beside the step's own "Photo 1 of 2", which is what a screen reader reads. The SDK does not know how many steps the server's flow has (ADR 0008), so the tiles count the photos of the capture step, never the flow's steps.
+- **The viewfinder stage**: the camera area is dark (`#0c1517`) in both palettes, with a dashed ID-1 frame (document), page frame or oval (selfie) and corner marks.
+- **The stamp** on the completion screen: the completion title in upper case inside a double outline, turned 8 degrees, which lands once (the identity's one motion). With the system's animations off (animator duration scale 0, "Remove animations") it is drawn at rest at once.
+
+The decorations' accents (guilloché teal `#2b7774` / `#4fd1c1`, stamp violet `#5b3a9e` / `#c4a2ff`) are not palette tokens and never colour text. **With an operator's session theme both are the operator's `primary`**, so a branded flow never shows OpenVerify's accents; the colours of every text and control still come from the twelve tokens alone.
 
 ## Languages (C199)
 

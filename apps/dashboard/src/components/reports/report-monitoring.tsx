@@ -61,7 +61,7 @@ export function ReportMonitoring({ report, canAct, pause, resume, run }: ReportM
       title="Monitoring"
       description="A recurring report runs again on its schedule, and after a list update that may match it."
     >
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="Monitoring">{stateText(attributes)}</Detail>
         <Detail term="Next run (UTC)">
           <TimeOrNone value={attributes['next-run-at']} />

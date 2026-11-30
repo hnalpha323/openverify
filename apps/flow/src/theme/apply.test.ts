@@ -212,6 +212,44 @@ describe('the tokens (C160.9)', () => {
   });
 });
 
+describe('the decorative accents of the security-printing identity', () => {
+  // A branded flow never shows OpenVerify's teal guilloché or violet stamp: the accents follow the
+  // operator's primary while a theme set is applied, and the stylesheet's own values come back
+  // without one (`packages/ui/src/styles.css`, `--ov-*`).
+  it('derives the guilloché, the stamp and the stage from the operator’s primary', () => {
+    applySessionTheme(session(THEME), null, {
+      root,
+      sheet,
+      matchMedia: colourScheme(false).matchMedia,
+    });
+
+    expect(value('--ov-guilloche')).toBe(
+      'color-mix(in srgb, var(--color-primary) 55%, transparent)',
+    );
+    expect(value('--ov-stamp')).toBe('var(--color-primary)');
+    expect(value('--ov-stage')).toBe('color-mix(in srgb, var(--color-primary) 10%, #05080b)');
+    expect(value('--ov-stage-ink')).toBe('#f4f6fa');
+  });
+
+  it('gives the accents back to the stylesheet when the session has no theme', () => {
+    applySessionTheme(session(THEME), null, {
+      root,
+      sheet,
+      matchMedia: colourScheme(false).matchMedia,
+    });
+    applySessionTheme(session(), 'dark', {
+      root,
+      sheet,
+      matchMedia: colourScheme(false).matchMedia,
+    });
+
+    for (const accent of ['--ov-guilloche', '--ov-stamp', '--ov-stage', '--ov-stage-ink']) {
+      expect(value(accent)).toBe('');
+    }
+    expect(root.getAttribute('data-openverify-variant')).toBe('dark');
+  });
+});
+
 describe('the stylesheet the theme is written to (Workflow 9C, WebKit CSP fix)', () => {
   it('writes one rule, reused by later sessions, that outranks the built-in dark attribute', () => {
     applySessionTheme(session(THEME), null, {

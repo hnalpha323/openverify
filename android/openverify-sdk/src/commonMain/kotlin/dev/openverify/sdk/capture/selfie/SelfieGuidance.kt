@@ -316,7 +316,7 @@ internal fun SelfieGuidanceOverlay(view: SelfieGuidanceView, modifier: Modifier 
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
-                .background(Color.Black.copy(alpha = 0.66f), RoundedCornerShape(12.dp))
+                .background(Color.Black.copy(alpha = 0.66f), RoundedCornerShape(6.dp))
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .testTag(SelfieGuidanceTags.HINT)
                 .clearAndSetSemantics {

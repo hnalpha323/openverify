@@ -7,13 +7,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,16 +22,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -105,129 +107,181 @@ fun StartVerificationScreen(modifier: Modifier = Modifier, viewModel: DemoViewMo
         }
     }
 
-    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+    Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .verticalScroll(rememberScrollState()),
         ) {
-            Text(text = stringResource(R.string.start_verification_title), style = MaterialTheme.typography.headlineMedium)
-            Text(text = stringResource(R.string.harness_notice), style = MaterialTheme.typography.labelLarge)
-            Text(text = stringResource(R.string.start_verification_body), style = MaterialTheme.typography.bodyLarge)
-            OutlinedTextField(
-                value = inquiryId,
-                onValueChange = viewModel::onInquiryIdChange,
-                label = { Text(stringResource(R.string.field_inquiry_id)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = sessionToken,
-                onValueChange = viewModel::onSessionTokenChange,
-                label = { Text(stringResource(R.string.field_session_token)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = apiBaseUrl,
-                onValueChange = viewModel::onApiBaseUrlChange,
-                label = { Text(stringResource(R.string.field_api_base_url)) },
-                supportingText = { Text(stringResource(R.string.field_api_base_url_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Choice(
-                title = stringResource(R.string.picker_locale_title),
-                options = LocaleChoice.entries,
-                selected = locale,
-                label = { it.tag ?: stringResource(R.string.locale_device) },
-                onSelect = viewModel::onLocaleChange,
-            )
-            Choice(
-                title = stringResource(R.string.picker_appearance_title),
-                options = Appearance.entries,
-                selected = appearance,
-                label = { stringResource(appearanceLabel(it)) },
-                onSelect = viewModel::onAppearanceChange,
-            )
-            Choice(
-                title = stringResource(R.string.picker_sandbox_outcome_title),
-                options = SandboxOutcomeChoice.entries,
-                selected = sandboxOutcome,
-                label = { stringResource(sandboxOutcomeLabel(it)) },
-                onSelect = viewModel::onSandboxOutcomeChange,
-            )
-            Text(text = stringResource(R.string.sandbox_outcome_hint), style = MaterialTheme.typography.bodySmall)
-            Text(text = stringResource(DemoArtifacts.description(DemoArtifacts.included)), style = MaterialTheme.typography.bodySmall)
-            Button(
-                onClick = {
-                    request?.let {
-                        // Phase 7 C90.9: the picked outcome is installed before the launch.
-                        viewModel.installComponents()
-                        launcher.launch(it)
-                    }
-                },
-                enabled = request != null,
-                modifier = Modifier.fillMaxWidth(),
+            DemoHeader()
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(text = stringResource(R.string.start_verification_button))
-            }
-            Text(text = stringResource(R.string.one_time_link_body), style = MaterialTheme.typography.bodyLarge)
-            OutlinedTextField(
-                value = oneTimeLinkText,
-                onValueChange = viewModel::onOneTimeLinkChange,
-                label = { Text(stringResource(R.string.field_one_time_link)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Button(
-                onClick = {
-                    oneTimeLink?.let {
-                        viewModel.installComponents()
-                        linkLauncher.launch(it)
-                    }
-                },
-                enabled = oneTimeLink != null,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(text = stringResource(R.string.start_one_time_link_button))
-            }
-            result?.let { message: ResultMessage ->
-                Text(text = stringResource(R.string.result_title), style = MaterialTheme.typography.titleMedium)
+                Text(text = stringResource(R.string.start_verification_title), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    text = stringResource(message.text, *message.args.toTypedArray()),
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = stringResource(R.string.harness_notice),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .border(1.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraSmall)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                 )
-            }
-            Text(text = stringResource(R.string.event_log_title), style = MaterialTheme.typography.titleMedium)
-            if (eventNames.isEmpty()) {
-                Text(text = stringResource(R.string.event_log_empty), style = MaterialTheme.typography.bodyMedium)
-            }
-            eventNames.forEach { name ->
-                Text(text = name, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = stringResource(R.string.start_verification_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Panel {
+                    OutlinedTextField(
+                        value = inquiryId,
+                        onValueChange = viewModel::onInquiryIdChange,
+                        label = { Text(stringResource(R.string.field_inquiry_id)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
+                        textStyle = MonoField,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = sessionToken,
+                        onValueChange = viewModel::onSessionTokenChange,
+                        label = { Text(stringResource(R.string.field_session_token)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+                        textStyle = MonoField,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = apiBaseUrl,
+                        onValueChange = viewModel::onApiBaseUrlChange,
+                        label = { Text(stringResource(R.string.field_api_base_url)) },
+                        supportingText = { Text(stringResource(R.string.field_api_base_url_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                        textStyle = MonoField,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Panel {
+                    Choice(
+                        title = stringResource(R.string.picker_locale_title),
+                        options = LocaleChoice.entries,
+                        selected = locale,
+                        label = { it.tag ?: stringResource(R.string.locale_device) },
+                        onSelect = viewModel::onLocaleChange,
+                    )
+                    Choice(
+                        title = stringResource(R.string.picker_appearance_title),
+                        options = Appearance.entries,
+                        selected = appearance,
+                        label = { stringResource(appearanceLabel(it)) },
+                        onSelect = viewModel::onAppearanceChange,
+                    )
+                    Choice(
+                        title = stringResource(R.string.picker_sandbox_outcome_title),
+                        options = SandboxOutcomeChoice.entries,
+                        selected = sandboxOutcome,
+                        label = { stringResource(sandboxOutcomeLabel(it)) },
+                        onSelect = viewModel::onSandboxOutcomeChange,
+                    )
+                    Text(
+                        text = stringResource(R.string.sandbox_outcome_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    text = stringResource(DemoArtifacts.description(DemoArtifacts.included)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = {
+                        request?.let {
+                            // Phase 7 C90.9: the picked outcome is installed before the launch.
+                            viewModel.installComponents()
+                            launcher.launch(it)
+                        }
+                    },
+                    enabled = request != null,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) {
+                    Text(text = stringResource(R.string.start_verification_button), style = MaterialTheme.typography.titleMedium)
+                }
+                Panel {
+                    Text(
+                        text = stringResource(R.string.one_time_link_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = oneTimeLinkText,
+                        onValueChange = viewModel::onOneTimeLinkChange,
+                        label = { Text(stringResource(R.string.field_one_time_link)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+                        textStyle = MonoField,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            oneTimeLink?.let {
+                                viewModel.installComponents()
+                                linkLauncher.launch(it)
+                            }
+                        },
+                        enabled = oneTimeLink != null,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(text = stringResource(R.string.start_one_time_link_button))
+                    }
+                }
+                result?.let { message: ResultMessage ->
+                    Panel {
+                        MicroLabel(stringResource(R.string.result_title).uppercase())
+                        Text(
+                            text = stringResource(message.text, *message.args.toTypedArray()),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+                Panel {
+                    MicroLabel(stringResource(R.string.event_log_title).uppercase())
+                    if (eventNames.isEmpty()) {
+                        Text(text = stringResource(R.string.event_log_empty), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    eventNames.forEach { name ->
+                        Text(text = name, style = MaterialTheme.typography.bodyMedium.merge(MonoField))
+                    }
+                }
+                MrzFooter(Modifier.padding(top = 8.dp))
             }
         }
     }
 }
+
+/** Codes, tokens and URLs in the system monospace. */
+private val MonoField = TextStyle(fontFamily = FontFamily.Monospace)
 
 /** One of the screen's pickers: a title over chips that wrap, one of them selected. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> Choice(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = title, style = MaterialTheme.typography.titleSmall)
+        MicroLabel(title.uppercase())
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEach { option ->
-                FilterChip(selected = option == selected, onClick = { onSelect(option) }, label = { Text(label(option)) })
+                FilterChip(
+                    selected = option == selected,
+                    onClick = { onSelect(option) },
+                    label = { Text(label(option)) },
+                    shape = MaterialTheme.shapes.extraSmall,
+                )
             }
         }
     }
@@ -256,9 +310,3 @@ private fun StartVerificationScreenPreview() {
         StartVerificationScreen(viewModel = DemoViewModel(SavedStateHandle()))
     }
 }
-
-/** The demo's own theme (plan C190.7): the SDK's theme is internal, so a host styles its own screens. */
-@Composable
-private fun DemoTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(), content = content)
-

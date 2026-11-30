@@ -43,7 +43,10 @@ export function Field({
 
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
-      <label htmlFor={controlId} className="text-sm font-medium text-ink">
+      <label
+        htmlFor={controlId}
+        className="text-[0.8125rem] font-semibold tracking-[0.01em] text-ink"
+      >
         {label}
         {required && (
           <span aria-hidden="true" className="text-danger">
@@ -94,7 +97,7 @@ export function Input({
       aria-invalid={isInvalid || undefined}
       aria-describedby={joinIds(field?.describedBy, describedBy)}
       className={cx(
-        'min-h-11 w-full rounded-md border bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50',
+        'min-h-11 w-full rounded-md border bg-surface px-3 py-2 text-base text-ink transition-colors placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50',
         isInvalid ? 'border-danger' : 'border-control',
         className,
       )}

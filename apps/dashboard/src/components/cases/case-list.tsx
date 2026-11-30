@@ -434,7 +434,7 @@ export function CaseList({ rows, emptyMessage, bulk }: CaseListProps) {
       rowHeader: true,
       cell: (row) => (
         <span className="flex flex-wrap items-center gap-2">
-          <Link href={`/cases/${row.id}`} className={LINK_CLASS}>
+          <Link href={`/cases/${row.id}`} className={`whitespace-nowrap ${LINK_CLASS}`}>
             {row.name}
           </Link>
           {row.redacted && <span className="text-xs text-ink-muted">(redacted)</span>}

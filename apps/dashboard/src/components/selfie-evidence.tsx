@@ -122,6 +122,7 @@ function IdComparisonPanel({
         media={media}
         hiddenExplanation={hiddenExplanation}
         caption="Government ID front"
+        frame="id-1"
       />
     );
   return (
@@ -246,6 +247,7 @@ export function SelfiePhotos({
                 media={media}
                 hiddenExplanation={hiddenExplanation}
                 caption={caption}
+                frame="portrait"
               />
             )}
             {photo.pose === 'center' && comparison !== undefined && (

@@ -14,10 +14,9 @@ type Action = (state: ActionState, formData: FormData) => Promise<ActionResult>;
 
 const GPS = { 'gps-latitude': -30.123456, 'gps-longitude': -140.654321, 'gps-precision': 17 };
 
-function withGps(gps: Record<string, number | null>): InquirySessionResource {
-  const session = phase7Session();
-  return { ...session, attributes: { ...session.attributes, ...gps } };
-}
+/** A session with `gps` members, parsed by the contract schema (as the API client does). */
+const withGps = (gps: Partial<InquirySessionResource['attributes']>): InquirySessionResource =>
+  phase7Session(gps);
 
 function renderLocation(session: InquirySessionResource, piiView = true) {
   render(

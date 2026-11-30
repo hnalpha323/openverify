@@ -48,3 +48,15 @@ describe('Nav', () => {
     expect(screen.getByRole('link', { name: 'Exports' })).not.toHaveAttribute('aria-current');
   });
 });
+
+describe('Nav (security-printing identity)', () => {
+  it('heads each group with an uppercase micro-label and rules the current item in ink', () => {
+    render(<Nav groups={visibleNavGroups(new Set(PERMISSIONS))} />);
+
+    const list = screen.getByRole('list', { name: 'Integrations' });
+    const label = document.getElementById(list.getAttribute('aria-labelledby') ?? '');
+    expect(label).toHaveClass('micro-label');
+    expect(screen.getByRole('link', { name: 'Inquiries' })).toHaveClass('border-primary');
+    expect(screen.getByRole('link', { name: 'Accounts' })).toHaveClass('border-transparent');
+  });
+});

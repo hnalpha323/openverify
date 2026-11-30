@@ -10,6 +10,7 @@ Version 0.1.0. Nothing has been published; this entry will be dated when it is r
 - **Compile and target SDK:** 36. A host app must compile against 36 or later.
 - **Minimum server:** an OpenVerify server with the Phase 9 flow engine (flow-spec 2: a session answer with `spec-version: 2` and a `position`). An `nfc` step also needs Workflow 10C's `client-unable` route, and `sandbox-chip` in a sandbox.
 - **Languages:** `en` (source); `es`, `fr`, `de` and `ar` machine-drafted, not yet reviewed.
+- **Look:** the screens use OpenVerify's security-printing identity: new built-in light and dark palettes (shared with the web flow), heavier headlines over the system fonts, square-ish buttons, and decorations a screen reader never reaches (a guilloché header band, a specimen card on consent, tile progress on a capture, a dark viewfinder with corner marks, a completion stamp that does not move with animations off). An operator's session theme still sets every colour, and the decorations follow its primary ([themes and languages](../docs/android/themes-and-languages.md#the-visual-identity-security-printing)).
 
 ### Breaking
 

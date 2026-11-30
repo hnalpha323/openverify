@@ -1,5 +1,5 @@
-import { Card } from '@openverify/ui';
 import type { Metadata } from 'next';
+import { SignInFrame } from '../../../components/brand/sign-in-frame';
 import { redirect } from 'next/navigation';
 import { MfaLogin } from '../../../components/mfa-login';
 import { getMfaChallenge } from '../../../lib/mfa-challenge';
@@ -22,16 +22,14 @@ export default async function MfaPage() {
     redirect('/login?reason=mfa-expired');
   }
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
-      <Card title="Confirm it is you" headingLevel={1} className="w-full max-w-sm">
-        <MfaLogin
-          factors={challenge.factors}
-          completeMfa={completeMfa}
-          startWebauthnLogin={startWebauthnLogin}
-          finishWebauthnLogin={finishWebauthnLogin}
-          cancelMfaLogin={cancelMfaLogin}
-        />
-      </Card>
-    </main>
+    <SignInFrame title="Confirm it is you">
+      <MfaLogin
+        factors={challenge.factors}
+        completeMfa={completeMfa}
+        startWebauthnLogin={startWebauthnLogin}
+        finishWebauthnLogin={finishWebauthnLogin}
+        cancelMfaLogin={cancelMfaLogin}
+      />
+    </SignInFrame>
   );
 }

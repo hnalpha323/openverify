@@ -211,7 +211,7 @@ function OpenDialog({
     <div
       ref={rootRef}
       data-dialog-root=""
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[1px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && dismissible) {
           onClose();
@@ -227,11 +227,11 @@ function OpenDialog({
         tabIndex={-1}
         onKeyDown={onKeyDown}
         className={cx(
-          'flex max-h-[90dvh] w-full flex-col gap-4 overflow-y-auto rounded-xl border border-line bg-surface p-6 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+          'flex max-h-[90dvh] w-full flex-col gap-4 overflow-y-auto rounded-md border border-line border-t-4 border-t-primary bg-surface p-6 shadow-xl shadow-ink/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
           SIZES[size],
         )}
       >
-        <h2 id={titleId} className="text-lg font-semibold text-ink">
+        <h2 id={titleId} className="text-xl font-extrabold tracking-[-0.01em] text-ink">
           {title}
         </h2>
         {description !== undefined && (

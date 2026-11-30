@@ -18,6 +18,20 @@ import { VERIFICATION_TYPE_LABELS } from '../../lib/labels';
 import { eventResourceSchema } from '@openverify/contracts';
 
 describe('InquiryTimeline', () => {
+  it('is a ruled ledger: one hairline row per event, its wire name as a mono chip', () => {
+    render(
+      <InquiryTimeline
+        inquiryId={IDS.inquiry}
+        events={[inquiryEvent('inquiry.approved', IDS.event)]}
+        nextCursor={null}
+      />,
+    );
+
+    const list = screen.getByRole('list', { name: 'Timeline' });
+    expect(list).toHaveClass('divide-y', 'divide-line', 'border');
+    expect(within(list).getByText('inquiry.approved')).toHaveClass('font-mono', 'border');
+  });
+
   it('lists the events, newest first, with what happened and when', () => {
     render(
       <InquiryTimeline

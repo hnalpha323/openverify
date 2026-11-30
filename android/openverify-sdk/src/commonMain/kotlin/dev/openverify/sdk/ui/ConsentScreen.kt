@@ -1,5 +1,7 @@
 package dev.openverify.sdk.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import dev.openverify.sdk.ui.theme.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
+import dev.openverify.sdk.ui.theme.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,12 +26,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.openverify.sdk.consent.CONSENT_AGREEMENT_KEY
 import dev.openverify.sdk.consent.ConsentText
@@ -42,6 +46,7 @@ import dev.openverify.sdk.i18n.OperatorCopy
 import dev.openverify.sdk.i18n.ResolvedText
 import dev.openverify.sdk.i18n.SDK_DEFAULT_LANGUAGE
 import dev.openverify.sdk.i18n.sdkString
+import dev.openverify.sdk.ui.decor.SpecimenCard
 import dev.openverify.sdk.ui.text.Text
 import dev.openverify.sdk.ui.theme.LocalSessionLook
 import dev.openverify.sdk.ui.screen.submitProtection
@@ -102,6 +107,9 @@ internal fun ConsentScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // The security-printing identity's specimen card: a picture of the kind of document asked for,
+        // hidden from screen readers, so the heading is still the first thing read.
+        SpecimenCard(Modifier.padding(bottom = 8.dp))
         Text(
             text = copy.custom("openverify_consent_title", organization) ?: sdkString(Res.string.openverify_consent_title),
             style = MaterialTheme.typography.headlineSmall,
@@ -190,16 +198,22 @@ private fun ConsentCheckbox(
     modifier: Modifier,
     labelModifier: Modifier = Modifier,
 ) {
+    // The identity: each agreement sits in a hairline panel, like a field on a form.
+    val shape = MaterialTheme.shapes.small
     Row(
         modifier = modifier
             .submitProtection()
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.background)
+            .border(1.dp, if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = labelModifier)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = labelModifier)
     }
 }
 

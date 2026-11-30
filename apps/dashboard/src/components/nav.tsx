@@ -10,7 +10,7 @@ function Group({ group, current: currentHref }: { group: NavGroup; current: stri
   const labelId = useId();
   return (
     <div className="flex flex-col gap-1">
-      <p id={labelId} className="px-3 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+      <p id={labelId} className="micro-label px-3">
         {group.label}
       </p>
       <ul aria-labelledby={labelId} className="flex flex-col">
@@ -22,10 +22,10 @@ function Group({ group, current: currentHref }: { group: NavGroup; current: stri
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
                 className={cx(
-                  'block rounded-md px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                  'block border-s-2 py-1.5 ps-3 pe-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
                   current
-                    ? 'bg-canvas font-semibold text-ink'
-                    : 'text-ink-muted hover:bg-canvas hover:text-ink',
+                    ? 'border-primary bg-canvas font-semibold text-ink'
+                    : 'border-transparent text-ink-muted hover:border-line hover:bg-canvas hover:text-ink',
                 )}
               >
                 {item.label}
@@ -38,17 +38,22 @@ function Group({ group, current: currentHref }: { group: NavGroup; current: stri
   );
 }
 
-/** The console's side navigation, with the current section marked (`aria-current`). */
+/**
+ * The console's side rail (fixed beside the page on wide screens), with the current section
+ * marked (`aria-current`) by an ink rule as well as its weight.
+ */
 export function Nav({ groups }: { readonly groups: readonly NavGroup[] }) {
   const current = currentNavHref(usePathname(), groups);
   return (
     <nav
       aria-label="Console"
-      className="flex shrink-0 flex-col gap-5 border-b border-line bg-surface px-3 py-4 md:w-56 md:border-e md:border-b-0"
+      className="shrink-0 border-b border-line bg-surface md:w-56 md:border-e md:border-b-0"
     >
-      {groups.map((group) => (
-        <Group key={group.label} group={group} current={current} />
-      ))}
+      <div className="flex flex-col gap-5 px-3 py-5 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto">
+        {groups.map((group) => (
+          <Group key={group.label} group={group} current={current} />
+        ))}
+      </div>
     </nav>
   );
 }

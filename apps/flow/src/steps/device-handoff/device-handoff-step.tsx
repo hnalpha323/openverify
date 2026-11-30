@@ -413,7 +413,7 @@ export function DeviceHandoffStep({ step, handoff, client, onDone }: DeviceHando
             ))}
 
           {code !== undefined && (
-            <p className="text-lg font-semibold">
+            <p className="font-mono text-lg font-semibold tracking-[0.06em]">
               {t('handoff.desktop.confirmationCode', { code })}
             </p>
           )}

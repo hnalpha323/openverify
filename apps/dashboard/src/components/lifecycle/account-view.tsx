@@ -198,7 +198,7 @@ export function AccountView({
       <SlotSection id="account-workflow-actions" title="Workflow actions" data={workflowActions} />
 
       <PageSection id="account-details" title="Details">
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="ov-facts">
           <Detail term="Reference ID">{attributes['reference-id'] ?? <EmptyValue />}</Detail>
           <Detail term="Type">
             <Link href="/account-types" className={LINK_CLASS}>
@@ -225,7 +225,7 @@ export function AccountView({
         ) : fields.length === 0 ? (
           <p className="text-sm text-ink-muted">No fields.</p>
         ) : (
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             {fields.map(([key, value]) => (
               <Detail
                 key={key}

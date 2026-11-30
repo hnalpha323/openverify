@@ -28,7 +28,7 @@ from openverify_vision.guarded.runner import GuardedRefusal, run_guarded
 from openverify_vision.guarded.worker import TaskRefusal
 
 PDFIUM: str = "pdfium-156.0.8076.0"
-PYPDF: str = "pypdf-6.21.4"
+PYPDF: str = "pypdf-7.1.0"
 
 
 def lines_of(header: dict[str, Any], page: int = 0) -> dict[str, dict[str, Any]]:

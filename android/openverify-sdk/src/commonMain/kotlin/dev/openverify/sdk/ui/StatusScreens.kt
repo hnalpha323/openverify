@@ -1,17 +1,20 @@
 package dev.openverify.sdk.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import dev.openverify.sdk.ui.theme.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import dev.openverify.sdk.ui.theme.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +33,7 @@ import dev.openverify.sdk.flow.ServerPosition
 import dev.openverify.sdk.flow.SessionEndReason
 import dev.openverify.sdk.generated.resources.*
 import dev.openverify.sdk.i18n.sdkString
+import dev.openverify.sdk.ui.decor.Stamp
 import dev.openverify.sdk.ui.text.Text
 
 @Composable
@@ -50,10 +54,13 @@ internal fun ProcessingScreen(modifier: Modifier = Modifier, photos: Boolean = t
 
 @Composable
 internal fun CompletionScreen(state: FlowState.Completed, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    val title = sdkString(Res.string.openverify_completion_title)
     StatusLayout(
-        title = sdkString(Res.string.openverify_completion_title),
+        title = title,
         message = sdkString(completionMessage(state.step?.messageKey)),
         modifier = modifier,
+        // The identity's one orchestrated motion: the stamp lands (still when animations are off).
+        decoration = { Stamp(title, Modifier.padding(vertical = 12.dp, horizontal = 8.dp)) },
     ) {
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(sdkString(Res.string.openverify_done)) }
     }
@@ -169,34 +176,45 @@ internal fun UnsupportedScreen(onClose: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-/** A centred title, message and buttons; the shared layout of every non-capture screen. */
+/**
+ * The shared layout of every non-capture screen: a heavy title, the message and the buttons, aligned
+ * to the start; a screen that shows progress (loading, processing) is centred around its spinner. A
+ * [decoration] (the completion stamp) sits above the title at the end side, hidden from screen
+ * readers, so the title is still the first thing read.
+ */
 @Composable
 internal fun StatusLayout(
     title: String?,
     message: String?,
     modifier: Modifier = Modifier,
     showProgress: Boolean = false,
+    decoration: (@Composable () -> Unit)? = null,
     actions: @Composable ColumnScope.() -> Unit = {},
 ) {
+    val align = if (showProgress) Alignment.CenterHorizontally else Alignment.Start
+    val textAlign = if (showProgress) TextAlign.Center else TextAlign.Start
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = align,
     ) {
         if (showProgress) {
             // C212.2: the words beside it say what is happening; the spinner itself is not read, so
             // the heading is the first thing a screen reader meets.
-            CircularProgressIndicator(modifier = Modifier.testTag(TestTags.PROGRESS).clearAndSetSemantics { })
+            CircularProgressIndicator(modifier = Modifier.testTag(TestTags.PROGRESS).clearAndSetSemantics { }, strokeWidth = 3.dp)
+        }
+        if (decoration != null) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { decoration() }
         }
         if (title != null) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
+                textAlign = textAlign,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
         }
         if (message != null) {
@@ -204,10 +222,12 @@ internal fun StatusLayout(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-                modifier = if (title == null) Modifier.semantics { heading() } else Modifier,
+                textAlign = textAlign,
+                color = if (title == null) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().then(if (title == null) Modifier.semantics { heading() } else Modifier),
             )
         }
+        if (!showProgress) Spacer(Modifier.height(4.dp))
         actions()
     }
 }

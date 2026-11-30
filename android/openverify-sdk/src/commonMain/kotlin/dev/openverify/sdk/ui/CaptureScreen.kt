@@ -11,14 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import dev.openverify.sdk.ui.theme.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
+import dev.openverify.sdk.ui.theme.OutlinedButton
+import dev.openverify.sdk.ui.theme.TextButton
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +46,8 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -86,7 +87,9 @@ import dev.openverify.sdk.model.CaptureTrigger
 import dev.openverify.sdk.model.FileKind
 import dev.openverify.sdk.model.RetryHint
 import dev.openverify.sdk.ui.screen.submitProtection
+import dev.openverify.sdk.ui.decor.TileProgress
 import dev.openverify.sdk.ui.text.Text
+import dev.openverify.sdk.ui.theme.LocalDecorations
 import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -182,6 +185,7 @@ internal fun CaptureScreen(
 
     // C201.5 (review H20): a screen timeout cannot lock the phone during a capture or its review.
     KeepScreenOn()
+    val decorations = LocalDecorations.current
 
     // C212.2 (Workflow 10D): the heading is read first, then the photo's place in the step; and the
     // screen scrolls when its words need more room than the window has (a large font, a long
@@ -198,10 +202,16 @@ internal fun CaptureScreen(
                     liveRegion = LiveRegionMode.Polite
                 },
             )
-            Text(
-                text = sdkText(Res.string.openverify_capture_progress, state.index + 1, state.count),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = sdkText(Res.string.openverify_capture_progress, state.index + 1, state.count),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                // The identity's tile progress: the same place in the step as a picture, hidden from screen readers.
+                TileProgress(current = state.index + 1, total = state.count, modifier = Modifier.weight(1f))
+            }
             if (image == null && state.restarted) {
                 Text(
                     text = sdkString(Res.string.openverify_selfie_capture_restarted),
@@ -222,11 +232,12 @@ internal fun CaptureScreen(
             }
         },
         preview = {
+            // The viewfinder stage: dark in both variants, with the theme's corner.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Black),
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(decorations.stage),
             ) {
                 // C40.11 `camera-stays-open`: a selfie's camera stays bound under the photo being reviewed
                 // or sent, so the next prompt does not reopen it; a document's closes for the review.
@@ -257,10 +268,12 @@ internal fun CaptureScreen(
                             else -> GuideShape.CARD
                         },
                         aspect = captureGuideAspect(state),
+                        stage = decorations.stage,
+                        marks = decorations.onStage,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    ReviewPhoto(image, sdkString(copy.photo), Modifier.fillMaxSize().background(Color.Black))
+                    ReviewPhoto(image, sdkString(copy.photo), Modifier.fillMaxSize().background(decorations.stage))
                 }
             }
         },
@@ -363,7 +376,7 @@ private fun CaptureFrame(
             content = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = above)
                 Box { preview() }
-                Box(Modifier.clip(RoundedCornerShape(16.dp))) { overlay() }
+                Box(Modifier.clip(MaterialTheme.shapes.medium)) { overlay() }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = below)
             },
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
@@ -462,9 +475,13 @@ internal fun captureGuideAspect(state: FlowState.Capture): Float? = when {
     else -> DocumentGuide.aspectOf(state).toFloat()
 }
 
-/** Dims the preview outside a card-shaped frame, a face oval or a page-shaped frame. */
+/**
+ * Dims the preview outside a card-shaped frame, a face oval or a page-shaped frame, in the stage's
+ * colour, and draws the frame dashed with corner marks (the identity's viewfinder). The marks frame
+ * the shape symmetrically, so nothing mirrors in a right-to-left language (C199.5).
+ */
 @Composable
-private fun CaptureGuide(shape: GuideShape, aspect: Float?, modifier: Modifier) {
+private fun CaptureGuide(shape: GuideShape, aspect: Float?, stage: Color, marks: Color, modifier: Modifier) {
     Canvas(
         modifier = modifier
             .testTag(
@@ -476,29 +493,53 @@ private fun CaptureGuide(shape: GuideShape, aspect: Float?, modifier: Modifier) 
             )
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
     ) {
-        drawRect(Color.Black.copy(alpha = 0.55f))
+        drawRect(stage.copy(alpha = 0.62f))
         when (shape) {
-            GuideShape.CARD, GuideShape.PAGE -> drawCardFrame(aspect ?: ID_CARD_ASPECT)
-            GuideShape.OVAL -> drawFaceOval()
+            GuideShape.CARD, GuideShape.PAGE -> drawCardFrame(aspect ?: ID_CARD_ASPECT, marks)
+            GuideShape.OVAL -> drawFaceOval(marks)
         }
     }
 }
 
-private fun DrawScope.drawCardFrame(aspect: Float) {
-    val width = min(size.width * 0.9f, size.height * 0.9f * aspect)
-    val frame = Size(width, width / aspect)
-    val topLeft = Offset((size.width - frame.width) / 2, (size.height - frame.height) / 2)
-    val corner = CornerRadius(12.dp.toPx())
-    drawRoundRect(Color.Transparent, topLeft, frame, corner, blendMode = BlendMode.Clear)
-    drawRoundRect(Color.White, topLeft, frame, corner, style = Stroke(width = 3.dp.toPx()))
+/** The dashed stroke of a guide's outline. */
+private fun DrawScope.dashed(): Stroke =
+    Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx())))
+
+/** Corner marks just outside [frame]: an L at each corner, the identity's viewfinder. */
+private fun DrawScope.drawCornerMarks(topLeft: Offset, frame: Size, colour: Color) {
+    val gap = 7.dp.toPx()
+    val arm = minOf(22.dp.toPx(), frame.minDimension / 4)
+    val stroke = 3.dp.toPx()
+    val left = topLeft.x - gap
+    val top = topLeft.y - gap
+    val right = topLeft.x + frame.width + gap
+    val bottom = topLeft.y + frame.height + gap
+    for ((x, dx) in listOf(left to 1f, right to -1f)) {
+        for ((y, dy) in listOf(top to 1f, bottom to -1f)) {
+            drawLine(colour, Offset(x, y), Offset(x + dx * arm, y), stroke, StrokeCap.Square)
+            drawLine(colour, Offset(x, y), Offset(x, y + dy * arm), stroke, StrokeCap.Square)
+        }
+    }
 }
 
-private fun DrawScope.drawFaceOval() {
-    val height = min(size.height * 0.8f, size.width * 0.75f / FACE_OVAL_ASPECT)
+private fun DrawScope.drawCardFrame(aspect: Float, colour: Color) {
+    val width = min(size.width * 0.86f, size.height * 0.86f * aspect)
+    val frame = Size(width, width / aspect)
+    val topLeft = Offset((size.width - frame.width) / 2, (size.height - frame.height) / 2)
+    // ID-1's corner radius (3.18 mm of 85.60 mm), scaled to the frame.
+    val corner = CornerRadius(frame.width * 0.037f)
+    drawRoundRect(Color.Transparent, topLeft, frame, corner, blendMode = BlendMode.Clear)
+    drawRoundRect(colour.copy(alpha = 0.9f), topLeft, frame, corner, style = dashed())
+    drawCornerMarks(topLeft, frame, colour)
+}
+
+private fun DrawScope.drawFaceOval(colour: Color) {
+    val height = min(size.height * 0.78f, size.width * 0.72f / FACE_OVAL_ASPECT)
     val oval = Size(height * FACE_OVAL_ASPECT, height)
     val topLeft = Offset((size.width - oval.width) / 2, (size.height - oval.height) / 2)
     drawOval(Color.Transparent, topLeft, oval, blendMode = BlendMode.Clear)
-    drawOval(Color.White, topLeft, oval, style = Stroke(width = 3.dp.toPx()))
+    drawOval(colour.copy(alpha = 0.9f), topLeft, oval, style = dashed())
+    drawCornerMarks(topLeft, oval, colour)
 }
 
 /** Test-only semantics: whether the shutter is the primary action now (C202.4). */

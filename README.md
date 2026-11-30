@@ -60,7 +60,7 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 <table>
 <tr>
 <td width="50%"><img src="docs/assets/screenshots/dashboard-inquiries.png" alt="The inquiries list across every status"><br><sub>Inquiries in every status</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/dashboard-inquiry.png" alt="An inquiry's case file: key facts, a verdict stamp, verifications and checks"><br><sub>An inquiry's case file: verdict, verifications and checks</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/dashboard-inquiry.png" alt="An inquiry's government ID and selfie verifications, with ID-1 framed document images and their checks"><br><sub>An inquiry's verifications and checks</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/assets/screenshots/dashboard-workflow-editor.png" alt="The workflow editor with its outline and canvas"><br><sub>The workflow editor</sub></td>

@@ -52,6 +52,10 @@ import { auditEntryOf, type ApiDependencies } from './context.js';
 import type { Acting } from './inquiries.js';
 import { nextLink, pageRequest, withCursor, type PageQuery } from './pagination.js';
 import { indexSessionAddressInTx } from './graph/session-start.js';
+import {
+  listSessionDeviceLocations,
+  type SessionDeviceLocation,
+} from './signals/device-location.js';
 import { recordSessionDeviceInTx } from './signals/sessions.js';
 
 export const INQUIRY_SESSIONS_PATH = '/api/v1/inquiry-sessions';
@@ -77,8 +81,14 @@ function consentOf(session: InquirySession): InquirySessionConsentRecord | null 
       };
 }
 
-/** C91.1 (Workflow 7A): the session's network facts as its row holds them; `null` until evaluated. */
-function sessionNetworkRecordOf(session: InquirySession): SessionNetworkRecord {
+/**
+ * C91.1 (Workflow 7A): the session's network facts as its row holds them; `null` until evaluated.
+ * Workflow 12L: with the device location its signal bodies carry, `null` without one.
+ */
+function sessionNetworkRecordOf(
+  session: InquirySession,
+  device: SessionDeviceLocation | null,
+): SessionNetworkRecord {
   const { location } = session;
   return {
     isTor: session.isTor,
@@ -97,6 +107,9 @@ function sessionNetworkRecordOf(session: InquirySession): SessionNetworkRecord {
     // C91.1: `ip-isp` and `network-organization` are both the AS organisation (amendment (N) 1).
     ipIsp: session.networkOrganization,
     networkOrganization: session.networkOrganization,
+    gpsLatitude: device?.latitude ?? null,
+    gpsLongitude: device?.longitude ?? null,
+    gpsPrecision: device?.precisionMeters ?? null,
   };
 }
 
@@ -131,14 +144,16 @@ function sessionHandoffRecordOf(session: InquirySession): SessionHandoffRecord {
 /**
  * The inquiry-session resource as `mask` may see it, with its status at `now`: its network facts,
  * parsed device and tiers on every read (C91.1), and its `device` and `network` relationships when
- * `links` is given. Without `pii:view` the C91.6 attributes (address, user agent, region, point)
- * are `null`.
+ * `links` is given, and the device location of its signal bodies (12L) when `device` is given.
+ * Without `pii:view` the C91.6 attributes (address, user agent, region, IP and device points) are
+ * `null`; the device precision is not PII and stays.
  */
 export function inquirySessionResource(
   session: InquirySession,
   now: Date,
   mask: PiiMask = UNMASKED,
   links?: SessionLinks,
+  device: SessionDeviceLocation | null = null,
 ): InquirySessionResource {
   const record = inquirySessionRecordOf(session, now);
   const resource = buildInquirySessionResource({
@@ -146,7 +161,7 @@ export function inquirySessionResource(
     ipAddress: mask.ipAddress(record.ipAddress),
     userAgent: mask.userAgent(record.userAgent),
     consent: consentOf(session),
-    network: sessionNetworkRecordOf(session),
+    network: sessionNetworkRecordOf(session, device),
     device: sessionDeviceRecordOf(session),
     handoff: sessionHandoffRecordOf(session),
     ...(links === undefined ? {} : { networkId: links.networkId, deviceId: links.deviceId }),
@@ -251,13 +266,14 @@ export async function stageSessionEvents(
     const { environmentId, id } = session;
     // C91.1: the session webhooks carry its device and network, unmasked as every payload is.
     const links = (await listSessionLinks(tx, environmentId, [id])).get(id);
+    const device = (await listSessionDeviceLocations(tx, environmentId, [id])).get(id) ?? null;
     const included = await includedOf(tx, environmentId, [id], ALL_INCLUDES, UNMASKED);
     staged.push(
       await events.stage(tx, {
         environmentId,
         name,
         payload: {
-          data: inquirySessionResource(session, now, UNMASKED, links),
+          data: inquirySessionResource(session, now, UNMASKED, links, device),
           ...(included.length === 0 ? {} : { included }),
         },
       }),
@@ -382,14 +398,18 @@ export async function listInquirySessions(
     }),
   );
   const now = clock.now();
-  const links = await listSessionLinks(
-    db,
-    acting.ctx.environmentId,
-    page.items.map((session) => session.id),
-  );
+  const sessionIds = page.items.map((session) => session.id);
+  const links = await listSessionLinks(db, acting.ctx.environmentId, sessionIds);
+  const devices = await listSessionDeviceLocations(db, acting.ctx.environmentId, sessionIds);
   return {
     data: page.items.map((session) =>
-      inquirySessionResource(session, now, acting.mask, links.get(session.id)),
+      inquirySessionResource(
+        session,
+        now,
+        acting.mask,
+        links.get(session.id),
+        devices.get(session.id) ?? null,
+      ),
     ),
     links: {
       next: nextLink(
@@ -415,7 +435,8 @@ export async function getInquirySessionDocument(
   const { environmentId } = acting.ctx;
   const session = await findSession(db, environmentId, id);
   const links = (await listSessionLinks(db, environmentId, [id])).get(id);
-  const data = inquirySessionResource(session, clock.now(), acting.mask, links);
+  const device = (await listSessionDeviceLocations(db, environmentId, [id])).get(id) ?? null;
+  const data = inquirySessionResource(session, clock.now(), acting.mask, links, device);
   if (include.length === 0) {
     return { data };
   }
@@ -459,7 +480,8 @@ export async function expireInquirySession(
   });
   await events.dispatch(staged);
   const links = (await listSessionLinks(db, environmentId, [id])).get(id);
-  return inquirySessionResource(session, at, acting.mask, links);
+  const device = (await listSessionDeviceLocations(db, environmentId, [id])).get(id) ?? null;
+  return inquirySessionResource(session, at, acting.mask, links, device);
 }
 
 /**

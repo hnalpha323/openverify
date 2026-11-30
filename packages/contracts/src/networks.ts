@@ -130,7 +130,13 @@ export type NetworkResource = z.infer<typeof networkResourceSchema>;
 
 /**
  * C91.1: the network facts an inquiry session serves (amending C10), all nullable. The flags follow
- * C93.3; `gps-*` are always `null` in Phase 7 (decision 9).
+ * C93.3.
+ *
+ * Workflow 12L (web signal parity): `gps-latitude`, `gps-longitude` and `gps-precision` are the
+ * session's best device reading (the smallest accuracy radius, as `inquiry/gps_precision_meters`
+ * reads it), kept only under the template's `collect-location` opt-in after consent; the precision
+ * is that radius rounded up to whole metres. The point is PII (masked without `pii:view`); the
+ * precision is not. `gps-country-code` stays `null`: the API does no reverse geocoding.
  */
 export const SESSION_NETWORK_ATTRIBUTE_SHAPE = {
   'is-tor': z.boolean().nullable(),
@@ -145,9 +151,9 @@ export const SESSION_NETWORK_ATTRIBUTE_SHAPE = {
   'region-name': pii(placeName),
   latitude: pii(z.number().min(-90).max(90)),
   longitude: pii(z.number().min(-180).max(180)),
-  'gps-latitude': z.null().meta({ pii: true }),
-  'gps-longitude': z.null().meta({ pii: true }),
-  'gps-precision': z.null(),
+  'gps-latitude': pii(z.number().min(-90).max(90)),
+  'gps-longitude': pii(z.number().min(-180).max(180)),
+  'gps-precision': z.int().min(0).max(1_000_000).nullable(),
   'gps-country-code': z.null(),
   /** `datacenter` from provider ranges only, an adapter's value, or `null` (H13). */
   'ip-connection-type': vocabulary.nullable(),
@@ -173,6 +179,13 @@ export interface SessionNetworkRecord {
   ipConnectionType: string | null;
   ipIsp: string | null;
   networkOrganization: string | null;
+  /**
+   * 12L: the best device reading's point; `null` (or left out) without a fix, masked or redacted.
+   */
+  gpsLatitude?: number | null;
+  gpsLongitude?: number | null;
+  /** 12L: the best reading's accuracy radius in whole metres, rounded up; not PII. */
+  gpsPrecision?: number | null;
 }
 
 /** The session attributes of {@link SESSION_NETWORK_ATTRIBUTE_SHAPE}. */
@@ -190,9 +203,9 @@ export function sessionNetworkAttributes(record: SessionNetworkRecord): Record<s
     'region-name': record.regionName,
     latitude: record.latitude,
     longitude: record.longitude,
-    'gps-latitude': null,
-    'gps-longitude': null,
-    'gps-precision': null,
+    'gps-latitude': record.gpsLatitude ?? null,
+    'gps-longitude': record.gpsLongitude ?? null,
+    'gps-precision': record.gpsPrecision ?? null,
     'gps-country-code': null,
     'ip-connection-type': record.ipConnectionType,
     'ip-isp': record.ipIsp,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@openverify/ui';
+import { Button, cx } from '@openverify/ui';
 import { useEffect, useRef, useState } from 'react';
 import { RedactedValue } from './lifecycle/redacted-value';
 
@@ -17,6 +17,8 @@ export interface RenditionImageProps {
   /** Names the image's role ("Government ID, front"), never the person (1.1.1). */
   readonly alt: string;
   readonly className?: string;
+  /** Classes for the placeholder that replaces the image (a frame sizes it to itself). */
+  readonly placeholderClassName?: string;
 }
 
 type View =
@@ -59,7 +61,7 @@ function refusalOf(status: number) {
 }
 
 const PLACEHOLDER_CLASS =
-  'flex min-h-24 w-48 max-w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-canvas p-2 text-center text-sm text-ink-muted';
+  'flex min-h-24 w-48 max-w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-control/60 bg-canvas p-2 text-center text-sm text-ink-muted';
 
 /**
  * An image the console serves as a rendition (C135.3, decision 63): the image re-encoded without
@@ -72,7 +74,7 @@ const PLACEHOLDER_CLASS =
  * words. Nothing is cached or kept in the browser: the route answers `private, no-store`, and the
  * retry counter in the URL only keeps the browser from reusing its last answer.
  */
-export function RenditionImage({ src, alt, className }: RenditionImageProps) {
+export function RenditionImage({ src, alt, className, placeholderClassName }: RenditionImageProps) {
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<View>({ kind: 'image' });
   const asked = useRef(0);
@@ -163,7 +165,7 @@ export function RenditionImage({ src, alt, className }: RenditionImageProps) {
     );
   }
   return (
-    <div className={PLACEHOLDER_CLASS}>
+    <div className={cx(PLACEHOLDER_CLASS, placeholderClassName)}>
       <span role="status" aria-live="polite" className="flex flex-col items-center gap-1">
         <span className="sr-only">{alt}: </span>
         {view.kind === 'checking' || view.kind === 'preparing' ? (

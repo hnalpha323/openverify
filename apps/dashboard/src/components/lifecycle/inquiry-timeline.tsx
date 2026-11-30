@@ -133,12 +133,18 @@ export function InquiryTimeline({
   const path = `/inquiries/${inquiryId}`;
   return (
     <div className="flex flex-col gap-3">
-      <ol aria-label="Timeline" className="flex flex-col gap-3 border-s-2 border-line ps-4">
+      <ol
+        aria-label="Timeline"
+        className="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface"
+      >
         {events.map((event) => {
           const href = verificationHref(event);
           return (
-            <li key={event.id} className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">
+            <li
+              key={event.id}
+              className="grid gap-x-6 gap-y-0.5 px-4 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+            >
+              <span className="text-sm font-medium text-ink">
                 {linkVerifications && href !== null ? (
                   <Link href={href} className={LINK_CLASS}>
                     {describe(event)}
@@ -147,9 +153,11 @@ export function InquiryTimeline({
                   describe(event)
                 )}
               </span>
-              <span className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
+              <span className="flex flex-wrap items-baseline gap-x-3 text-xs text-ink-muted sm:justify-end">
                 <Timestamp value={event.attributes['created-at']} />
-                <code className="font-mono">{event.attributes.name}</code>
+                <code className="rounded-sm border border-line bg-canvas px-1.5 py-px font-mono">
+                  {event.attributes.name}
+                </code>
               </span>
             </li>
           );

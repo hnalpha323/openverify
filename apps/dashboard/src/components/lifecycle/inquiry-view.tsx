@@ -308,8 +308,16 @@ export function InquiryView({
     <PageMain className="gap-8">
       <PageHeader
         breadcrumbs={[{ label: 'Inquiries', href: '/inquiries' }, { label: code(inquiry.id) }]}
-        title={<>Inquiry {code(inquiry.id)}</>}
-        description={<InquiryStatusBadge status={attributes.status} />}
+        title={
+          <>
+            Inquiry{' '}
+            <code className="font-mono text-[0.75em] font-semibold tracking-[0.04em] break-all">
+              {inquiry.id}
+            </code>
+          </>
+        }
+        kind="case"
+        seal={<InquiryStatusBadge status={attributes.status} stamp />}
         actions={
           <div className="flex flex-wrap items-start gap-3">
             {print?.button}
@@ -331,51 +339,120 @@ export function InquiryView({
         </Alert>
       )}
 
-      <SlotSection id="inquiry-connect" title="Connect" data={connect} />
+      <PageSection id="inquiry-details" title="Details">
+        <div className="overflow-hidden rounded-md border border-line bg-surface px-5">
+          <dl className="ov-facts -mt-px">
+            <Detail term="Reference ID">{attributes['reference-id'] ?? <EmptyValue />}</Detail>
+            <Detail term="Template">
+              {linkedId(templateId, `/templates/${templateId}`, abilities.templatesRead)}
+            </Detail>
+            <Detail term="Template version">
+              {versionId === null ? (
+                <EmptyValue />
+              ) : (
+                linkedId(
+                  versionId,
+                  `/templates/${templateId}/versions/${versionId}`,
+                  abilities.templatesRead,
+                )
+              )}
+            </Detail>
+            <Detail term="Account">
+              {accountId === null ? (
+                <EmptyValue />
+              ) : (
+                linkedId(accountId, `/accounts/${accountId}`, abilities.accountsRead)
+              )}
+            </Detail>
+            <Detail term="Created (UTC)">{time(attributes['created-at'])}</Detail>
+            <Detail term="Updated (UTC)">{time(attributes['updated-at'])}</Detail>
+            <Detail term="Expires (UTC)">{time(attributes['expires-at'])}</Detail>
+            {/* C151.10: the inquiry's own windows; an unset one is its template version's. */}
+            <Detail term="Expires after start">
+              {windowWords(attributes['expiration-after-start-interval-seconds'])}
+            </Detail>
+            <Detail term="Expires after resume">
+              {windowWords(attributes['expiration-after-resume-interval-seconds'])}
+            </Detail>
+            <Detail term="One-time link lifetime">
+              {windowWords(attributes['one-time-link-expiration-seconds'])}
+            </Detail>
+            <Detail term="Decided (UTC)">{time(attributes['decisioned-at'])}</Detail>
+            <Detail term="Redacted (UTC)">{time(redactedAt)}</Detail>
+          </dl>
+        </div>
+      </PageSection>
 
       <SlotSection id="inquiry-decisions" title="Decision records" data={decisions} />
 
-      <PageSection id="inquiry-details" title="Details">
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Detail term="Reference ID">{attributes['reference-id'] ?? <EmptyValue />}</Detail>
-          <Detail term="Template">
-            {linkedId(templateId, `/templates/${templateId}`, abilities.templatesRead)}
-          </Detail>
-          <Detail term="Template version">
-            {versionId === null ? (
-              <EmptyValue />
-            ) : (
-              linkedId(
-                versionId,
-                `/templates/${templateId}/versions/${versionId}`,
-                abilities.templatesRead,
-              )
-            )}
-          </Detail>
-          <Detail term="Account">
-            {accountId === null ? (
-              <EmptyValue />
-            ) : (
-              linkedId(accountId, `/accounts/${accountId}`, abilities.accountsRead)
-            )}
-          </Detail>
-          <Detail term="Created (UTC)">{time(attributes['created-at'])}</Detail>
-          <Detail term="Updated (UTC)">{time(attributes['updated-at'])}</Detail>
-          <Detail term="Expires (UTC)">{time(attributes['expires-at'])}</Detail>
-          {/* C151.10: the inquiry's own windows; an unset one is its template version's. */}
-          <Detail term="Expires after start">
-            {windowWords(attributes['expiration-after-start-interval-seconds'])}
-          </Detail>
-          <Detail term="Expires after resume">
-            {windowWords(attributes['expiration-after-resume-interval-seconds'])}
-          </Detail>
-          <Detail term="One-time link lifetime">
-            {windowWords(attributes['one-time-link-expiration-seconds'])}
-          </Detail>
-          <Detail term="Decided (UTC)">{time(attributes['decisioned-at'])}</Detail>
-          <Detail term="Redacted (UTC)">{time(redactedAt)}</Detail>
-        </dl>
+      <PageSection
+        id="inquiry-signals"
+        title="Signals"
+        description="What the API recorded about the sessions, the network, the behaviour and the lists. A signal decides nothing: it can only send the inquiry to review by a template rule."
+      >
+        <InquirySignals signals={attributes.signals} details={attributes['signal-details']} />
       </PageSection>
+
+      <PageSection id="inquiry-list-matches" title="List matches">
+        <ListScreening
+          view={screeningViewOf(attributes['signal-details'], attributes.signals)}
+          listsLinked={abilities.listsRead === true}
+        />
+        <ListMatchesPart
+          data={listMatches}
+          inquiryId={inquiry.id}
+          abilities={abilities}
+          dismiss={actions.dismissListMatch}
+        />
+      </PageSection>
+
+      <OptionalSection id="inquiry-sessions" title="Sessions" data={sessions}>
+        {(items) => (
+          <InquirySessions
+            inquiryId={inquiry.id}
+            sessions={items.sessions}
+            included={items.included}
+            masked={!abilities.piiView}
+            canExpire={abilities.sessionsWrite}
+            expire={actions.expireSession}
+            expireAll={actions.expireAllSessions}
+            {...(abilities.devicesWrite === true && actions.trustDevice !== undefined
+              ? { trustDevice: actions.trustDevice }
+              : {})}
+          />
+        )}
+      </OptionalSection>
+
+      <PageSection id="inquiry-verifications" title="Verifications">
+        {verifications.length === 0 ? (
+          <VerificationsAbsent
+            count={inquiry.relationships.verifications.data.length}
+            readable={abilities.verificationsRead}
+          />
+        ) : (
+          verifications.map((verification) => (
+            <VerificationCard
+              key={verification.id}
+              verification={verification}
+              title={titles.get(verification.id)}
+              files={files.filter(
+                (file) => file.relationships.verification.data.id === verification.id,
+              )}
+              media={media}
+              showChecks={abilities.verificationsRead}
+              linked
+              captures={captures}
+              referenceFiles={files}
+            />
+          ))
+        )}
+      </PageSection>
+
+      <SelfieCapturesSection
+        count={inquiry.relationships.selfies?.data.length ?? 0}
+        captures={captures}
+        linkVerifications={abilities.verificationsRead}
+      />
 
       <PageSection id="inquiry-fields" title="Fields">
         {redacted ? (
@@ -385,7 +462,7 @@ export function InquiryView({
         ) : fields.length === 0 ? (
           <p className="text-sm text-ink-muted">No fields.</p>
         ) : (
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             {fields.map(([name, value]) => (
               <Detail key={name} term={<code className="font-mono">{name}</code>}>
                 <MaskedValue value={value} masked={!abilities.piiView} />
@@ -438,74 +515,7 @@ export function InquiryView({
         </PageSection>
       )}
 
-      <OptionalSection id="inquiry-sessions" title="Sessions" data={sessions}>
-        {(items) => (
-          <InquirySessions
-            inquiryId={inquiry.id}
-            sessions={items.sessions}
-            included={items.included}
-            masked={!abilities.piiView}
-            canExpire={abilities.sessionsWrite}
-            expire={actions.expireSession}
-            expireAll={actions.expireAllSessions}
-            {...(abilities.devicesWrite === true && actions.trustDevice !== undefined
-              ? { trustDevice: actions.trustDevice }
-              : {})}
-          />
-        )}
-      </OptionalSection>
-
-      <PageSection
-        id="inquiry-signals"
-        title="Signals"
-        description="What the API recorded about the sessions, the network, the behaviour and the lists. A signal decides nothing: it can only send the inquiry to review by a template rule."
-      >
-        <InquirySignals signals={attributes.signals} details={attributes['signal-details']} />
-      </PageSection>
-
-      <PageSection id="inquiry-list-matches" title="List matches">
-        <ListScreening
-          view={screeningViewOf(attributes['signal-details'], attributes.signals)}
-          listsLinked={abilities.listsRead === true}
-        />
-        <ListMatchesPart
-          data={listMatches}
-          inquiryId={inquiry.id}
-          abilities={abilities}
-          dismiss={actions.dismissListMatch}
-        />
-      </PageSection>
-
-      <PageSection id="inquiry-verifications" title="Verifications">
-        {verifications.length === 0 ? (
-          <VerificationsAbsent
-            count={inquiry.relationships.verifications.data.length}
-            readable={abilities.verificationsRead}
-          />
-        ) : (
-          verifications.map((verification) => (
-            <VerificationCard
-              key={verification.id}
-              verification={verification}
-              title={titles.get(verification.id)}
-              files={files.filter(
-                (file) => file.relationships.verification.data.id === verification.id,
-              )}
-              media={media}
-              showChecks={abilities.verificationsRead}
-              linked
-              captures={captures}
-              referenceFiles={files}
-            />
-          ))
-        )}
-      </PageSection>
-
-      <SelfieCapturesSection
-        count={inquiry.relationships.selfies?.data.length ?? 0}
-        captures={captures}
-        linkVerifications={abilities.verificationsRead}
-      />
+      <SlotSection id="inquiry-connect" title="Connect" data={connect} />
 
       <LinkedReports
         subject={{ kind: 'inquiry', id: inquiry.id }}

@@ -51,7 +51,7 @@ export function CardPart({
 }) {
   return (
     <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
-      <h4 id={id} className="text-sm font-semibold">
+      <h4 id={id} className="micro-label border-b border-line pb-1 text-ink">
         {title}
       </h4>
       {children}

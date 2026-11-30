@@ -105,7 +105,7 @@ export function CompletionScreen({
   // still named by its heading, as `Card` names it.
   return (
     <Card aria-labelledby={headingId}>
-      <div className="flex justify-center pt-2 pb-7">
+      <div className="flex justify-center overflow-x-clip pt-2 pb-7">
         <CompletionStamp label={t('completion.title')} date={date} />
       </div>
       <h1

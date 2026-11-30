@@ -154,3 +154,20 @@ English and Arabic: consent, location, the ID step (idle stage, live camera, pre
 - The completion stamp, first hung over the sheet's edge, crossed the card's border: it now lands on
   the sheet above the heading, with a true double rule.
 - Corner marks around the selfie oval read as a stray box: they stay on the document frame only.
+
+## CI follow-up: the stamp's landing and axe
+
+The first CI run of the pull request failed the mocked suite's axe checks on the completion screen
+(4 failed, 7 flaky, 345 passed), in `screens.spec.ts` and `step-matrix.spec.ts`:
+
+```text
+color-contrast (serious) at .text-\[1\.0625rem\]: Elements must meet minimum color contrast ratio thresholds
+color-contrast (serious) at .pt-1: Elements must meet minimum color contrast ratio thresholds
+```
+
+axe read the stamp mid-landing, while the keyframes faded it in (and it rested at 90% opacity).
+RED: `ornaments.test.tsx` now asks for no `opacity-` on the stamp (`× lands with one motion, which a
+person who asked for reduced motion never sees`, 1 failed | 13 passed). GREEN: the landing animates
+rotation and scale only, from 1.3 rather than 1.8, inside a row that clips horizontally, so the
+words keep their full contrast in every frame and the slam never widens a 320 px page.
+`playwright test screens.spec.ts step-matrix.spec.ts --repeat-each 2`: 404 passed.

@@ -21,7 +21,7 @@ export function CompletionStamp({ label, date, className }: CompletionStampProps
       aria-hidden="true"
       data-ornament="stamp"
       className={cx(
-        'inline-flex max-w-[16rem] -rotate-6 flex-col items-center gap-1.5 rounded-md border-[5px] border-double border-current px-5 pt-2.5 pb-2 text-center text-(--ov-stamp) opacity-90 select-none motion-safe:animate-[ov-stamp_620ms_cubic-bezier(0.3,1.4,0.5,1)_120ms_both]',
+        'inline-flex max-w-[16rem] -rotate-6 flex-col items-center gap-1.5 rounded-md border-[5px] border-double border-current px-5 pt-2.5 pb-2 text-center text-(--ov-stamp) select-none motion-safe:animate-[ov-stamp_620ms_cubic-bezier(0.3,1.4,0.5,1)_120ms_both]',
         className,
       )}
     >

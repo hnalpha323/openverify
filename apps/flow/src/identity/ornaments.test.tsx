@@ -132,5 +132,8 @@ describe('CompletionStamp', () => {
     const stamp = container.querySelector('[data-ornament="stamp"]');
     expect(stamp?.className).toMatch(/motion-safe:animate-\[ov-stamp/);
     expect(stamp?.className).not.toMatch(/(^|\s)animate-/);
+    // Fully opaque at rest and in every frame (the landing animates rotation and scale only), so
+    // the words keep their contrast while axe or a person reads them.
+    expect(stamp?.className).not.toMatch(/opacity-/);
   });
 });

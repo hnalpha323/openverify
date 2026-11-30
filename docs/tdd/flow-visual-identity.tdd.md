@@ -171,3 +171,19 @@ person who asked for reduced motion never sees`, 1 failed | 13 passed). GREEN: t
 rotation and scale only, from 1.3 rather than 1.8, inside a row that clips horizontally, so the
 words keep their full contrast in every frame and the slam never widens a 320 px page.
 `playwright test screens.spec.ts step-matrix.spec.ts --repeat-each 2`: 404 passed.
+
+## The console's theme tests under the new surface
+
+The built-in light surface moved from `#ffffff` to `#fbfcfe`, and CI's `unit-dashboard` shard 1 went red in two console
+tests that had assumed a white surface (RED):
+
+- `theme-model.test.ts`: `#767676` ink-muted is 4.36:1 on `#fbfcfe`, so the pair now fails where the test expects a
+  warning. `#707070` keeps the test's intent: 4.82:1 on the surface (a warning) and 4.37:1 on the canvas `#eef1f6` (a
+  failure).
+- `theme-editor.test.tsx`: white ink on the surface is no longer exactly `1:1`. The expected text is now computed from
+  `BUILTIN_PALETTES.light.surface` (1.0265…:1). Its swatch check found `rect[fill="#ffffff"]` only because the surface
+  was white; it now looks for the typed ink itself, `text[fill="#ffffff"]`.
+
+GREEN: `vitest run src/components/themes/`, 5 files and 17 tests passed. The Android SDK's built-in palette constants
+and its re-recorded screenshot goldens come from the Android pull request, which merges this branch so the two land
+together.

@@ -1,3 +1,4 @@
+import { LOGIN_LIMITS } from '@openverify/contracts';
 import { assertBlindIndexKey, normalizeEmail } from '@openverify/db';
 import { createWorkerLogger } from '../jobs/logger.js';
 import { systemClock, type Clock } from '../ports.js';
@@ -159,6 +160,12 @@ export interface SharedLoginRateLimiterOptions {
    * store does not answer; by default a logger of its own named `openverify-api`.
    */
   readonly logger?: LoginLimitLogger;
+  /**
+   * The install's limits per window (`OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP`,
+   * `OPENVERIFY_LOGIN_RATE_LIMIT_PER_EMAIL`, `config.loginLimits`), in C246.1's window; without
+   * them the Valkey limiter keeps `LOGIN_LIMITS`.
+   */
+  readonly limits?: { readonly perAddress: number; readonly perEmail: number };
 }
 
 /** A login limiter and the release of what it holds. */
@@ -184,6 +191,15 @@ export function createSharedLoginRateLimiter(
     redis,
     blindIndexKey: options.blindIndexKey,
     logger: options.logger ?? createWorkerLogger({ name: 'openverify-api' }),
+    ...(options.limits === undefined
+      ? {}
+      : {
+          limits: {
+            perAddress: options.limits.perAddress,
+            perEmail: options.limits.perEmail,
+            windowMs: LOGIN_LIMITS.windowSeconds * 1000,
+          },
+        }),
   });
   return { limiter, close: () => closeRateLimitRedis(redis) };
 }

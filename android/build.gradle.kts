@@ -18,6 +18,11 @@ buildscript {
         // tooling, never in an AAR or APK). Each is moved to its fixed release, at least 14 days old with
         // its licence unchanged (THIRD_PARTY_LICENSES.md 2.1.23). The project configurations' floors are
         // below; this block is compiled before the rest of the script, so it lists its own.
+        // Bouncy Castle moves as one family (fix/ci-pipeline): AGP 9.4.1 brings bcprov, bcpkix and bcutil
+        // 1.80.2, and between 1.80.2 and 1.85 org.bouncycastle.asn1.iana moved from bcutil into bcprov.
+        // With bcprov alone at 1.85, bcutil 1.80.2's older IANAObjectIdentifiers shadows bcprov's, and
+        // AGP's debug-keystore creation (validateSigningDebug: new BouncyCastleProvider()) fails with
+        // NoSuchFieldError id_MLDSA44_RSA2048_PSS_SHA256. All three 1.85 jars are already verified.
         resolutionStrategy.force(
             "org.jdom:jdom2:2.0.6.1",
             "org.bitbucket.b_c:jose4j:0.9.6",
@@ -25,6 +30,8 @@ buildscript {
             "com.fasterxml.jackson.core:jackson-databind:2.22.3",
             "com.google.guava:guava:33.7.2-jre",
             "org.bouncycastle:bcprov-jdk18on:1.85",
+            "org.bouncycastle:bcpkix-jdk18on:1.85",
+            "org.bouncycastle:bcutil-jdk18on:1.85",
             "org.freemarker:freemarker:2.3.35",
         )
     }

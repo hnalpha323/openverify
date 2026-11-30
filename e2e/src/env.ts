@@ -16,6 +16,15 @@ export const E2E_COMPOSE_PROJECT = 'openverify-e2e';
 export const E2E_API_RATE_LIMIT_PER_MINUTE = 1200;
 
 /**
+ * The console login limiter's per-address limit for the run (C4, C246.1;
+ * `OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP`). Every sign-in of the suite comes from 127.0.0.1, and the
+ * specs sign in fresh, invited and MFA operators on purpose, so more than the default 50 in 15
+ * minutes is normal here: CI run 46301274558 failed 8 late specs with `Sign-in answered 429`. A
+ * disposable stack only; the per-email limit keeps its default of 10.
+ */
+export const E2E_LOGIN_RATE_LIMIT_PER_IP = 1000;
+
+/**
  * The dashboard's build output for the run (`OPENVERIFY_DASHBOARD_DIST_DIR`, see
  * `apps/dashboard/next.config.ts`): a developer's or agent's `next typegen` or `next dev`, which
  * write `.next/types` and `.next/dev`, never collides with it.
@@ -110,6 +119,8 @@ export function generateE2eEnv(
     // The webhook receiver runs on this machine; the flag is refused in production mode.
     OPENVERIFY_WEBHOOK_ALLOW_PRIVATE_NETWORKS: 'true',
     OPENVERIFY_RATE_LIMIT_API_PER_MINUTE: String(E2E_API_RATE_LIMIT_PER_MINUTE),
+    // C246.1: the suite's sign-ins all come from 127.0.0.1 (CI run 46301274558's 429s).
+    OPENVERIFY_LOGIN_RATE_LIMIT_PER_IP: String(E2E_LOGIN_RATE_LIMIT_PER_IP),
     // C15: invitation email to this run's Mailpit, links to its dashboard, WebAuthn on localhost
     // (an RP ID is a domain, never an IP address), and the BFF token.
     OPENVERIFY_SMTP_URL: `smtp://${HOST}:${String(ports.mailpitSmtp)}`,

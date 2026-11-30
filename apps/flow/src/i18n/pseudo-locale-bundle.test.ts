@@ -57,7 +57,7 @@ async function scriptsOf(input: string): Promise<string> {
     build: {
       write: false,
       outDir: mkdtempSync(join(scratch, 'out-')),
-      rollupOptions: { input },
+      rolldownOptions: { input },
     },
   });
   const outputs = (Array.isArray(result) ? result : [result]) as Rolldown.RolldownOutput[];

@@ -72,7 +72,7 @@ async function flowScriptsOf(input: string | readonly string[]): Promise<string>
       build: {
         write: false,
         outDir: mkdtempSync(join(scratch, 'out-')),
-        rollupOptions: { input: typeof input === 'string' ? input : [...input] },
+        rolldownOptions: { input: typeof input === 'string' ? input : [...input] },
       },
     }),
   );

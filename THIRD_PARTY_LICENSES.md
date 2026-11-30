@@ -102,7 +102,7 @@ Versions are the ones `pnpm-lock.yaml`, `services/vision/uv.lock` and `android/g
 | Vite, Tailwind CSS (`tailwindcss`, `@tailwindcss/vite`) | 8.3.4, 4.3.3 | MIT | npm | `apps/flow`, `packages/ui` | verified 2026-10-20 |
 | i18next, react-i18next, react-router | 26.5.2, 17.1.0, 8.4.0 | MIT | npm | `apps/flow` | verified 2026-10-20 |
 | FastAPI, Starlette, Pydantic, pydantic-settings, Uvicorn | 0.150.0, 1.9.0, 2.14.1, 2.16.0, 0.54.0 | MIT, BSD-3-Clause, MIT, MIT, BSD-3-Clause | PyPI | `services/vision` | verified 2026-10-20 |
-| python-multipart | 0.0.32 | Apache-2.0 | PyPI | `services/vision` uploads | verified 2026-10-20 |
+| python-multipart | 0.0.34 (2026-11-16) | Apache-2.0 | PyPI | `services/vision` uploads | verified 2026-11-30 |
 | OpenCV (`opencv-python-headless`), onnxruntime | 5.0.0.93, 1.31.0 | Apache-2.0, MIT | PyPI | `services/vision` YuNet and SFace inference | verified 2026-10-20 |
 | FFmpeg 8.1.1 (`libavcodec`, `libavformat`, `libavutil`, `libswresample`), libquadmath, libgfortran: bundled inside the `opencv-python-headless` 5.0.0.93 wheel | 8.1.1 (Syft's binary classifier); the other two as the wheel bundles them | LGPL-2.1-or-later (FFmpeg); LGPL-2.1-or-later (libquadmath); GPL-3.0-or-later with the GCC Runtime Library Exception (libgfortran) | the wheel's `opencv_python_headless.libs/`; its own `LICENSE-3RD-PARTY.txt` says FFmpeg is redistributed within all opencv-python packages | Runtime, the vision image (`services/vision/pyproject.toml`). `security/check-sbom-licences.py` fails `image:vision` on FFmpeg (1 of 134 components; Workflow 11C, `sbom-release-11c` item 4; `docs/tdd/phase11-sbom-release-11c.tdd.md`), so `release.yml`'s verify cannot pass for vision until the owner decides | recorded 2026-11-20 (Workflow 11E, `integration-11e`, KP11-51): **pending the owner** (KP11-39; Phase 3's open decision, `docs/plans/phase-3.plan.md:310`). A record of fact, not an exception row: the licence check is not weakened and the wheel is not swapped. The owner's choices are an exception row in section 6, or an OpenCV built without FFmpeg and OpenBLAS. Unlike scipy's dev-only copies (section 2.1.5), these ship |
 | NumPy | 2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 (all permissive) | PyPI | `services/vision` | verified 2026-10-20 |
@@ -184,8 +184,8 @@ Each licence and release date was read at the pinned version on 2026-10-21 from 
 | guid-typescript | 1.0.9 (2018-10-28) | ISC | npm, via onnxruntime-web | runtime | in use |
 | platform | 1.3.6 (2020-07-04) | MIT | npm, via onnxruntime-web | runtime | in use |
 | scikit-image | 0.26.0 (2025-12-20) | BSD-3-Clause (with BSD-2-Clause file sections) | PyPI | `services/vision` `dev` group only: the SSIM test oracle of our own OpenCV SSIM (research §7). Never in the vision image (`uv sync --no-dev`) | in use (dev) |
-| imageio | 2.38.0 (2026-09-28) | BSD-2-Clause | PyPI, pinned (2.38.1 was younger than 14 days) | dev only, via scikit-image | in use (dev) |
-| tifffile | 2026.9.20 (2026-09-21) | BSD-3-Clause | PyPI, pinned (2026.10.15 was younger than 14 days) | dev only, via scikit-image | in use (dev) |
+| imageio | 2.38.2 (2026-11-16) | BSD-2-Clause | PyPI, pinned | dev only, via scikit-image | in use (dev); verified 2026-11-30 |
+| tifffile | 2026.11.12 (2026-11-13) | BSD-3-Clause | PyPI, pinned | dev only, via scikit-image | in use (dev); verified 2026-11-30 |
 | scipy | 1.18.1 (2026-08-21) | BSD-3-Clause | PyPI, via scikit-image | dev only. Its wheel bundles `libgfortran` (GPL-3.0+ with the GCC runtime library exception) and `libquadmath` (LGPL-2.1+), as numpy's wheel already does: no new class of caveat, and never shipped | in use (dev) |
 | networkx | 3.7 (2026-09-21) | BSD-3-Clause | PyPI, via scikit-image | dev only | in use (dev) |
 | lazy-loader | 0.6 (2026-09-21) | BSD-3-Clause | PyPI, via scikit-image | dev only | in use (dev) |
@@ -482,7 +482,7 @@ The supply-chain tooling of C258 to C261 (review F09, F28, F29). None of it ship
 | markdown-it-py | 4.2.0 (2026-05-07) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | mdurl | 0.1.2 (2022-08-14) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | msgpack | 1.2.4 (2026-10-26) | Apache-2.0 | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
-| mypy | 2.4.0 (2026-10-01) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
+| mypy | 2.4.1 (2026-10-28) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-30 |
 | mypy-extensions | 1.1.0 (2025-04-22) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
 | packageurl-python | 0.17.6 (2025-11-24) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | packaging | 26.3 (2026-08-04) | Apache-2.0 OR BSD-2-Clause | PyPI | `security/pip-audit/` (pip-audit's environment) and `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
@@ -496,12 +496,12 @@ The supply-chain tooling of C258 to C261 (review F09, F28, F29). None of it ship
 | py-serializable | 2.1.0 (2025-07-21) | Apache-2.0 | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | pygments | 2.21.0 (2026-08-17) | BSD-2-Clause | PyPI | `security/pip-audit/` (pip-audit's environment) and `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
 | pyparsing | 3.3.3 (2026-09-20) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
-| pytest | 9.1.1 (2026-06-19) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
+| pytest | 9.2.0 (2026-10-27) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-30 |
 | pytest-cov | 7.1.0 (2026-03-21) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
 | pyyaml | 6.0.3 (2025-09-25) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
 | requests | 2.34.2 (2026-05-14) | Apache-2.0 | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | rich | 15.0.0 (2026-04-12) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
-| ruff | 0.17.1 (2026-10-15) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-14 |
+| ruff | 0.17.5 (2026-11-12) | MIT | PyPI | `security/python/` (the scripts' tool and test environment). Dev tooling, never shipped | verified 2026-11-30 |
 | sortedcontainers | 2.4.0 (2021-05-16) | Apache-2.0 | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | tomli | 2.5.0 (2026-10-07) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
 | tomli-w | 1.2.0 (2025-01-15) | MIT | PyPI | `security/pip-audit/` (pip-audit's environment). Dev tooling, never shipped | verified 2026-11-14 |
@@ -544,15 +544,15 @@ The load harness's uv project `load/` (C268.1, C268.2; review F09): httpx 0.28.1
 | idna | 3.20 (2026-09-17) | BSD-3-Clause | PyPI | `load/` (httpx's host names). Dev tooling, never shipped | verified 2026-11-16 |
 | iniconfig | 2.3.1 (2026-10-06) | MIT | PyPI | `load/` (pytest). Dev tooling, never shipped | verified 2026-11-16 |
 | librt | 0.16.0 (2026-09-29) | MIT | PyPI | `load/` (mypy). Dev tooling, never shipped | verified 2026-11-16 |
-| mypy | 2.4.0 (2026-10-01) | MIT | PyPI | `load/` (the type check). Dev tooling, never shipped | verified 2026-11-16 |
+| mypy | 2.4.1 (2026-10-28) | MIT | PyPI | `load/` (the type check). Dev tooling, never shipped | verified 2026-11-30 |
 | mypy-extensions | 1.1.0 (2025-04-22) | MIT | PyPI | `load/` (mypy). Dev tooling, never shipped | verified 2026-11-16 |
 | packaging | 26.3 (2026-08-04) | Apache-2.0 OR BSD-2-Clause | PyPI | `load/` (pytest). Dev tooling, never shipped | verified 2026-11-16 |
 | pathspec | 1.1.1 (2026-04-27) | MPL-2.0 | PyPI | `load/` (mypy). Dev tooling, never shipped; listed in §5 | verified 2026-11-16 |
 | pluggy | 1.7.0 (2026-10-15) | MIT | PyPI | `load/` (pytest). Dev tooling, never shipped | verified 2026-11-16 |
 | pygments | 2.21.0 (2026-08-17) | BSD-2-Clause | PyPI | `load/` (pytest). Dev tooling, never shipped | verified 2026-11-16 |
-| pytest | 9.1.1 (2026-06-19) | MIT | PyPI | `load/` (the tests). Dev tooling, never shipped | verified 2026-11-16 |
+| pytest | 9.2.0 (2026-10-27) | MIT | PyPI | `load/` (the tests). Dev tooling, never shipped | verified 2026-11-30 |
 | pytest-cov | 7.1.0 (2026-03-21) | MIT | PyPI | `load/` (coverage in the tests). Dev tooling, never shipped | verified 2026-11-16 |
-| ruff | 0.17.1 (2026-10-15) | MIT | PyPI | `load/` (lint and format). Dev tooling, never shipped | verified 2026-11-16 |
+| ruff | 0.17.5 (2026-11-12) | MIT | PyPI | `load/` (lint and format). Dev tooling, never shipped | verified 2026-11-30 |
 | typing-extensions | 4.16.0 (2026-07-02) | PSF-2.0 | PyPI | `load/` (anyio and mypy). Dev tooling, never shipped | verified 2026-11-16 |
 
 ### 2.1.4 Vendored source in Phase 3 (Workflow 3A Stage 2, `vision-ocr`, C33)

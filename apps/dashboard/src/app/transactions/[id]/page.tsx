@@ -192,7 +192,7 @@ export default async function TransactionPage({ params, searchParams }: Transact
         )}
 
         <PageSection id="transaction-details" title="Details">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Type">
               <Link href={`/transaction-types/${typeId}`} className={LINK_CLASS}>
                 {type?.attributes.name ?? typeId}
@@ -228,7 +228,7 @@ export default async function TransactionPage({ params, searchParams }: Transact
         </PageSection>
 
         <PageSection id="transaction-status" title="Status and labels">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Status">{attributes.status}</Detail>
             <Detail term="Latest label">
               {label?.attributes['model-label'] ?? <EmptyValue />}

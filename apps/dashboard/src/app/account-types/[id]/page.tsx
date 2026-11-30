@@ -64,7 +64,7 @@ export default async function AccountTypePage({ params }: AccountTypePageProps) 
           breadcrumbs={[{ label: 'Account types', href: '/account-types' }, { label: name }]}
         />
         <PageSection id="account-type-details" title="Details">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="ID">
               <code className="font-mono text-xs break-all">{type.id}</code>
             </Detail>

@@ -34,7 +34,7 @@ export function CheckPanel({ row, reads, editable, onChange }: CheckPanelProps):
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="flex flex-col gap-2 rounded-md border border-line p-3"
+      className="flex flex-col gap-2 rounded-md border border-line bg-surface p-3"
     >
       <h4 id={`${id}-heading`} className="font-mono text-sm font-semibold">
         {row.id}

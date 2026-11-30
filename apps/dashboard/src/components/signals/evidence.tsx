@@ -11,7 +11,7 @@ export function TierBadge({ tier }: { readonly tier: string }) {
   return (
     <span
       data-tier={tier}
-      className="inline-flex items-center rounded-md bg-canvas px-1.5 py-0.5 font-mono text-xs font-semibold text-ink ring-1 ring-line ring-inset"
+      className="inline-flex items-center rounded-sm border border-control/60 bg-surface px-1.5 font-mono text-xs leading-5 font-semibold text-ink"
     >
       <span className="sr-only">Tier </span>
       {tier}

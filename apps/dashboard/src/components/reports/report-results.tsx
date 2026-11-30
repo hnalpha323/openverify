@@ -587,7 +587,7 @@ function PepPerson({ entity }: { readonly entity: PepEntity }) {
       <h3 id={headingId} className="text-base font-semibold">
         {entity.name}
       </h3>
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="ov-facts">
         <Detail term="Type">{words('pep-type', entity['pep-type'])}</Detail>
         {entity['pep-type'] === 'relative' && (
           <Detail term="Class of the related PEP">
@@ -708,7 +708,7 @@ function MediaResults({ report, state }: { readonly report: Report; readonly sta
               className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4"
             >
               <OutLink href={article.url}>{article.title}</OutLink>
-              <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <dl className="ov-facts">
                 <Detail term="Domain">{article.domain}</Detail>
                 <Detail term="Seen (UTC)">
                   <TimeOrNone value={article['seen-date']} />

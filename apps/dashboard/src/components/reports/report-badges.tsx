@@ -39,7 +39,7 @@ export function StageBadge({ stage }: { readonly stage: CheckStage }) {
   return (
     <span
       data-stage={stage}
-      className="inline-flex items-center rounded-md bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-800 ring-1 ring-violet-600/20 ring-inset"
+      className="inline-flex items-center rounded-sm border border-stamp bg-surface px-1.5 py-px text-[0.6875rem] leading-4 font-semibold tracking-[0.08em] text-stamp uppercase"
     >
       {REPORT_STAGE_LABELS[stage]}
     </span>

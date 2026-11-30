@@ -112,7 +112,7 @@ export default async function CaseTemplatePage({
           }
         />
         <PageSection id="case-template-details" title="Details">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Key">
               <code className="font-mono text-xs">{attributes.key}</code>
             </Detail>

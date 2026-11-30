@@ -24,4 +24,16 @@ describe('PageSection', () => {
       screen.getByRole('heading', { level: 2, name: 'inquiry/language_country_mismatch' }),
     ).toHaveClass('break-words');
   });
+
+  it('rules its heading off with a decorative hairline, like a section of a document', () => {
+    render(
+      <PageSection id="s" title="Signals">
+        <p>body</p>
+      </PageSection>,
+    );
+    const heading = screen.getByRole('heading', { level: 2, name: 'Signals' });
+    expect(heading).toHaveClass('font-bold');
+    const rule = heading.parentElement?.querySelector('[data-decoration="rule"]');
+    expect(rule).toHaveAttribute('aria-hidden', 'true');
+  });
 });

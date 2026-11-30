@@ -272,7 +272,7 @@ export function ShareTokenView({ token, abilities, peek, actions }: ShareTokenVi
           title="What the redemption copied"
           description="Counts and field keys only, never a value."
         >
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="ov-facts">
             <Detail term="Verifications">{String(summary.verifications)}</Detail>
             <Detail term="Checks">{String(summary.checks)}</Detail>
             <Detail term="Files">{String(summary.files)}</Detail>

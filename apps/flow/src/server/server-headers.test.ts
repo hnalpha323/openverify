@@ -56,6 +56,12 @@ describe("the hosted entry's headers (C157.1)", () => {
     expect(headers['Cache-Control']).toBe('no-store');
   });
 
+  it('lets this origin alone use the camera, location and motion sensors (12L), never the microphone', () => {
+    expect(headers['Permissions-Policy']).toBe(
+      'camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), microphone=()',
+    );
+  });
+
   it("keeps Phase 7's Permissions-Policy, Referrer-Policy and nosniff unchanged", () => {
     for (const name of ['Permissions-Policy', 'Referrer-Policy', 'X-Content-Type-Options']) {
       expect(headers[name], name).toBe(FLOW_RESPONSE_HEADERS[name]);

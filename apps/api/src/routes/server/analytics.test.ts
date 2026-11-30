@@ -338,7 +338,7 @@ describe('GET /analytics/signals (C164.6)', () => {
     const response = await read('signals', WEEK);
     expect(response.statusCode, response.body).toBe(200);
     const { data } = analyticsSignalsDocumentSchema.parse(response.json());
-    expect(data.attributes.totals.signals).toHaveLength(19);
+    expect(data.attributes.totals.signals).toHaveLength(32);
     const bot = data.attributes.totals.signals.find(
       (signal) => signal.name === 'inquiry/bot_score',
     );

@@ -58,6 +58,21 @@ describe('the signal registry (C90.1, C90.2)', () => {
       'inquiry/device_hooked',
       'inquiry/device_integrity_level',
       'inquiry/app_recognized',
+      // Workflow 12L (web signal parity)
+      'inquiry/gps_precision_meters',
+      'inquiry/gps_ip_distance_km',
+      'inquiry/gps_mock_suspected',
+      'inquiry/device_motion_plausible',
+      'inquiry/clock_skew_seconds',
+      'inquiry/timezone_ip_mismatch',
+      // Workflow 12L wave 2
+      'inquiry/virtual_camera_suspected',
+      'inquiry/web_emulator_suspected',
+      'inquiry/webview_detected',
+      'inquiry/ip_changed_mid_session',
+      'inquiry/shortcut_usage',
+      'inquiry/off_hours_activity',
+      'inquiry/language_country_mismatch',
       'inquiry/list_match_count',
     ]);
   });
@@ -111,6 +126,19 @@ describe('the signal registry (C90.1, C90.2)', () => {
       ['device_hooked', 'H', 'beta', 'session-integrity', 'device'],
       ['device_integrity_level', 'A', 'beta', 'session-integrity', 'device'],
       ['app_recognized', 'A', 'beta', 'session-integrity', 'device'],
+      ['gps_precision_meters', 'R', 'ga', 'device-location', 'device'],
+      ['gps_ip_distance_km', 'H', 'beta', 'device-location', 'ensemble'],
+      ['gps_mock_suspected', 'H', 'beta', 'device-location', 'device'],
+      ['device_motion_plausible', 'H', 'beta', 'session-integrity', 'device'],
+      ['clock_skew_seconds', 'R', 'ga', 'session-integrity', 'device'],
+      ['timezone_ip_mismatch', 'H', 'beta', 'session-integrity', 'ensemble'],
+      ['virtual_camera_suspected', 'H', 'beta', 'session-integrity', 'device'],
+      ['web_emulator_suspected', 'H', 'beta', 'session-integrity', 'device'],
+      ['webview_detected', 'R', 'ga', 'server', 'device'],
+      ['ip_changed_mid_session', 'R', 'ga', 'server', 'network'],
+      ['shortcut_usage', 'R', 'ga', 'session-integrity', 'behaviour'],
+      ['off_hours_activity', 'H', 'beta', 'session-integrity', 'behaviour'],
+      ['language_country_mismatch', 'H', 'beta', 'session-integrity', 'ensemble'],
       ['list_match_count', 'R', 'ga', 'server', 'list'],
     ]);
   });
@@ -129,8 +157,10 @@ describe('the signal registry (C90.1, C90.2)', () => {
   it('gives every distance a unit, and only distances', () => {
     expect(SIGNAL_REGISTRY.filter((signal) => signal.unit !== null).map((s) => s.name)).toEqual([
       'inquiry/max_session_distance',
+      'inquiry/gps_ip_distance_km',
     ]);
     expect(entry('inquiry/max_session_distance').unit).toBe('meters');
+    expect(entry('inquiry/gps_ip_distance_km').unit).toBe('kilometers');
   });
 
   it('types the never-false flags true-or-null (C90.3)', () => {
@@ -141,6 +171,12 @@ describe('the signal registry (C90.1, C90.2)', () => {
       'inquiry/device_emulated',
       'inquiry/device_rooted',
       'inquiry/device_hooked',
+      // Workflow 12L: no mock indicator is not "not mocked".
+      'inquiry/gps_mock_suspected',
+      // Workflow 12L wave 2: no indicator is not "no virtual camera", "no emulator", "no WebView".
+      'inquiry/virtual_camera_suspected',
+      'inquiry/web_emulator_suspected',
+      'inquiry/webview_detected',
     ]);
   });
 
@@ -181,6 +217,7 @@ describe('the signal registry (C90.1, C90.2)', () => {
       'inquiry/country_from_session',
       'inquiry/country_comparison',
       'inquiry/max_session_distance',
+      'inquiry/gps_ip_distance_km',
     ]);
   });
 
@@ -331,6 +368,21 @@ describe('the signal constants (C93.4, C94.3, C94.8, C95.3)', () => {
       'inquiry/device_hooked': '1:b5395570056f847d',
       'inquiry/device_integrity_level': '1:4f53cda18c2baa0c',
       'inquiry/app_recognized': '1:4f53cda18c2baa0c',
+      // Workflow 12L: pinned when first registered.
+      'inquiry/gps_precision_meters': '1:4f53cda18c2baa0c',
+      'inquiry/gps_ip_distance_km': '1:c830b502266dfb30',
+      'inquiry/gps_mock_suspected': '1:8ebfa93e7ea689ea',
+      'inquiry/device_motion_plausible': '1:d477c619b64ee1ae',
+      'inquiry/clock_skew_seconds': '1:4f53cda18c2baa0c',
+      'inquiry/timezone_ip_mismatch': '1:6a6d8239a3787553',
+      // Workflow 12L wave 2: pinned when first registered.
+      'inquiry/virtual_camera_suspected': '1:02178f2a6e525ea3',
+      'inquiry/web_emulator_suspected': '1:d65a7092eb0f2aff',
+      'inquiry/webview_detected': '1:4f53cda18c2baa0c',
+      'inquiry/ip_changed_mid_session': '1:4f53cda18c2baa0c',
+      'inquiry/shortcut_usage': '1:4f53cda18c2baa0c',
+      'inquiry/off_hours_activity': '1:ced5d3b6b9c37238',
+      'inquiry/language_country_mismatch': '1:3604cc9ab6272ed2',
     });
     expect(`${String(COLLECTOR_VERSION)}:${digest(COLLECTOR_CONSTANTS).slice(0, 16)}`).toBe(
       '1:930228de3879e65f',

@@ -174,7 +174,7 @@ describe('the redaction’s contribution (C163.4; verification round, H04)', () 
     );
     expect(after['analytics_check_daily.count']).toBe(before['analytics_check_daily.count']);
     expect(after['analytics_signal_daily.count']).toBe(
-      (before['analytics_signal_daily.count'] ?? 0) + 19,
+      (before['analytics_signal_daily.count'] ?? 0) + 32,
     );
   });
 

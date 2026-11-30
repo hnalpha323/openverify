@@ -90,7 +90,12 @@ describe('the signal-config member (C90.6)', () => {
     };
     const attributes = {
       ...fixture.data.attributes,
-      'signal-config': { collect: 'default', 'on-signal': 'none', 'review-rules': [] },
+      'signal-config': {
+        collect: 'default',
+        'on-signal': 'none',
+        'review-rules': [],
+        'collect-location': false,
+      },
     };
     expect(inquiryTemplateVersionAttributesSchema.safeParse(attributes).success).toBe(true);
     expect(

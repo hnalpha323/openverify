@@ -203,6 +203,93 @@ export const flowAndroidRecognitionSignalsSchema = z.strictObject({
   'android-id': z.string().regex(/^[0-9a-f]{1,16}$/, 'must be the hex ANDROID_ID'),
 });
 
+// ---------------------------------------------------------------------------------------------
+// Device location and motion (Workflow 12L, web-signal parity). Both are template opt-ins: the
+// session reports `location: true` only when the template version's `signal-config` sets
+// `collect-location: true` and consent is recorded; motion rides the session-integrity tier.
+
+/** 12L: how a location request ended. `fix` carries at least one reading. */
+export const LOCATION_OUTCOMES = [
+  'fix',
+  'denied',
+  'unavailable',
+  'timeout',
+  'unsupported',
+] as const;
+/** 12L: where a reading came from: the high-accuracy watch, or the coarse (network) fallback. */
+export const LOCATION_READING_SOURCES = ['high-accuracy', 'coarse-fallback'] as const;
+/** 12L: at most this many readings a body. */
+export const LOCATION_MAX_READINGS = 5;
+
+/** 12L: one Geolocation API reading. Coordinates are personal data: stored encrypted, never logged. */
+export const flowLocationReadingSchema = z.strictObject({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  'accuracy-meters': z.number().min(0).max(1_000_000),
+  /** Whether the reading carried an altitude (GNSS fixes usually do; network fixes do not). */
+  'altitude-present': z.boolean(),
+  /** Seconds between the reading's own timestamp and when the flow received it. */
+  'age-seconds': z.number().min(0).max(86_400),
+  source: z.enum(LOCATION_READING_SOURCES),
+});
+export type FlowLocationReading = z.infer<typeof flowLocationReadingSchema>;
+
+/** 12L: the location member, sent once, under the location tier only. */
+export const flowLocationSignalsSchema = z
+  .strictObject({
+    outcome: z.enum(LOCATION_OUTCOMES),
+    readings: z.array(flowLocationReadingSchema).max(LOCATION_MAX_READINGS),
+    /** Seconds the browser's permission prompt was open; `null` when no prompt showed. */
+    'prompt-seconds': seconds.nullable(),
+  })
+  .refine((member) => (member.outcome === 'fix') === member.readings.length > 0, {
+    message: 'a fix carries readings, any other outcome none',
+    path: ['readings'],
+  });
+export type FlowLocationSignals = z.infer<typeof flowLocationSignalsSchema>;
+
+/** 12L: the motion verdicts the collector derives on the device; raw samples never travel. */
+export const MOTION_VERDICTS = [
+  'handheld',
+  'resting',
+  'flat-constant',
+  'insufficient',
+  'unsupported',
+  'denied',
+] as const;
+export const MOTION_NOISE_BUCKETS = ['zero', 'low', 'normal', 'high'] as const;
+
+/** 12L: motion-sensor aggregates over a short window, under the session-integrity tier. */
+export const flowMotionSignalsSchema = z.strictObject({
+  verdict: z.enum(MOTION_VERDICTS),
+  'motion-sample-count': count,
+  'orientation-sample-count': count,
+  /** The accelerometer's standard deviation, bucketed; `zero` is bit-identical readings. */
+  'acceleration-noise': z.enum(MOTION_NOISE_BUCKETS),
+  'rotation-noise': z.enum(MOTION_NOISE_BUCKETS),
+  /** `accelerationIncludingGravity` magnitude near 9.8 m/s². */
+  'gravity-present': z.boolean(),
+});
+export type FlowMotionSignals = z.infer<typeof flowMotionSignalsSchema>;
+
+/**
+ * 12L wave 2: web environment facts the flow derives on the device, under session integrity.
+ * Booleans and counts only: never the GPU string, key identities or device labels.
+ */
+export const flowEnvironmentSignalsSchema = z.strictObject({
+  /** WebGL's unmasked renderer names a software rasteriser (SwiftShader, llvmpipe, Basic Render). */
+  'software-renderer': z.boolean().nullable(),
+  /** The UA (or client hints) says mobile, yet `maxTouchPoints` is 0. */
+  'mobile-without-touch': z.boolean(),
+  /** Ctrl/Meta key combinations on the screens so far (no key identity travels). */
+  'shortcut-count': count,
+  /** A capture camera's label matched a known virtual-camera product, or it lacked every physical capability. */
+  'virtual-camera-suspected': z.boolean().nullable(),
+  /** Which capture the camera facts come from. */
+  'camera-capture': z.enum(['selfie', 'document', 'none']),
+});
+export type FlowEnvironmentSignals = z.infer<typeof flowEnvironmentSignalsSchema>;
+
 /** C94.2: the body of `POST /api/v1/flow/signals`. */
 export const flowSignalsSchema = z
   .strictObject({
@@ -215,6 +302,14 @@ export const flowSignalsSchema = z
     integrity: flowIntegritySignalsSchema.optional(),
     behaviour: flowBehaviourSignalsSchema.optional(),
     recognition: flowRecognitionSignalsSchema.optional(),
+    /** 12L: under the location tier only; the server drops it otherwise and never stores it. */
+    location: flowLocationSignalsSchema.optional(),
+    /** 12L: motion aggregates, under session integrity. */
+    motion: flowMotionSignalsSchema.optional(),
+    /** 12L wave 2: environment facts, under session integrity (web only). */
+    environment: flowEnvironmentSignalsSchema.optional(),
+    /** 12L: the device clock (`Date.now()`) when the body was built, for the clock-skew signal. */
+    'client-epoch-ms': z.int().min(0).max(8_640_000_000_000).optional(),
     /** C94.7: Android's members; the browser ones above are web-only. */
     'android-integrity': flowAndroidIntegritySignalsSchema.optional(),
     'android-recognition': flowAndroidRecognitionSignalsSchema.optional(),
@@ -232,7 +327,8 @@ export const flowSignalsSchema = z
       body.platform === 'android'
         ? body.integrity === undefined &&
           body.recognition === undefined &&
-          body.behaviour === undefined
+          body.behaviour === undefined &&
+          body.environment === undefined
         : body['android-integrity'] === undefined && body['android-recognition'] === undefined,
     { message: 'each platform sends its own members', path: ['platform'] },
   );
@@ -251,6 +347,8 @@ export const FLOW_SIGNALS_COLLECTOR_VERSION = COLLECTOR_VERSION;
 export const flowSessionSignalsSchema = z.strictObject({
   integrity: z.boolean(),
   recognition: z.boolean(),
+  /** 12L: the template opts into device location (`collect-location`); absent means off. */
+  location: z.boolean().optional(),
   'next-sequence': z.int().min(0).optional(),
 });
 export type FlowSessionSignals = z.infer<typeof flowSessionSignalsSchema>;
@@ -303,6 +401,8 @@ export const signalConfigSchema = z.strictObject({
     .optional(),
   'on-signal': z.enum(SIGNAL_ON_SIGNAL_ACTIONS).optional(),
   'review-rules': z.array(signalReviewRuleSchema).max(MAX_SIGNAL_REVIEW_RULES).optional(),
+  /** 12L: ask the person for their device location after consent (default false). */
+  'collect-location': z.boolean().optional(),
 });
 export type SignalConfig = z.infer<typeof signalConfigSchema>;
 
@@ -311,17 +411,22 @@ export const resolvedSignalConfigSchema = z.strictObject({
   collect: signalConfigSchema.shape.collect.unwrap(),
   'on-signal': z.enum(SIGNAL_ON_SIGNAL_ACTIONS),
   'review-rules': z.array(signalReviewRuleSchema).max(MAX_SIGNAL_REVIEW_RULES),
+  'collect-location': z.boolean(),
 });
 export type ResolvedSignalConfig = z.infer<typeof resolvedSignalConfigSchema>;
 
-/** The member with its defaults: the default set, `on-signal: none`, no rules. */
+/** The member with its defaults: the default set, `on-signal: none`, no rules, no location. */
 export function resolveSignalConfig(config: SignalConfig): ResolvedSignalConfig {
   return resolvedSignalConfigSchema.parse({
     collect: config.collect ?? 'default',
     'on-signal': config['on-signal'] ?? 'none',
     'review-rules': config['review-rules'] ?? [],
+    'collect-location': config['collect-location'] ?? false,
   });
 }
+
+/** 12L: the notice shown with the location prompt (default text in ADR 0006's amendment). */
+export const LOCATION_NOTICE_TEXT_KEY = 'notice.location';
 
 // ---------------------------------------------------------------------------------------------
 // The environment settings of C90.8 and C107.7

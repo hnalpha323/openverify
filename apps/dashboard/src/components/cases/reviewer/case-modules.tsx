@@ -13,7 +13,13 @@ import { OptionalSection } from '../../lifecycle/optional-section';
 import { DbIpAttribution } from '../../signals/db-ip-attribution';
 import { InquirySignals } from '../../signals/inquiry-signals';
 import { ListMatches } from '../../signals/list-matches';
-import { SessionDevice, SessionNetwork, showsIpLocation } from '../../signals/session-parts';
+import {
+  SessionDevice,
+  SessionLocation,
+  SessionNetwork,
+  hasDeviceLocation,
+  showsIpLocation,
+} from '../../signals/session-parts';
 import { TransactionHistory } from '../../transactions/transaction-history';
 import { TransactionRelations } from '../../transactions/transaction-relations';
 import type { CaseModulesData } from './load-case';
@@ -197,6 +203,9 @@ export function caseModuleNodes({
                           )}
                           masked={masked}
                         />
+                        {hasDeviceLocation(session) && (
+                          <SessionLocation session={session} masked={masked} />
+                        )}
                       </dd>
                     </Fragment>
                   ))}

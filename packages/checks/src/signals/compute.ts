@@ -38,6 +38,8 @@
  */
 import {
   DEFAULT_SIGNAL_NAMES,
+  ENVIRONMENT_SIGNAL_CONSTANTS,
+  LOCATION_SIGNAL_CONSTANTS,
   NETWORK_SIGNAL_CONSTANTS,
   getSignalDefinition,
   isHeuristicSignalTier,
@@ -64,9 +66,34 @@ import {
   type DeviceIndicatorSignal,
   type PlayIntegritySignal,
 } from './device-integrity.js';
-import { maxSessionDistance, type SessionPoint } from './distance.js';
+import { timeZoneFitsCountry } from './consistency.js';
+import {
+  languagesFitCountry,
+  localHour,
+  requestedWithValues,
+  webviewMarkers,
+  type WebviewMarker,
+} from './environment.js';
+import { haversineMeters, maxSessionDistance, type SessionPoint } from './distance.js';
 import { sessionEvidence, type SessionEvidence } from './evidence.js';
-import type { InquirySignalsInput, SessionNetworkInput, SignalSessionInput } from './inputs.js';
+import type {
+  EnvironmentInput,
+  InquirySignalsInput,
+  LocationReadingInput,
+  SessionNetworkInput,
+  SignalSessionInput,
+} from './inputs.js';
+import {
+  GPS_MOCK_INDICATORS,
+  bestReading,
+  clockSkewSeconds,
+  gpsMockConfidence,
+  gpsMockIndicators,
+  motionReading,
+  sessionLocation,
+  type GpsMockIndicator,
+  type MotionReading,
+} from './location.js';
 import { constantValue, factNullReason } from './network-facts.js';
 import { sessionThreatLevel } from './threat-level.js';
 import type {
@@ -101,6 +128,21 @@ export const COMPUTED_SIGNAL_NAMES = [
   'inquiry/device_hooked',
   'inquiry/device_integrity_level',
   'inquiry/app_recognized',
+  // Workflow 12L (web signal parity, `location.ts`): the GPS ones under the template's opt-in.
+  'inquiry/gps_precision_meters',
+  'inquiry/gps_ip_distance_km',
+  'inquiry/gps_mock_suspected',
+  'inquiry/device_motion_plausible',
+  'inquiry/clock_skew_seconds',
+  'inquiry/timezone_ip_mismatch',
+  // Workflow 12L wave 2 (`environment.ts`).
+  'inquiry/virtual_camera_suspected',
+  'inquiry/web_emulator_suspected',
+  'inquiry/webview_detected',
+  'inquiry/ip_changed_mid_session',
+  'inquiry/shortcut_usage',
+  'inquiry/off_hours_activity',
+  'inquiry/language_country_mismatch',
 ] as const satisfies readonly SignalName[];
 export type ComputedSignalName = (typeof COMPUTED_SIGNAL_NAMES)[number];
 
@@ -196,12 +238,14 @@ class InquirySignals {
   private readonly input: InquirySignalsInput;
   private readonly sessions: readonly SignalSessionInput[];
   private readonly collector: readonly CollectorState[];
+  private readonly byId: ReadonlyMap<string, SignalSessionInput>;
 
   constructor(input: InquirySignalsInput) {
     this.input = input;
     this.sessions = [...input.sessions].sort(
       (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
     );
+    this.byId = new Map(this.sessions.map((session) => [session.id, session]));
     const consented = this.sessions.filter((session) => session.consented);
     this.collector =
       consented.length === 0
@@ -270,7 +314,406 @@ class InquirySignals {
         return this.countryComparison();
       case 'inquiry/max_session_distance':
         return this.maxDistance();
+      case 'inquiry/gps_precision_meters':
+        return this.gpsPrecision();
+      case 'inquiry/gps_ip_distance_km':
+        return this.gpsIpDistance();
+      case 'inquiry/gps_mock_suspected':
+        return this.gpsMock();
+      case 'inquiry/device_motion_plausible':
+        return this.motion();
+      case 'inquiry/clock_skew_seconds':
+        return this.clockSkew();
+      case 'inquiry/timezone_ip_mismatch':
+        return this.timezoneMismatch();
+      case 'inquiry/virtual_camera_suspected':
+        return this.virtualCamera();
+      case 'inquiry/web_emulator_suspected':
+        return this.webEmulator();
+      case 'inquiry/webview_detected':
+        return this.webview();
+      case 'inquiry/ip_changed_mid_session':
+        return this.addressChanged();
+      case 'inquiry/shortcut_usage':
+        return this.shortcuts();
+      case 'inquiry/off_hours_activity':
+        return this.offHours();
+      case 'inquiry/language_country_mismatch':
+        return this.languageCountry();
     }
+  }
+
+  /** 12L wave 2: each consented web session's environment members, under session integrity. */
+  private environments(): SessionOutcome<readonly EnvironmentInput[]>[] {
+    return this.collected<readonly EnvironmentInput[]>((evidence) => {
+      const bodies = this.bodiesOf(evidence.sessionId);
+      if (bodies.length > 0 && bodies.every((body) => body.platform === 'android')) {
+        return missing(evidence.sessionId, 'not_web');
+      }
+      const members = bodies.flatMap((body) => (body.environment ? [body.environment] : []));
+      return members.length === 0
+        ? missing(evidence.sessionId, 'input_missing')
+        : outcome(evidence.sessionId, members);
+    });
+  }
+
+  /** 12L wave 2: a never-false flag from the environment's indicators, confidence by count. */
+  private environmentFlag(
+    indicators: (members: readonly EnvironmentInput[]) => SignalEvidenceReason[],
+    confidence: (count: number) => number,
+  ): Computed {
+    const outcomes = this.environments().map((found): SessionOutcome<SignalEvidenceReason[]> => {
+      if (found.value === null) {
+        return missing(found.sessionId, found.reason);
+      }
+      const codes = indicators(found.value);
+      return codes.length === 0
+        ? missing(found.sessionId, 'no_indicator_found')
+        : outcome(found.sessionId, codes);
+    });
+    const sessions = sessionReasons(outcomes);
+    const codes = [...new Set(outcomes.flatMap(({ value }) => value ?? []))];
+    if (codes.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return { value: true, confidence: confidence(codes.length), reasons: codes, sessions };
+  }
+
+  private virtualCamera(): Computed {
+    return this.environmentFlag(
+      (members) =>
+        members.some((member) => member['virtual-camera-suspected'] === true)
+          ? ['virtual_camera_label']
+          : [],
+      () => constantValue(ENVIRONMENT_SIGNAL_CONSTANTS, 'virtual-camera-confidence'),
+    );
+  }
+
+  private webEmulator(): Computed {
+    return this.environmentFlag(
+      (members) => [
+        ...(members.some((member) => member['software-renderer'] === true)
+          ? (['software_renderer'] as const)
+          : []),
+        ...(members.some((member) => member['mobile-without-touch'])
+          ? (['mobile_without_touch'] as const)
+          : []),
+      ],
+      (count) =>
+        constantValue(
+          ENVIRONMENT_SIGNAL_CONSTANTS,
+          count >= 2
+            ? 'web-emulator-confidence-two-indicators'
+            : 'web-emulator-confidence-one-indicator',
+        ),
+    );
+  }
+
+  /** 12L wave 2: the shortcut counts summed over the consented web sessions' bodies. */
+  private shortcuts(): Computed {
+    const outcomes = this.environments();
+    const sessions = sessionReasons(outcomes);
+    const sums = outcomes.flatMap(({ value }) =>
+      value === null ? [] : [value.reduce((total, member) => total + member['shortcut-count'], 0)],
+    );
+    if (sums.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return { value: sums.reduce((a, b) => a + b, 0), reasons: partial(outcomes), sessions };
+  }
+
+  /**
+   * 12L wave 2: the WebView markers of each session's user agent (recorded at its start) and its
+   * bodies' `X-Requested-With`; true or `null`, never false. Server-side: no consent tier gates
+   * the user agent the API records anyway (C10).
+   */
+  private webview(): Computed {
+    const outcomes = this.sessions.map((session): SessionOutcome<WebviewMarker[]> => {
+      if (
+        session.bodies.length > 0 &&
+        session.bodies.every((body) => body.platform === 'android')
+      ) {
+        return missing(session.id, 'not_web');
+      }
+      const requested = requestedWithValues(session.bodies);
+      if (session.userAgent === null && requested.length === 0) {
+        return missing(session.id, 'input_missing');
+      }
+      const markers = webviewMarkers(session.userAgent, requested);
+      return markers.length === 0
+        ? missing(session.id, 'no_indicator_found')
+        : outcome(session.id, markers);
+    });
+    const sessions = sessionReasons(outcomes);
+    const markers = [...new Set(outcomes.flatMap(({ value }) => value ?? []))];
+    if (markers.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return { value: true, reasons: markers, sessions };
+  }
+
+  /**
+   * 12L wave 2: whether any body came from another client address than its session's first flow
+   * call; false only when every session's bodies all recorded the same address.
+   */
+  private addressChanged(): Computed {
+    const outcomes = this.sessions.map((session): SessionOutcome<boolean> => {
+      const recorded = session.bodies.flatMap((body) =>
+        typeof body.addressChanged === 'boolean' ? [body.addressChanged] : [],
+      );
+      return recorded.length === 0
+        ? missing(session.id, 'input_missing')
+        : outcome(session.id, recorded.includes(true));
+    });
+    const sessions = sessionReasons(outcomes);
+    if (outcomes.some(({ value }) => value === true)) {
+      return { value: true, reasons: ['address_changed', ...partial(outcomes)], sessions };
+    }
+    if (outcomes.every(({ value }) => value === false)) {
+      return { value: false, reasons: [], sessions };
+    }
+    return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+  }
+
+  /** 12L wave 2: whether any session started between the off-hours edges in its device's zone. */
+  private offHours(): Computed {
+    const start = constantValue(ENVIRONMENT_SIGNAL_CONSTANTS, 'off-hours-start-hour');
+    const end = constantValue(ENVIRONMENT_SIGNAL_CONSTANTS, 'off-hours-end-hour');
+    const outcomes = this.collected<boolean>((evidence) => {
+      const zone = evidence.integrity?.timezone ?? null;
+      const hour = zone === null ? null : localHour(zone, evidence.at);
+      return hour === null
+        ? missing(evidence.sessionId, 'input_missing')
+        : outcome(evidence.sessionId, hour >= start && hour < end);
+    });
+    return this.combinedFlag(
+      outcomes,
+      'off_hours_local_time',
+      constantValue(ENVIRONMENT_SIGNAL_CONSTANTS, 'off-hours-confidence'),
+    );
+  }
+
+  /** 12L wave 2: whether no browser language fits the session's reliable IP country. */
+  private languageCountry(): Computed {
+    const outcomes = this.collected<boolean>((evidence) => {
+      const id = evidence.sessionId;
+      const network = this.byId.get(id)?.network ?? null;
+      if (network === null) {
+        return missing(id, 'input_missing');
+      }
+      if (anonymised(network)) {
+        return missing(id, 'ip_country_unreliable');
+      }
+      if (network.countryCode === null) {
+        return missing(id, factNullReason(network.reasons, 'country-code'));
+      }
+      const fits = languagesFitCountry(evidence.integrity?.languages ?? [], network.countryCode);
+      return fits === null ? missing(id, 'input_missing') : outcome(id, !fits);
+    });
+    return {
+      ...this.combinedFlag(
+        outcomes,
+        'language_country_mismatch',
+        constantValue(ENVIRONMENT_SIGNAL_CONSTANTS, 'language-country-confidence'),
+      ),
+      sources: this.allSources(),
+    };
+  }
+
+  /** C90.4: true if any session is, false only when every session was evaluated false. */
+  private combinedFlag(
+    outcomes: readonly SessionOutcome<boolean>[],
+    trueReason: SignalEvidenceReason,
+    confidence: number,
+  ): Computed {
+    const sessions = sessionReasons(outcomes);
+    if (outcomes.some(({ value }) => value === true)) {
+      return { value: true, confidence, reasons: [trueReason, ...partial(outcomes)], sessions };
+    }
+    if (outcomes.every(({ value }) => value === false)) {
+      return { value: false, confidence, reasons: [], sessions };
+    }
+    return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+  }
+
+  /** The bodies of a session the collector state names. */
+  private bodiesOf(sessionId: string): SignalSessionInput['bodies'] {
+    return this.byId.get(sessionId)?.bodies ?? [];
+  }
+
+  /**
+   * 12L (ADR 0006 amendment): each session's readings under the location tier: the template's
+   * `collect-location` opt-in, then consent (a consented session's own location members only).
+   */
+  private located(): SessionOutcome<readonly LocationReadingInput[]>[] {
+    if (this.input.collectLocation !== true) {
+      return this.sessions.map((session) => missing(session.id, 'collection_disabled'));
+    }
+    const consented = this.sessions.filter((session) => session.consented);
+    if (consented.length === 0) {
+      return this.sessions.map((session) => missing(session.id, 'consent_not_given'));
+    }
+    return consented.map((session) => {
+      const location = sessionLocation(session.bodies);
+      return location.reason === null
+        ? outcome(session.id, location.readings)
+        : missing(session.id, location.reason);
+    });
+  }
+
+  /** 12L: the smallest accuracy radius over the sessions, rounded up to whole metres. */
+  private gpsPrecision(): Computed {
+    const outcomes = this.located();
+    const sessions = sessionReasons(outcomes);
+    const radii = outcomes.flatMap(({ value }) =>
+      value === null ? [] : [bestReading(value)['accuracy-meters']],
+    );
+    if (radii.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return { value: Math.ceil(Math.min(...radii)), reasons: partial(outcomes), sessions };
+  }
+
+  /**
+   * 12L: the largest distance, in whole kilometres, between a session's best reading and its own
+   * IP point (DB-IP City Lite, as `max_session_distance` reads it); the network row's location
+   * reason when it has no point (City Lite off or stale), `location_too_coarse` for a country only.
+   */
+  private gpsIpDistance(): Computed {
+    const outcomes = this.located().map((located): SessionOutcome<number> => {
+      if (located.value === null) {
+        return missing(located.sessionId, located.reason);
+      }
+      const network = this.byId.get(located.sessionId)?.network ?? null;
+      if (network === null) {
+        return missing(located.sessionId, 'input_missing');
+      }
+      if (network.latitude === null || network.longitude === null) {
+        return missing(
+          located.sessionId,
+          network.reasons.some(({ field }) => field === 'location')
+            ? factNullReason(network.reasons, 'location')
+            : 'location_too_coarse',
+        );
+      }
+      const meters = haversineMeters(bestReading(located.value), {
+        latitude: network.latitude,
+        longitude: network.longitude,
+      });
+      return outcome(located.sessionId, Math.round(meters / 1000));
+    });
+    const sessions = sessionReasons(outcomes);
+    const sources = this.allSources();
+    const distances = outcomes.flatMap(({ value }) => (value === null ? [] : [value]));
+    if (distances.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions, sources };
+    }
+    return {
+      value: Math.max(...distances),
+      confidence: constantValue(LOCATION_SIGNAL_CONSTANTS, 'gps-ip-distance-confidence'),
+      reasons: ['approximate', ...partial(outcomes)],
+      sessions,
+      sources,
+    };
+  }
+
+  /** 12L: true from any session's mock-location indicators, never false. */
+  private gpsMock(): Computed {
+    const outcomes = this.located().map((located): SessionOutcome<GpsMockIndicator[]> => {
+      if (located.value === null) {
+        return missing(located.sessionId, located.reason);
+      }
+      const codes = gpsMockIndicators(located.value);
+      return codes.length === 0
+        ? missing(located.sessionId, 'no_indicator_found')
+        : outcome(located.sessionId, codes);
+    });
+    const sessions = sessionReasons(outcomes);
+    const seen = new Set(outcomes.flatMap(({ value }) => value ?? []));
+    const codes = GPS_MOCK_INDICATORS.filter((code) => seen.has(code));
+    if (codes.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return { value: true, confidence: gpsMockConfidence(codes.length), reasons: codes, sessions };
+  }
+
+  /** 12L: false when any session's sensors read flat-constant, else true when any was handheld. */
+  private motion(): Computed {
+    const outcomes = this.collected<Extract<MotionReading, { readonly reason: null }>>(
+      (evidence) => {
+        const reading = motionReading(this.bodiesOf(evidence.sessionId));
+        return reading.reason === null
+          ? outcome(evidence.sessionId, reading)
+          : missing(evidence.sessionId, reading.reason);
+      },
+    );
+    const sessions = sessionReasons(outcomes);
+    const readings = outcomes.flatMap(({ value }) => (value === null ? [] : [value]));
+    const chosen = readings.find(({ value }) => !value) ?? readings[0];
+    if (chosen === undefined) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return {
+      value: chosen.value,
+      confidence: constantValue(LOCATION_SIGNAL_CONSTANTS, 'motion-confidence'),
+      reasons: [chosen.evidence, ...partial(outcomes)],
+      sessions,
+    };
+  }
+
+  /** 12L: the largest client-clock skew over the consented sessions, in whole seconds. */
+  private clockSkew(): Computed {
+    const outcomes = this.collected<number>((evidence) => {
+      const skew = clockSkewSeconds(this.bodiesOf(evidence.sessionId));
+      return skew === null
+        ? missing(evidence.sessionId, 'input_missing')
+        : outcome(evidence.sessionId, skew);
+    });
+    const sessions = sessionReasons(outcomes);
+    const skews = outcomes.flatMap(({ value }) => (value === null ? [] : [value]));
+    if (skews.length === 0) {
+      return { value: null, nullReason: combinedNullReason(outcomes), sessions };
+    }
+    return { value: Math.max(...skews), reasons: partial(outcomes), sessions };
+  }
+
+  /**
+   * 12L: whether the page's time zone has none of the IP country's UTC offsets (the cross-layer
+   * rule of `consistency.ts`, exposed as a signal): true if any session contradicts, false only
+   * when every session was compared and fits; never for an anonymised IP country (V08).
+   */
+  private timezoneMismatch(): Computed {
+    const outcomes = this.collected<boolean>((evidence) => {
+      const id = evidence.sessionId;
+      const network = this.byId.get(id)?.network ?? null;
+      if (network === null) {
+        return missing(id, 'input_missing');
+      }
+      if (anonymised(network)) {
+        return missing(id, 'ip_country_unreliable');
+      }
+      if (network.countryCode === null) {
+        return missing(id, factNullReason(network.reasons, 'country-code'));
+      }
+      const zone = evidence.integrity?.timezone ?? null;
+      const fits =
+        zone === null ? null : timeZoneFitsCountry(zone, network.countryCode, evidence.at);
+      return fits === null ? missing(id, 'input_missing') : outcome(id, !fits);
+    });
+    const common = { sessions: sessionReasons(outcomes), sources: this.allSources() };
+    const confidence = constantValue(LOCATION_SIGNAL_CONSTANTS, 'timezone-ip-confidence');
+    if (outcomes.some(({ value }) => value === true)) {
+      return {
+        value: true,
+        confidence,
+        reasons: ['timezone_country_mismatch', ...partial(outcomes)],
+        ...common,
+      };
+    }
+    if (outcomes.every(({ value }) => value === false)) {
+      return { value: false, confidence, reasons: [], ...common };
+    }
+    return { value: null, nullReason: combinedNullReason(outcomes), ...common };
   }
 
   /** Each consented session's outcome of one collector computation. */

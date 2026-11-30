@@ -37,6 +37,79 @@ export const SIGNAL_LABELS: Readonly<Record<SignalName, string>> = Object.freeze
   'inquiry/device_hooked': 'Hooking indicators',
   'inquiry/device_integrity_level': 'Device integrity (Play Integrity)',
   'inquiry/app_recognized': 'App recognized (Play Integrity)',
+  // Web signal parity (12L).
+  'inquiry/gps_precision_meters': 'GPS precision',
+  'inquiry/gps_ip_distance_km': 'GPS to IP distance',
+  'inquiry/gps_mock_suspected': 'Mock location suspected',
+  'inquiry/device_motion_plausible': 'Device motion looks handheld',
+  'inquiry/clock_skew_seconds': 'Clock skew',
+  'inquiry/timezone_ip_mismatch': 'Time zone far from the IP country',
+  // Web signal parity, wave 2 (12L).
+  'inquiry/virtual_camera_suspected': 'Virtual camera suspected',
+  'inquiry/web_emulator_suspected': 'Emulated browser suspected',
+  'inquiry/webview_detected': 'In-app browser (WebView)',
+  'inquiry/ip_velocity_24h': 'IP addresses in 24 hours',
+  'inquiry/ip_changed_mid_session': 'IP address changed mid-session',
+  'inquiry/shortcut_usage': 'Keyboard shortcuts used',
+  'inquiry/off_hours_activity': 'Activity at unusual local hours',
+  'inquiry/language_country_mismatch': 'Browser language far from the IP country',
+});
+
+/** Web signal parity, wave 2 (12L): the camera, emulator, WebView, address and behaviour signals. */
+export const INTEGRITY_SIGNAL_NAMES = Object.freeze([
+  'inquiry/virtual_camera_suspected',
+  'inquiry/web_emulator_suspected',
+  'inquiry/webview_detected',
+  'inquiry/ip_velocity_24h',
+  'inquiry/ip_changed_mid_session',
+  'inquiry/shortcut_usage',
+  'inquiry/off_hours_activity',
+  'inquiry/language_country_mismatch',
+] as const satisfies readonly SignalName[]);
+
+/**
+ * Web signal parity (12L): the location, motion and clock signals. Coded against the slice's names
+ * before their registry entries landed; the words here cover them either way.
+ */
+export const LOCATION_SIGNAL_NAMES = Object.freeze([
+  'inquiry/gps_precision_meters',
+  'inquiry/gps_ip_distance_km',
+  'inquiry/gps_mock_suspected',
+  'inquiry/device_motion_plausible',
+  'inquiry/clock_skew_seconds',
+  'inquiry/timezone_ip_mismatch',
+] as const satisfies readonly SignalName[]);
+
+/** What a signal measures, shown under its label where the label alone does not say. */
+export const SIGNAL_DESCRIPTIONS: Readonly<Partial<Record<SignalName, string>>> = Object.freeze({
+  'inquiry/gps_precision_meters':
+    'The accuracy radius the device reported for its location fix; smaller is more precise.',
+  'inquiry/gps_ip_distance_km':
+    "How far the device's reported location is from the location of its IP address.",
+  'inquiry/gps_mock_suspected':
+    'The location readings look simulated, for example by a mock-location tool. It is never false: no check proves a location is real.',
+  'inquiry/device_motion_plausible':
+    'Whether the motion sensors reported the small movements of a device held in a hand.',
+  'inquiry/clock_skew_seconds':
+    "How far the device's clock was from the server's clock, in seconds.",
+  'inquiry/timezone_ip_mismatch':
+    "The browser's time zone is far from the country of its IP address.",
+  'inquiry/virtual_camera_suspected':
+    'The camera the flow used looks like a virtual camera (software that feeds a video in). It is never false: no check proves a camera is real.',
+  'inquiry/web_emulator_suspected':
+    'The browser reports properties of an emulated device rather than the device it claims to be. It is never false.',
+  'inquiry/webview_detected':
+    'The flow ran inside an app’s embedded browser (a WebView) rather than a standalone browser.',
+  'inquiry/ip_velocity_24h':
+    'How many different IP addresses the inquiry’s sessions used within 24 hours.',
+  'inquiry/ip_changed_mid_session':
+    'The IP address changed during one session, between two of its requests.',
+  'inquiry/shortcut_usage':
+    'How many keyboard shortcuts (such as paste or select all) the person used in the flow.',
+  'inquiry/off_hours_activity':
+    'The session ran at night in the local time of the browser’s time zone.',
+  'inquiry/language_country_mismatch':
+    "The browser's preferred languages are not usual for the country of its IP address.",
 });
 
 /** C90.1: the layers the Signals section groups by. */
@@ -82,6 +155,13 @@ export const SIGNAL_NULL_REASON_WORDS: Readonly<Record<SignalNullReason, string>
   integrity_unevaluated:
     'the integrity service did not evaluate the device, often because it did not meet integrity',
   integrity_decode_failed: 'the integrity token could not be decoded',
+  // Device location and motion (12L).
+  permission_denied: "the person declined the browser's location or motion prompt",
+  sensor_unavailable:
+    'the sensor or the location fix was unavailable (a timeout, no hardware or an unsupported browser)',
+  insufficient_samples: 'too few motion samples were recorded',
+  not_web: 'the session came from the Android SDK, and this signal reads only a web browser',
+  device_resting: 'the device was lying still, so its motion says nothing about how it was held',
 });
 
 /** C90.3: the reasons that accompany a value. */
@@ -135,6 +215,23 @@ export const SIGNAL_EVIDENCE_REASON_WORDS: Readonly<Record<SignalEvidenceReason,
     unexpected_native_library: 'an unexpected native library in the app',
     android_debugger_connected: 'a debugger attached to the app',
     android_app_debuggable: 'a debuggable build of the app',
+    // Device location and motion (12L).
+    gps_identical_readings: 'the location readings were identical, which a real fix rarely is',
+    gps_accurate_without_altitude: 'a very precise fix that carried no altitude',
+    gps_implausible_jump: 'the location jumped farther than the device could have moved',
+    gps_stale_reading: 'a location reading much older than the request',
+    motion_handheld: 'the motion sensors reported the small movements of a hand-held device',
+    motion_flat_constant: 'the motion sensors reported flat, constant values',
+    // Wave 2 (12L).
+    virtual_camera_label: 'the camera reports the name of a virtual camera',
+    software_renderer: 'the browser draws with a software renderer, as emulators do',
+    mobile_without_touch: 'a mobile device that reports no touch screen',
+    webview_ua_token: 'the user agent carries a WebView marker',
+    in_app_browser_marker: "an app's in-app browser marker",
+    x_requested_with: 'the request names the app that embeds the browser (X-Requested-With)',
+    address_changed: "the session's IP address changed between its requests",
+    off_hours_local_time: 'the local time was in the night hours',
+    language_country_mismatch: 'the browser languages are not usual for the IP country',
   });
 
 /** C90.7: what the signals job recorded about review (`signal-details.review.cause`). */
@@ -150,7 +247,17 @@ export const SIGNAL_REVIEW_CAUSE_WORDS: Readonly<Record<SignalReviewCause, strin
 
 /** "Not evaluated: <reason>", or "Not evaluated" without one. */
 export function notEvaluatedText(reason: SignalNullReason | null): string {
-  return reason === null ? 'Not evaluated' : `Not evaluated: ${SIGNAL_NULL_REASON_WORDS[reason]}`;
+  return reason === null ? 'Not evaluated' : `Not evaluated: ${nullReasonWords(reason)}`;
+}
+
+/**
+ * A null reason in words. A code the console has no words for yet (a server ahead of it) reads as
+ * its code with spaces, never blank or "undefined".
+ */
+export function nullReasonWords(reason: SignalNullReason): string {
+  return Object.hasOwn(SIGNAL_NULL_REASON_WORDS, reason)
+    ? SIGNAL_NULL_REASON_WORDS[reason]
+    : reason.replaceAll('_', ' ');
 }
 
 const NO_ARTEFACT = SIGNAL_EVIDENCE_REASON_WORDS.no_artefact_found;
@@ -164,6 +271,28 @@ const COMPARISON_WORDS: Readonly<Record<string, string>> = Object.freeze({
   different: 'Different country',
 });
 
+const decimal = (value: number, digits: number) =>
+  value.toLocaleString('en-US', { maximumFractionDigits: digits });
+
+/** 12L: the signals whose unit or wording the registry's `unit` cannot carry. */
+const LOCATION_VALUE_TEXT: Readonly<Record<string, (value: number | boolean) => string | null>> =
+  Object.freeze({
+    'inquiry/gps_precision_meters': (value) =>
+      typeof value === 'number' ? `±${decimal(value, 0)} m` : null,
+    'inquiry/gps_ip_distance_km': (value) =>
+      typeof value === 'number' ? `${decimal(value, 1)} km (IP location is approximate)` : null,
+    'inquiry/clock_skew_seconds': (value) =>
+      typeof value === 'number' ? `${decimal(value, 1)} s` : null,
+    'inquiry/device_motion_plausible': (value) => {
+      if (typeof value !== 'boolean') {
+        return null;
+      }
+      return value
+        ? 'Yes: the motion looks like a hand-held device'
+        : 'Checked: the motion did not look like a hand-held device';
+    },
+  });
+
 const wordOf = (words: Readonly<Record<string, string>>, value: string) =>
   Object.hasOwn(words, value) ? (words[value] ?? value) : value;
 
@@ -175,6 +304,10 @@ export function signalValueText(
 ): string {
   if (value === null) {
     return notEvaluatedText(detail?.['null-reason'] ?? null);
+  }
+  const location = typeof value === 'string' ? undefined : LOCATION_VALUE_TEXT[name]?.(value);
+  if (location !== undefined && location !== null) {
+    return location;
   }
   const definition = getSignalDefinition(name);
   const found = detail?.reasons.includes('no_artefact_found') === true;

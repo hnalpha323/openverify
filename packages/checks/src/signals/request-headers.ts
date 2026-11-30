@@ -101,5 +101,14 @@ export function parseSignalRequestHeaders(headers: RequestHeaderValues): SignalR
             mobile: mobileOf(headerOf(headers, 'sec-ch-ua-mobile')),
             platform: platformOf(headerOf(headers, 'sec-ch-ua-platform')),
           },
+    ...requestedWithOf(headerOf(headers, 'x-requested-with')),
   };
+}
+
+/** Workflow 12L wave 2: an Android WebView's host package (or `XMLHttpRequest`), bounded. */
+const REQUESTED_WITH = /^[A-Za-z0-9._-]{1,128}$/;
+
+function requestedWithOf(header: string | null): { requestedWith?: string } {
+  const value = header?.trim() ?? '';
+  return REQUESTED_WITH.test(value) ? { requestedWith: value } : {};
 }

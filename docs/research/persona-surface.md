@@ -601,6 +601,7 @@ Added 2026-10-30 (Workflow 7A Stage 1a, plan C109) from `docs/research/phase7-be
 - Inquiry signal names: `inquiry/bot_score`, `inquiry/behavior_threat_level`, `inquiry/country_from_session`, `inquiry/country_comparison`, `inquiry/geolocation_to_residency_delta`, `inquiry/last_two_verifications_geolocation_delta`.
 - Events: `session.created` and `session.expired` appear on the events page; their meaning beside `inquiry-session.*` is not documented, so they are not registered (C110).
 - Report type `ip-address` (above) with its public result attributes `service-type`, `datacenter-ip`, `vpn-detected`, `proxy-detected`, `tor-exit-node`, `isp`, `mobile-ip`, `country-code`, `country-name`, `city`, `region`, `latitude`, `longitude`, `error`.
+- Coverage note (2026-11-29, Workflow 12L, web signal parity; ADR 0006 amendment 1): device location is now collected as a template opt-in (`signal-config.collect-location`, off by default, notice `notice.location`), with the signals `inquiry/gps_precision_meters`, `inquiry/gps_ip_distance_km`, `inquiry/gps_mock_suspected`, and beside them `inquiry/device_motion_plausible`, `inquiry/clock_skew_seconds` and `inquiry/timezone_ip_mismatch` (all ours, not public names). The session attributes `gps-latitude`, `gps-longitude`, `gps-precision` and `gps-country-code` are still served `null`: the readings live sealed in the session's signal bodies, and serving them needs a sealed session column with its retention and redaction wiring, not done in this slice.
 
 ## Template, flow and theme identifiers (Phase 9)
 

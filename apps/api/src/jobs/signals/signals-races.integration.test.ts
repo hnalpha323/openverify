@@ -194,8 +194,9 @@ describe('the inquiry-signals job and a redaction of its inquiry (C90.7, owner d
     expect(await within(redacting, WAIT_MS)).toBe('pending');
     job.release();
 
-    // Workflow 10B: the five device-integrity signals join the defaults (C210.4, C211.5).
-    expect(await computing).toEqual({ outcome: 'computed', signals: 18, markedForReview: true });
+    // Workflow 10B: the five device-integrity signals join the defaults (C210.4, C211.5); 12L's
+    // thirteen web-parity signals join them too (process.test.ts counts the same 31).
+    expect(await computing).toEqual({ outcome: 'computed', signals: 31, markedForReview: true });
     await redacting;
     expect(await getInquiry(db, environmentId, inquiryId)).toMatchObject({
       status: 'needs_review',

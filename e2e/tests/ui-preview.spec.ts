@@ -95,12 +95,12 @@ test('a draft with a branch previewed in the frame at 320 px, in both pseudo-loc
 
   await page.getByLabel('Step').selectOption('details');
   await expect(frame.getByText(DETAILS_TEXT, { exact: true })).toBeVisible();
-  await page.getByLabel('Language').selectOption('en-XA');
+  await page.getByLabel('Language', { exact: true }).selectOption('en-XA');
   // C161.7: the pseudo-locale brackets and lengthens every text, so the English one is gone.
   await expect(frame.getByText(/^\[.+\]$/).first()).toBeVisible();
   await expect(frame.getByText(DETAILS_TEXT, { exact: true })).toHaveCount(0);
   await expectAccessible(page, { where: '/templates/[id]/preview (en-XA, 320 px)' });
-  await page.getByLabel('Language').selectOption('ar-XB');
+  await page.getByLabel('Language', { exact: true }).selectOption('ar-XB');
   await expect(frame.locator('html')).toHaveAttribute('dir', 'rtl');
 
   await page.getByLabel('Step').selectOption('id_card');

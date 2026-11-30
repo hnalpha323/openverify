@@ -18,6 +18,7 @@ const SIGNAL_CONFIG: ResolvedSignalConfig = {
   collect: 'default',
   'on-signal': 'needs_review',
   'review-rules': [{ signal: 'inquiry/bot_score', gte: 70 }],
+  'collect-location': false,
 };
 const LIST_CONFIG: ResolvedListConfig = {
   screen: [SIGNAL_IDS.list],

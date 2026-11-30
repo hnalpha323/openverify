@@ -71,6 +71,12 @@ describe('SIGNAL_NULL_REASONS (C90.3, H11)', () => {
       'integrity_token_unavailable',
       'integrity_unevaluated',
       'integrity_decode_failed',
+      // Workflow 12L (web signal parity)
+      'permission_denied',
+      'sensor_unavailable',
+      'insufficient_samples',
+      'device_resting',
+      'not_web',
     ]);
   });
 
@@ -123,11 +129,12 @@ describe('ON_NULL_DEFAULTS (C90.7, V01)', () => {
       'integrity_decode_failed',
     ]);
     expect(by('derived')).toEqual(['sessions_not_evaluated']);
-    expect(by('ignore')).toHaveLength(20);
+    // Workflow 12L adds four facts: permission_denied, sensor_unavailable, insufficient_samples, device_resting.
+    expect(by('ignore')).toHaveLength(25); // and wave 2's not_web
   });
 
   it('holds the list reasons, which only inquiry/list_match_count carries (H02, H11)', () => {
-    expect(SIGNAL_NULL_REASONS.slice(-9, -6)).toEqual([
+    expect(SIGNAL_NULL_REASONS.slice(-14, -11)).toEqual([
       'list_screening_pending',
       'list_unscreened',
       'no_lists_selected',
@@ -314,8 +321,8 @@ describe('signals against signal-details (C90.3, C90.5)', () => {
 
 describe('not_yet_collected (C150.9, V06; a labelled C90 amendment)', () => {
   it('is a flow-only null reason in the ignore class, after the list reasons', () => {
-    // Workflow 10B's five device-integrity reasons follow it.
-    expect(SIGNAL_NULL_REASONS.at(-6)).toBe('not_yet_collected');
+    // Workflow 10B's five device-integrity reasons follow it, then Workflow 12L's four.
+    expect(SIGNAL_NULL_REASONS.at(-11)).toBe('not_yet_collected');
     expect((ON_NULL_DEFAULTS as Readonly<Record<string, string>>).not_yet_collected).toBe('ignore');
   });
 });

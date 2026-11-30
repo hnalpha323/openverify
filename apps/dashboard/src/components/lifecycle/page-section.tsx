@@ -15,7 +15,7 @@ export function PageSection({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 id={id} className="text-lg font-semibold">
+        <h2 id={id} className="text-lg font-semibold break-words">
           {title}
         </h2>
         {description !== undefined && <p className="text-sm text-ink-muted">{description}</p>}

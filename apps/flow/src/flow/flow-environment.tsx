@@ -17,6 +17,8 @@ import {
   type CameraAccess,
   type RequestCameraOptions,
 } from '../lib/camera-permission';
+import type { LocationRequest, LocationRequestOptions } from '../signals/location';
+import { requestMotionPermission, type MotionPermission } from '../signals/motion-permission';
 
 export interface FlowEnvironment {
   readonly requestCamera: (options?: RequestCameraOptions) => Promise<CameraAccess>;
@@ -55,6 +57,15 @@ export interface FlowEnvironment {
    * capture steps apply.
    */
   readonly deviceKind: WebDeviceKind;
+  /**
+   * Workflow 12L: asks for the device's location from the location screen's tap. The collector
+   * (`signals/location.ts`) is loaded only when this is first called.
+   */
+  readonly requestLocation: (
+    options: LocationRequestOptions,
+  ) => LocationRequest | Promise<LocationRequest>;
+  /** Workflow 12L: the motion-sensor permission, asked inside the same tap (iOS only). */
+  readonly requestMotionPermission: () => Promise<MotionPermission>;
 }
 
 let detector: Promise<FaceDetector> | null = null;
@@ -99,6 +110,9 @@ export const DEFAULT_FLOW_ENVIRONMENT: FlowEnvironment = {
   pollIntervalMs: 2000,
   maxPolls: 60,
   deviceKind: webDeviceKind(navigator),
+  requestLocation: async (options) =>
+    (await import('../signals/location')).requestLocation(options),
+  requestMotionPermission: () => requestMotionPermission(),
 };
 
 const FlowEnvironmentContext = createContext<FlowEnvironment>(DEFAULT_FLOW_ENVIRONMENT);

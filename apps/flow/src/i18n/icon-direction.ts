@@ -22,6 +22,8 @@ export const FLOW_ICONS = [
   'document-outline',
   'logo',
   'qr-code',
+  // Workflow 12L: the location screen's pin, a physical thing: it never mirrors.
+  'location-pin',
 ] as const;
 export type FlowIcon = (typeof FLOW_ICONS)[number];
 

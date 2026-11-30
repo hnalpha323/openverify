@@ -8,10 +8,15 @@
  */
 import type { DeviceIntegrityProvider } from '../../ports.js';
 import { deviceIntegritySignalsInput } from '../../services/device-integrity/signals-input.js';
+import { collectsLocation } from '../../services/signals/flow-session.js';
 import type {
   BehaviourInput,
+  ClockInput,
+  EnvironmentInput,
   InquirySignalsInput,
   IntegrityInput,
+  LocationInput,
+  MotionInput,
   NetworkReasonInput,
   SignalBodyInput,
   SignalRequestHeaders,
@@ -93,6 +98,8 @@ export async function inquirySignalsInputInTx(
       }),
     ),
     governmentIdCountry: await governmentIdCountryOf(tx, environmentId, inquiryId),
+    // Workflow 12L: the GPS signals read collection_disabled unless the pinned version opts in.
+    collectLocation: version !== null && collectsLocation(version.signalConfig),
     ...(context.deviceIntegrity === undefined
       ? {}
       : {
@@ -179,6 +186,13 @@ interface StoredComponents {
   'device-class'?: 'smartphone' | 'tablet';
   'sandbox-outcome'?: 'bot' | 'human';
   request?: SignalRequestHeaders;
+  // Workflow 12L: kept by `keptSignals` under the location tier and session integrity.
+  location?: LocationInput;
+  motion?: MotionInput;
+  clock?: ClockInput;
+  // Workflow 12L wave 2.
+  environment?: EnvironmentInput;
+  'address-changed'?: boolean;
 }
 
 /** A stored body as the signal logic reads it (C94.2). */
@@ -199,6 +213,11 @@ function bodyInput(
     deviceClass: components['device-class'] ?? null,
     sandboxOutcome: components['sandbox-outcome'] ?? null,
     requestHeaders: components.request ?? null,
+    location: components.location ?? null,
+    motion: components.motion ?? null,
+    clock: components.clock ?? null,
+    environment: components.environment ?? null,
+    addressChanged: components['address-changed'] ?? null,
   };
 }
 

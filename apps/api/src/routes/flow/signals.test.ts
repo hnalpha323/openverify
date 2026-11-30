@@ -372,6 +372,7 @@ describe('POST /flow/signals (C94.2)', () => {
     expect(bodies[0]?.behaviour).toEqual(BEHAVIOUR);
     expect(bodies[0]?.components).toEqual({
       integrity: INTEGRITY,
+      'address-changed': false,
       request: {
         acceptLanguages: ['en-GB', 'en'],
         clientHints: {
@@ -457,7 +458,7 @@ describe('POST /flow/signals (C94.2)', () => {
     expectStatus(await post(opened.sessionToken, webBody(0, { recognition: RECOGNITION })), 202);
     const [body] = await stored(tenant.environmentId, opened.sessionId);
     expect(body?.behaviour).toBeNull();
-    expect(body?.components).toEqual({ recognition: RECOGNITION });
+    expect(body?.components).toEqual({ recognition: RECOGNITION, 'address-changed': false });
   });
 
   it('takes sandbox-outcome only in a sandbox environment (422 sandbox_only_value in production)', async () => {
@@ -555,6 +556,7 @@ describe('POST /flow/signals (C94.2)', () => {
     expect(bodies[0]?.components).toEqual({
       'android-integrity': { 'debugger-connected': false, 'app-debuggable': false },
       'device-class': 'tablet',
+      'address-changed': false,
     });
     expect(bodies[0]?.behaviour).toBeNull();
   });

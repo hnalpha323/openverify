@@ -22,6 +22,8 @@ import {
   DEVICE_RECOGNITION_CONSENT_TEXT_KEY,
   DEVICE_RECOGNITION_NOTICE_TEXT_KEY,
   SESSION_INTEGRITY_NOTICE_TEXT_KEY,
+  resolveSignalConfig,
+  signalConfigSchema,
   type FlowSessionSignals,
 } from '@openverify/contracts';
 import {
@@ -53,13 +55,29 @@ export interface FlowSessionSignalsContext {
   environment: Pick<Environment, 'id' | 'kind' | 'settings'>;
   /** The consent the session may rely on, `null` before it. */
   consent: CollectionConsent | null;
+  /** 12L: the pinned version's resolved `signal-config.collect-location` (default off). */
+  collectLocation?: boolean | undefined;
 }
 
-/** C94.6: the tiers that apply to a session with `consent`, or `null` before consent. */
+/**
+ * Workflow 12L (ADR 0006 amendment): whether a version's stored `signal-config` opts into device
+ * location. A config the contract no longer reads opts into nothing.
+ */
+export function collectsLocation(signalConfig: unknown): boolean {
+  const parsed = signalConfigSchema.safeParse(signalConfig ?? {});
+  return parsed.success && resolveSignalConfig(parsed.data)['collect-location'];
+}
+
+/**
+ * C94.6: the tiers that apply to a session with `consent`, or `null` before consent. Workflow 12L:
+ * `location` is reported, `true`, only when the template opts in (`collectLocation`) and the
+ * session consented; it is left out otherwise (absent means off), whatever the environment says.
+ */
 export function collectionTiersOf(
   settings: Environment['settings'],
   flow: Flow,
   consent: CollectionConsent | null,
+  collectLocation = false,
 ): FlowSessionSignals | null {
   if (consent === null) {
     return null;
@@ -79,6 +97,7 @@ export function collectionTiersOf(
         : mode === 'exempt' &&
           shown.has(DEVICE_RECOGNITION_NOTICE_TEXT_KEY) &&
           !offered.includes(DEVICE_RECOGNITION_CONSENT_TEXT_KEY),
+    ...(collectLocation ? { location: true } : {}),
   };
 }
 
@@ -96,7 +115,12 @@ export function collectedTiersOf(
 export async function flowSessionSignalsOf(
   ctx: FlowSessionSignalsContext,
 ): Promise<FlowSessionSignals | null> {
-  const tiers = collectionTiersOf(ctx.environment.settings, ctx.flow, ctx.consent);
+  const tiers = collectionTiersOf(
+    ctx.environment.settings,
+    ctx.flow,
+    ctx.consent,
+    ctx.collectLocation ?? false,
+  );
   if (tiers !== null) {
     await recordSessionSignalsCollected(
       ctx.db,

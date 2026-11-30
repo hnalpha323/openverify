@@ -9,11 +9,12 @@
 import type { InquiryResource, SignalDetail, SignalValue } from '@openverify/contracts';
 import { SIGNAL_LAYERS, getSignalDefinition, type SignalLayer } from '@openverify/core';
 import {
+  SIGNAL_DESCRIPTIONS,
   SIGNAL_EVIDENCE_REASON_WORDS,
   SIGNAL_LABELS,
   SIGNAL_LAYER_LABELS,
-  SIGNAL_NULL_REASON_WORDS,
   SIGNAL_REVIEW_CAUSE_WORDS,
+  nullReasonWords,
   signalValueText,
   thresholdText,
 } from '../../lib/signal-words';
@@ -39,6 +40,12 @@ interface Row {
 const labelOf = (name: string) =>
   Object.hasOwn(SIGNAL_LABELS, name) ? SIGNAL_LABELS[name as keyof typeof SIGNAL_LABELS] : name;
 
+/** What the signal measures (12L), where its label alone does not say. */
+const descriptionOf = (name: string): string | undefined =>
+  Object.hasOwn(SIGNAL_DESCRIPTIONS, name)
+    ? SIGNAL_DESCRIPTIONS[name as keyof typeof SIGNAL_DESCRIPTIONS]
+    : undefined;
+
 /** The evidence reasons and each session's own reason (C90.4), in words. */
 function reasonsOf(detail: SignalDetail | undefined): string[] {
   if (detail === undefined) {
@@ -48,7 +55,7 @@ function reasonsOf(detail: SignalDetail | undefined): string[] {
   const sessions = (detail.sessions ?? []).map((session) =>
     session['null-reason'] === null
       ? `session ${session['session-id']}: evaluated`
-      : `session ${session['session-id']}: ${SIGNAL_NULL_REASON_WORDS[session['null-reason']]}`,
+      : `session ${session['session-id']}: ${nullReasonWords(session['null-reason'])}`,
   );
   return [...own, ...sessions];
 }
@@ -62,6 +69,11 @@ const COLUMNS: readonly Column<Row>[] = [
       <span className="flex flex-col">
         <span>{labelOf(row.name)}</span>
         <code className="font-mono text-xs font-normal text-ink-muted">{row.name}</code>
+        {descriptionOf(row.name) !== undefined && (
+          <span className="max-w-xs text-xs font-normal text-ink-muted">
+            {descriptionOf(row.name)}
+          </span>
+        )}
       </span>
     ),
   },
@@ -125,7 +137,8 @@ const showsIpLocation = (rows: readonly Row[]) =>
       row.value !== null &&
       (row.name === 'inquiry/country_from_session' ||
         row.name === 'inquiry/country_comparison' ||
-        row.name === 'inquiry/max_session_distance'),
+        row.name === 'inquiry/max_session_distance' ||
+        row.name === 'inquiry/gps_ip_distance_km'),
   );
 
 export function InquirySignals({ signals, details }: InquirySignalsProps) {

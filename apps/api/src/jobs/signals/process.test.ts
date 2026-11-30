@@ -174,7 +174,7 @@ describe('processInquirySignals (C90.2-C90.5)', () => {
     const result = await run(inquiryId);
 
     // Workflow 10B: the five device-integrity signals join the defaults (C210.4, C211.5).
-    expect(result).toEqual({ outcome: 'computed', signals: 18, markedForReview: false });
+    expect(result).toEqual({ outcome: 'computed', signals: 31, markedForReview: false });
     const { signals, details } = await frozen(inquiryId);
     expect(signals?.map((signal) => signal.name)).toEqual(
       SIGNAL_NAMES.filter((name) => name !== 'inquiry/list_match_count'),

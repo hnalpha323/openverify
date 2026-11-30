@@ -57,8 +57,19 @@ describe('the device-integrity entries', () => {
   });
 
   it('keeps every earlier entry decisive alone', () => {
+    // Workflow 12L's heuristics are not decisive alone either (signal-registry-web-parity.test.ts).
+    const later: readonly string[] = [
+      'inquiry/gps_ip_distance_km',
+      'inquiry/gps_mock_suspected',
+      'inquiry/device_motion_plausible',
+      'inquiry/timezone_ip_mismatch',
+      'inquiry/virtual_camera_suspected',
+      'inquiry/web_emulator_suspected',
+      'inquiry/off_hours_activity',
+      'inquiry/language_country_mismatch',
+    ];
     const earlier = SIGNAL_REGISTRY.filter(
-      (entry) => ![...HEURISTICS, ...PLAY].includes(entry.name),
+      (entry) => ![...HEURISTICS, ...PLAY, ...later].includes(entry.name),
     );
     expect(earlier.every((entry) => entry.decisiveAlone)).toBe(true);
   });

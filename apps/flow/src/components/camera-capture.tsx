@@ -5,6 +5,7 @@ import { useFlowEnvironment } from '../flow/flow-environment';
 import { stopStream, type CameraErrorCode } from '../lib/camera-permission';
 import { documentCameraConstraints, maximizeResolution } from '../lib/document-photo';
 import type { PhotoCheck } from '../lib/photo-check';
+import { reportCaptureCamera } from '../signals/camera-facts';
 
 export type CaptureGuideShape = 'document' | 'face';
 
@@ -156,6 +157,11 @@ export function CameraCapture({
         const view = viewRef.current;
         const size = { width: view?.clientWidth ?? 0, height: view?.clientHeight ?? 0 };
         const taken = await captureDocument(video, camera.stream, size);
+        // 12L wave 2: the document camera's facts, for the environment member (verdicts only).
+        const [track] = camera.stream.getVideoTracks();
+        if (track !== undefined) {
+          reportCaptureCamera('document', track);
+        }
         onCapture(taken.photo, taken.check);
       } else {
         onCapture(await captureFrame(video), null);

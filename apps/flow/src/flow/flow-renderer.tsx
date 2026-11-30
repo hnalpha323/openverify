@@ -11,6 +11,7 @@ import { LoadingCard } from '../components/loading-card';
 import { SandboxBanner } from '../components/sandbox-banner';
 import { ConfirmedStep } from '../steps/confirmed-step';
 import { ConsentStep } from '../steps/consent-step';
+import { LocationStep } from '../steps/location-step';
 import { CryptoWalletStep } from '../steps/crypto-wallet/crypto-wallet-step';
 import { DeviceHandoffStep } from '../steps/device-handoff/device-handoff-step';
 import { DocumentStep } from '../steps/document/document-step';
@@ -35,6 +36,7 @@ import { UnsupportedStep } from '../steps/unsupported-step';
 import { VerificationCaptureStep } from '../steps/verification-capture-step';
 import { useApplySessionTheme } from '../theme/session-theme';
 import { resolveFlowPosition, type FlowPosition } from './flow-position';
+import { locationAnswered, rememberLocationAnswered } from './location-answered';
 import { useScreenFocus } from './use-screen-focus';
 import { useSignalCollection } from './use-signal-collection';
 
@@ -70,6 +72,18 @@ function loadKey(state: LoadState): string {
   return state.status === 'error' ? `error:${String(state.attempt)}` : state.status;
 }
 
+/**
+ * 12L: the positions the location screen may come before: not an outcome, an expired or halted
+ * inquiry, or the consent itself.
+ */
+const LOCATION_NOT_BEFORE: ReadonlySet<FlowPosition['kind']> = new Set<FlowPosition['kind']>([
+  'consent',
+  'completion',
+  'failure',
+  'expired',
+  'halted',
+]);
+
 /** Identifies the screen, so a new step (or a new attempt) starts fresh and gets focus. */
 function screenKey(position: FlowPosition): string {
   switch (position.kind) {
@@ -104,6 +118,9 @@ export function FlowRenderer({ client: rawClient, inquiryId }: FlowRendererProps
   const [sandbox, setSandbox] = useState(false);
   // C148.2: the person stopped for now (a confirmed cancel button); the inquiry stays resumable.
   const [stopped, setStopped] = useState(false);
+  // 12L: the person left the location screen (shared, failed or skipped): it does not show again.
+  // A reload of the same inquiry in this tab does not ask again (wave 2).
+  const [locationDone, setLocationDone] = useState(() => locationAnswered(inquiryId));
   const { i18n } = useTranslation();
   const requested = use(RequestedLanguagesContext);
   const reportLanguages = use(FlowLanguagesContext);
@@ -200,12 +217,24 @@ export function FlowRenderer({ client: rawClient, inquiryId }: FlowRendererProps
   );
   // C94.3, C94.6 (Workflow 7A): the signal collection, from consent on, screen by screen.
   // The steps submit through this client, which first sends the open screen's signals (C90.5).
-  const stepClient = useSignalCollection(
+  const signalHandle = useSignalCollection(
     client,
     state.status === 'ready' ? state.session : null,
     position,
   );
+  const stepClient = signalHandle.client;
+  // 12L: the location screen, after consent, when the template opts in (`signals.location`).
+  const askLocation =
+    !locationDone &&
+    state.status === 'ready' &&
+    state.session.consent !== null &&
+    state.session.signals?.location === true &&
+    position !== null &&
+    !LOCATION_NOT_BEFORE.has(position.kind);
   let key = position === null ? loadKey(state) : screenKey(position);
+  if (askLocation) {
+    key = 'location';
+  }
   if (stopped) {
     key = 'stopped';
   }
@@ -248,6 +277,19 @@ export function FlowRenderer({ client: rawClient, inquiryId }: FlowRendererProps
           setState({ ...state, retrying: true });
           void refresh();
         }}
+      />
+    );
+  } else if (askLocation) {
+    content = (
+      <LocationStep
+        onDone={(result) => {
+          if (result !== null) {
+            signalHandle.sendLocation(result);
+          }
+          rememberLocationAnswered(inquiryId);
+          setLocationDone(true);
+        }}
+        onMotionPermission={signalHandle.motionPermission}
       />
     );
   } else {

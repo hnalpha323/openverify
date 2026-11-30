@@ -236,6 +236,14 @@
           "treatment": "honoured",
           "contract": "C94.6"
         },
+        "location": {
+          "treatment": "ignored",
+          "contract": "12L (ADR 0006 amendment 1)",
+          "reason": "web only for now: the Android SDK asks for no location permission, so it never sends a location member and skips the tier",
+          "addedAfterSpec2": true,
+          "appearanceOnly": false,
+          "appearanceReason": "12L added it within spec 2: on the web it adds the location screen after consent, so it changes what a person is asked; Android skips it, which is the same as a template without collect-location"
+        },
         "next-sequence": {
           "treatment": "honoured",
           "contract": "K7A-7"

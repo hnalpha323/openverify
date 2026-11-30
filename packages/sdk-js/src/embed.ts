@@ -1,6 +1,6 @@
 /**
  * C159.2, C159.4-C159.6: `OpenVerify.embed(...)` mounts the flow in an iframe with the fixed
- * sandbox tokens (`allow-scripts allow-same-origin allow-forms allow-popups`), the camera delegated,
+ * sandbox tokens (`allow-scripts allow-same-origin allow-forms allow-popups`), the camera, geolocation and the motion sensors delegated (12L),
  * no referrer and the credentials in the fragment; posts its `hello` to the flow origin when the
  * frame loads; and accepts a message only when `event.origin` is the flow origin and
  * `event.source` its own frame, of the protocol's exact shape. `onComplete` may never fire and its
@@ -81,7 +81,8 @@ export function embed(options: EmbedOptions): EmbedHandle {
 
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-  frame.setAttribute('allow', 'camera');
+  // 12L: the flow's location screen and motion aggregates need these delegated as well.
+  frame.setAttribute('allow', 'camera; geolocation; accelerometer; gyroscope');
   frame.setAttribute('referrerpolicy', 'no-referrer');
   frame.title = options.iframeTitle ?? 'Identity verification';
   const { style } = frame;

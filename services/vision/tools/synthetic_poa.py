@@ -38,7 +38,13 @@ from numpy.typing import NDArray
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from pypdf import PageObject, PdfReader, PdfWriter
 from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS
-from pypdf.generic import ArrayObject, DictionaryObject, NameObject, StreamObject
+from pypdf.generic import (
+    ArrayObject,
+    ByteStringObject,
+    DictionaryObject,
+    NameObject,
+    StreamObject,
+)
 
 RGB = tuple[int, int, int]
 
@@ -2201,9 +2207,17 @@ FIXTURE_OWNER_PASSWORD: Final = "utopia-owner"  # noqa: S105 - likewise
 
 
 def encrypt(original: bytes, *, user_password: str, owner_password: str) -> bytes:
-    """``original`` encrypted with RC4-128 (pypdf needs no crypto library for it)."""
+    """``original`` encrypted with RC4-128 (pypdf needs no crypto library for it).
+
+    The trailer ``/ID`` keeps the original's first half, which keys the encryption; pypdf 7
+    draws the second half at random (pypdf #4366), so it is derived from the original's bytes
+    instead, and the copy is reproducible."""
     writer = PdfWriter(clone_from=PdfReader(io.BytesIO(original)))
     writer.encrypt(user_password=user_password, owner_password=owner_password, algorithm="RC4-128")
+    file_id = writer._ID
+    if file_id is None:  # pragma: no cover - encrypt() always sets the identifier
+        raise RuntimeError("pypdf set no file identifier")
+    writer._ID = ArrayObject((file_id[0], ByteStringObject(hashlib.sha256(original).digest()[:16])))
     buffer = io.BytesIO()
     writer.write(buffer)
     return buffer.getvalue()

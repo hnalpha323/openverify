@@ -87,7 +87,7 @@ Versions are the ones `pnpm-lock.yaml`, `services/vision/uv.lock` and `android/g
 
 | Component | Version | License | Source | Usage | Status |
 |---|---|---|---|---|---|
-| TypeScript, pnpm, Turborepo | 6.0.3, 12.14.0, 2.11.9 | Apache-2.0, MIT, MIT | npm | Monorepo toolchain | verified 2026-10-20 |
+| TypeScript, pnpm, Turborepo | 6.0.3, 12.14.0, 2.11.11 | Apache-2.0, MIT, MIT | npm | Monorepo toolchain | verified 2026-10-20 |
 | Fastify, fastify-plugin, fastify-type-provider-zod, @fastify/swagger | 5.12.8, 6.0.1, 7.0.0, 9.9.5 | MIT | npm | `apps/api` HTTP server and OpenAPI | verified 2026-10-20; 5.12.8 and 9.9.5 on 2026-11-30 (Dependabot's minor-and-patch group) |
 | @fastify/cors, @fastify/multipart | 11.4.3, 10.1.9 | MIT | npm | `apps/api` flow CORS and uploads | verified 2026-10-20; 11.4.3 and 10.1.9 on 2026-11-30 (Dependabot's minor-and-patch group) |
 | @aws-sdk/client-s3 | 3.1169.0 | Apache-2.0 | npm | `apps/api` S3-compatible file storage | verified 2026-10-20; 3.1169.0 on 2026-11-30 (Dependabot's minor-and-patch group) |

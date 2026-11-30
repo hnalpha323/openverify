@@ -1,9 +1,11 @@
 # Dependabot's npm minor-and-patch group of 2026-11-30 (TDD evidence)
 
-Pull request #20 (`dependabot/npm_and_yarn/npm-minor-and-patch-af7cde9812`) bumps 40 npm
-dependencies. Its first CI run (46472136778) failed lint, format, node, unit-api 1-3,
-unit-dashboard 1, unit-db, integration and e2e. `origin/main` (with i18next 27, pull request #12)
-was merged into the branch first; it merged cleanly.
+Pull request #22 (`dependabot/npm_and_yarn/npm-minor-and-patch-3525adae1d`) bumps 41 npm
+dependencies on top of `main` with ioredis 6 (pull request #9). It supersedes #20
+(`...-af7cde9812`, 40 updates), which Dependabot closed; #22 adds i18next 27.1.3. The fixes were
+made on #20's branch and carried to #22 by cherry-pick. #20's CI run (46472136778) failed lint,
+format, node, unit-api 1-3, unit-dashboard 1, unit-db, integration and e2e; #22 carries the same
+bumps, so the same failures.
 
 ## RED: what CI reported, and the cause of each
 
@@ -90,6 +92,8 @@ $ pnpm format:check                                                 All matched 
 $ NODE_OPTIONS=--max-old-space-size=8192 pnpm turbo run lint --continue --concurrency=2
                                                                     19 of 20 green; api's four hits above, then
 $ (apps/api) pnpm exec eslint <the four files>                      rc 0
+$ (on #22, after the cherry-picks) NODE_OPTIONS=--max-old-space-size=8192 pnpm turbo run lint --force
+                                                                    Tasks: 20 successful, 20 total
 $ pnpm turbo run typecheck --continue --concurrency=3               Tasks: 20 successful, 20 total
 $ (each package) pnpm exec vitest run <the pin test> --coverage.enabled=false
   apps/api src/mail/dependencies.test.ts src/oidc-dependencies.test.ts   Tests  16 passed (16)
@@ -112,6 +116,6 @@ db `testing.test.ts` (`ENOENT ... scandir 'C:\C:\ovnpm\apps'`) and workflow-engi
 `code-runner/*` (`listen EACCES` on a Unix socket). The api suite, the integration suite
 (Testcontainers) and the e2e suites run in CI.
 
-`origin/main` was merged again after ioredis 6 (pull request #9): `THIRD_PARTY_LICENSES.md`'s
-BullMQ and ioredis row takes both bumps (6.7.6, 6.0.0) and `pnpm install` regenerated the
-lockfile from this branch's plus ioredis 6.0.0.
+On #22, `THIRD_PARTY_LICENSES.md`'s BullMQ and ioredis row takes both bumps (6.7.6, 6.0.0), the
+i18next row reads 27.1.3, and `pnpm install` regenerated the lockfile from #22's with the holds
+above (pglite 0.4.6, onnxruntime-web 1.30.0, cron-parser 5.10.4).

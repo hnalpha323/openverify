@@ -24,7 +24,11 @@
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import type { ListConfig, SignalConfig } from '@openverify/contracts';
+import {
+  DEFAULT_EMAIL_ADDRESS_CHECKS,
+  type ListConfig,
+  type SignalConfig,
+} from '@openverify/contracts';
 import type { OpenVerifyClient } from '@openverify/node';
 import {
   type Browser,
@@ -39,7 +43,9 @@ import { readStackInfo, type StackInfo } from '../src/stack-info.js';
 import { publishedCaseTemplate } from './support/cases.js';
 import { archiveBuilderDraft, builderDraft } from './support/ui-flow-builder.js';
 import { fakeCameraArgs, giveConsent, selfieAnnouncement, takeSelfie } from './support/flow.js';
+import { consentStep, publishV2, startV2Inquiry } from './support/flow-v2.js';
 import { presentAddress } from './support/network.js';
+import { typeConfig } from './support/phase5.js';
 import { databaseDraft, databaseTemplate, enterDatabaseRecord } from './support/ui-signals.js';
 import {
   accountFieldTemplate,
@@ -272,6 +278,43 @@ test.describe('the README screenshots', () => {
     ).toBeVisible();
     await shot(dark, 'flow-consent-dark');
     await darkContext.close();
+
+    // The consent screen in Arabic, on a template that enables it: the layout mirrors, right to left.
+    const arabicTemplate = await publishV2(
+      stack,
+      admin,
+      `Arabic ${run}`,
+      {
+        metadata: { specVersion: 2, id: `docs-arabic-${run}`, version: 1, name: 'Arabic' },
+        entry: 'consent',
+        steps: [
+          consentStep(),
+          { id: 'email', type: 'email_otp' },
+          { id: 'done', type: 'completion' },
+        ],
+        edges: [
+          { id: 'e1', from: 'consent', port: 'next', to: 'email' },
+          { id: 'e2', from: 'email', port: 'next', to: 'done' },
+        ],
+      },
+      {
+        'verification-config': { 'email-address': typeConfig(DEFAULT_EMAIL_ADDRESS_CHECKS) },
+        'enabled-locales': ['en', 'ar'],
+        'default-locale': 'en',
+      },
+    );
+    const arabicInquiry = await startV2Inquiry(
+      stack,
+      arabicTemplate.templateId,
+      `customer-${run}-ar`,
+    );
+    const arabicContext = await phoneContext(browser);
+    const arabic = await arabicContext.newPage();
+    await arabic.goto(`${arabicInquiry.flowUrl}&language=ar-EG`);
+    await expect(arabic.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(arabic.getByRole('heading', { level: 1 })).toBeVisible();
+    await shot(arabic, 'flow-consent-ar');
+    await arabicContext.close();
 
     // The location screen of a template that opts into `collect-location`, on a phone at a
     // fictional position, from a documentation address; the inquiry then completes through a

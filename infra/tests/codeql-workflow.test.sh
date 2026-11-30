@@ -232,15 +232,30 @@ for ref, version in sorted(set(uses)):
         check(f"{action}: the same commit and version ci.yml pins", (ref, version) in ci_pins, f"{ref} # {version}")
 check("github/codeql-action is GitHub's own action (C258.2 amended for C260.2): init and analyze only",
       {u.split("@")[0] for u, _ in uses if u.startswith("github/codeql-action")} == {"github/codeql-action/init", "github/codeql-action/analyze"})
+# The open-source readiness change (docs/tdd/open-source-readiness.tdd.md): scorecard.yml may use
+# github/codeql-action/upload-sarif, and nothing else of it, to send the OpenSSF Scorecard results to
+# code scanning, at the commit THIRD_PARTY_LICENSES.md records. Every other workflow and action stays
+# refused.
+SARIF_UPLOAD_ONLY = {".github/workflows/scorecard.yml"}
 others = []
+sarif_pins = []
 for path in sorted(glob.glob(os.path.join(repo_root, ".github", "workflows", "*.y*ml"))
                    + glob.glob(os.path.join(repo_root, ".github", "actions", "*", "action.y*ml"))):
     if os.path.abspath(path) == os.path.abspath(codeql_path):
         continue
+    rel = os.path.relpath(path, repo_root).replace(os.sep, "/")
     with open(path, encoding="utf-8") as fh:
-        if re.search(r"^\s*(?:-\s+)?uses:\s*github/codeql-action", fh.read(), re.M):
-            others.append(os.path.relpath(path, repo_root))
-check("no other workflow or action uses github/codeql-action", not others, str(others))
+        found = re.findall(r"^\s*(?:-\s+)?uses:\s*(github/codeql-action[^\s@]*)@(\S+)(?:\s+#\s*(\S+))?", fh.read(), re.M)
+    if not found:
+        continue
+    if rel in SARIF_UPLOAD_ONLY and {name for name, _, _ in found} == {"github/codeql-action/upload-sarif"}:
+        sarif_pins.extend((sha, version) for _, sha, version in found)
+        continue
+    others.append(rel)
+check("no other workflow or action uses github/codeql-action (scorecard.yml: upload-sarif only)", not others, str(others))
+check("scorecard.yml's upload-sarif: the commit and version THIRD_PARTY_LICENSES.md records",
+      codeql_row is not None and all(sha == codeql_row.group(2) and version == codeql_row.group(1) for sha, version in sarif_pins),
+      str(sarif_pins))
 checkouts = [s for job in jobs for s in steps(job) if uses_of(s).startswith("actions/checkout@")]
 check("every job checks out without persisting credentials",
       len(checkouts) == len(jobs) and all((s.get("with") or {}).get("persist-credentials") is False for s in checkouts))

@@ -207,7 +207,7 @@ expect_eq "vision runs with no-new-privileges" "1" "$(answer no-new-privs)"
 expect_eq "vision runs under a seccomp filter (Docker's default profile)" "2" "$(answer seccomp)"
 expect_eq "vision cannot write its root filesystem" "no" "$(answer root-writable)"
 expect_eq "vision can write /tmp" "yes" "$(answer tmp-writable)"
-expect_eq "the vision image carries pypdf 6.21.4" "6.21.4" "$(answer pypdf)"
+expect_eq "the vision image carries pypdf 7.1.0" "7.1.0" "$(answer pypdf)"
 expect_eq "the vision image carries pypdfium2 5.14.0" "5.14.0" "$(answer pypdfium2)"
 expect_eq "the vision image has no jbig2dec" "absent" "$(answer jbig2dec)"
 expect_eq "Docker reports the vision network internal" "true" \

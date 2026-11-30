@@ -6,15 +6,19 @@ in strict mode, Pillow), never with the writer's own account of what it wrote.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 import unicodedata
 import uuid
 from datetime import UTC, datetime
+from typing import cast
 
 import numpy as np
 import pytest
 from PIL import Image
+from pypdf import PdfReader
+from pypdf.generic import ArrayObject, ByteStringObject, TextStringObject
 
 from synthetic_poa import (
     LETTER,
@@ -27,6 +31,7 @@ from synthetic_poa import (
     Text,
     Xmp,
     deterministic_uuid,
+    encrypt,
     pdf_date,
     photo_region,
     photograph,
@@ -459,3 +464,21 @@ def test_lines_with_accents_keep_their_width_and_right_alignment() -> None:
 def unicodedata_base(letter: str) -> str:
     """The base letter of ``letter`` (``n`` for ``ñ``)."""
     return unicodedata.normalize("NFD", letter)[0]
+
+
+def test_an_encrypted_copy_is_byte_reproducible() -> None:
+    # pypdf 7 draws the trailer /ID's second half at random (pypdf #4366); the generator derives
+    # it from the original's bytes, so the protected bills stay reproducible (C65.1).
+    original, _ = write_pdf([BILL], meta())
+
+    first = encrypt(original, user_password="user", owner_password="owner")
+    again = encrypt(original, user_password="user", owner_password="owner")
+
+    assert first == again
+    assert _file_id(first) == [_file_id(original)[0], hashlib.sha256(original).digest()[:16]]
+
+
+def _file_id(data: bytes) -> list[bytes]:
+    halves = PdfReader(io.BytesIO(data)).trailer["/ID"]
+    assert isinstance(halves, ArrayObject)
+    return [cast(ByteStringObject | TextStringObject, half).original_bytes for half in halves]

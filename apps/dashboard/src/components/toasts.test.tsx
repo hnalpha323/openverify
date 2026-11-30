@@ -29,6 +29,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// jsdom 31 drives animation frames and its focus fixup (requested by any DOM or style change while
+// an element has focus) from one Node.js `setInterval`. Started under fake timers, that interval
+// is lost with them while jsdom still counts it as running, and no later requestAnimationFrame
+// callback in the file runs. The toasts time out with `setTimeout` alone, so only that is faked.
+function useFakeToastTimers() {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+}
+
 describe('toasts', () => {
   it('announces a success politely, in a named notifications region', async () => {
     renderWith({ tone: 'success', message: 'The inquiry was approved.' });
@@ -58,7 +66,7 @@ describe('toasts', () => {
   });
 
   it('goes away on its own after a few seconds, but not while the pointer rests on it', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    useFakeToastTimers();
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
     renderWith({ tone: 'success', message: 'Saved.' });
     await user.click(screen.getByRole('button', { name: 'Notify' }));
@@ -77,7 +85,7 @@ describe('toasts', () => {
   });
 
   it('keeps an error until it is dismissed: its reason may be shown nowhere else (Workflow 2D F011, WCAG 2.2.1)', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    useFakeToastTimers();
     const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTime(ms) });
     renderWith({ tone: 'error', message: 'A draft already exists.' });
     await user.click(screen.getByRole('button', { name: 'Notify' }));

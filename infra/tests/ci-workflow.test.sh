@@ -1094,7 +1094,10 @@ SCANNER_ACTIONS = ("aquasecurity/trivy-action", "aquasecurity/setup-trivy", "goo
 # own CodeQL action is allowed in .github/workflows/codeql.yml only, whose jobs run only on a public
 # repository; it stays refused in every other workflow and action. An action is matched by its
 # owner/repo, so a sub-action (github/codeql-action/init) is caught as the repository it comes from.
-SCANNER_ALLOWED_IN = {"github/codeql-action": {".github/workflows/codeql.yml"}}
+# The open-source readiness change (docs/tdd/open-source-readiness.tdd.md) adds scorecard.yml, whose
+# upload-sarif step sends the OpenSSF Scorecard results to code scanning; codeql-workflow.test.sh
+# holds it to upload-sarif alone, at the commit THIRD_PARTY_LICENSES.md records.
+SCANNER_ALLOWED_IN = {"github/codeql-action": {".github/workflows/codeql.yml", ".github/workflows/scorecard.yml"}}
 
 
 def scanner_violations(uses_by_file):

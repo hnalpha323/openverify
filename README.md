@@ -9,14 +9,18 @@
 
 Government ID checks · selfie liveness and face match · NFC passport chips · watchlist and PEP screening · fraud signals · workflows and case review. A web flow, an Android SDK and an operator console, all on your own servers.
 
+[![CI](https://github.com/hnalpha323/openverify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hnalpha323/openverify/actions/workflows/ci.yml?query=branch%3Amain)
+[![CodeQL](https://github.com/hnalpha323/openverify/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/hnalpha323/openverify/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/hnalpha323/openverify/badge)](https://scorecard.dev/viewer/?uri=github.com/hnalpha323/openverify)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1447e6)](LICENSE)
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)](#project-status)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?logo=typescript&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white)
 ![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-7f52ff?logo=kotlin&logoColor=white)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f)](CONTRIBUTING.md)
+[![Discussions](https://img.shields.io/github/discussions/hnalpha323/openverify?logo=github&label=discussions)](https://github.com/hnalpha323/openverify/discussions)
 
-[Quick start](#quick-start) · [Documentation](#documentation) · [Self-hosting](docs/self-hosting/README.md) · [API](docs/api/README.md) · [Android](docs/android/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Quick start](#quick-start) · [Documentation](docs/README.md) · [Self-hosting](docs/self-hosting/README.md) · [API](docs/api/README.md) · [Android](docs/android/README.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -97,7 +101,7 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 
 **Screening and reports**
 - 11 report types: sanctions watchlists (OFAC, EU, UK, UN), politically exposed persons from Wikidata, adverse media, business, crypto address, email, phone, address, IP address and your own lists
-- 19 signals: device, network and behaviour, with honest collection tiers
+- 32 signals: device, network, location, motion and behaviour, with honest collection tiers and location collected only when a template opts in
 
 **Decisions and operations**
 - Templates and a server-driven flow with branching, embedding and preview
@@ -114,7 +118,7 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 </tr>
 </table>
 
-The full list, with each check's inputs, defaults, maturity and what it does **not** detect, is the [check catalog](docs/checks/catalog.md) (89 checks, 11 report types, 19 signals).
+The full list, with each check's inputs, defaults, maturity and what it does **not** detect, is the [check catalog](docs/checks/catalog.md) (89 checks, 11 report types, 32 signals).
 
 ## How it works
 
@@ -207,12 +211,22 @@ The release checklist and its open items are in [`docs/release/`](docs/release/c
 | Compliance guide for operators | [`docs/compliance/`](docs/compliance/README.md) |
 | Architecture decision records | [`docs/adr/`](docs/adr) |
 | The plan and the build log | [`docs/PLAN.md`](docs/PLAN.md), [`docs/PROGRESS.md`](docs/PROGRESS.md), test-first evidence in [`docs/tdd/`](docs/tdd) |
+| The roadmap | [`ROADMAP.md`](ROADMAP.md) |
 
-## Contributing
+The [documentation index](docs/README.md) maps every guide.
 
-Contributions are welcome: bug reports, documentation, translations, checks and calibration data. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the test-first rule and the review process, and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Questions go to [GitHub Discussions](https://github.com/hnalpha323/openverify/discussions); see [SUPPORT.md](SUPPORT.md).
+## Community and contributing
 
-Please report security issues privately, as [SECURITY.md](SECURITY.md) describes, never in a public issue.
+Contributions are welcome: bug reports, documentation, translations, checks and calibration data. Good places to start:
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md)**: the development setup, the test-first rule and the review process.
+- **[Good first issues](https://github.com/hnalpha323/openverify/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** and **[help wanted](https://github.com/hnalpha323/openverify/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)**.
+- **[GitHub Discussions](https://github.com/hnalpha323/openverify/discussions)** for questions and ideas; [SUPPORT.md](SUPPORT.md) says where each kind of question goes.
+- **[ROADMAP.md](ROADMAP.md)** for where the project is going, and **[GOVERNANCE.md](GOVERNANCE.md)** for how decisions are made and who the [maintainers](MAINTAINERS.md) are.
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Please report security issues privately, as [SECURITY.md](SECURITY.md) describes, never in a public issue.
+
+If you use OpenVerify in research, please cite it ([CITATION.cff](CITATION.cff); GitHub's "Cite this repository" button gives the formatted reference).
 
 ## License
 

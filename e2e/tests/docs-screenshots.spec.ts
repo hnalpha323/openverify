@@ -118,7 +118,7 @@ async function hideListControls(page: Page, filterForm: string): Promise<void> {
  * A fictional device position a few kilometres from the sandbox network's "Example City"
  * (-30, -140: open ocean), so the console compares it with the session's documentation address.
  */
-const DEVICE_POSITION = { latitude: -30.0213, longitude: -140.0468, accuracy: 12 } as const;
+const DEVICE_POSITION = { latitude: -30.0213, longitude: -140.0468, accuracy: 35 } as const;
 /** A documentation address of 203.0.113.0/25, the sandbox range whose city is "Example City". */
 const SESSION_ADDRESS = '203.0.113.42';
 const NO_LIST_SCREENING: ListConfig = { screen: [], 'on-list-match': 'none' };
@@ -142,7 +142,11 @@ async function phoneContext(
     isMobile: true,
     hasTouch: true,
     colorScheme: dark ? 'dark' : 'light',
-    permissions: options.located === true ? ['camera', 'geolocation'] : ['camera'],
+    // The location screen asks for motion in the same tap (12L); headless Chromium has no sensors.
+    permissions:
+      options.located === true
+        ? ['camera', 'geolocation', 'accelerometer', 'gyroscope']
+        : ['camera'],
     ...(options.located === true ? { geolocation: DEVICE_POSITION } : {}),
     locale: 'en-US',
     // Only so the shot's own style (blur, no animation) applies; the stack's headers are unchanged.
@@ -325,8 +329,8 @@ test.describe('the README screenshots', () => {
     await scrollToTop(verifications);
     await shot(operator, 'dashboard-inquiry', BLUR_CONSOLE_PHOTOS);
 
-    // The location inquiry once its signals are computed: the session's device location, then the
-    // signals by layer (the GPS to IP distance among them).
+    // The location inquiry once its signals are computed: the device signals from its GPS
+    // precision on (the mock location check, the motion, the clock), in words with their tiers.
     await expect
       .poll(
         async () => {
@@ -337,14 +341,19 @@ test.describe('the README screenshots', () => {
       )
       .not.toBeNull();
     await operator.goto(`${stack.dashboardUrl}/inquiries/${locationInquiry.id}`);
-    const deviceLocation = operator
-      .getByRole('region', { name: 'Sessions', exact: true })
-      .getByRole('group', { name: 'Device location' });
-    await expect(deviceLocation).toBeVisible();
+    const signals = operator.getByRole('region', { name: 'Signals', exact: true });
+    const precision = signals
+      .getByRole('table', { name: 'Device signals' })
+      .getByRole('row')
+      .filter({ hasText: 'inquiry/gps_precision_meters' });
+    await expect(precision).toContainText('±35 m');
     await expect(
-      operator.getByRole('region', { name: 'Signals', exact: true }).getByRole('table').first(),
-    ).toBeVisible();
-    await scrollBelowTop(deviceLocation, 160);
+      signals
+        .getByRole('table', { name: 'Combined signals' })
+        .getByRole('row')
+        .filter({ hasText: 'inquiry/gps_ip_distance_km' }),
+    ).toContainText('km');
+    await scrollBelowTop(precision, 120);
     await shot(operator, 'dashboard-inquiry-signals');
 
     // A draft of the same template in the version editor: the Signal config document and its

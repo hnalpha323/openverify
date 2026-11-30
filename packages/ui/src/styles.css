@@ -15,43 +15,69 @@
  * palette names. `static` always emits them, so apps can use them with var() even when no utility
  * references them. Their contrast pairs are asserted by the contrast gate itself
  * (`packages/core/src/contrast/`, `BUILTIN_PALETTES`), the function the API runs on every theme save;
- * `line` is for decorative separators only, and form controls are outlined with `control`. How the
- * former oklch() values were converted is recorded in `docs/themes/README.md`.
+ * `line` is for decorative separators only, and form controls are outlined with `control`.
+ *
+ * The values are the "security printing" identity (2026-11-30): security paper in daylight, cool
+ * blue-grey paper and cobalt intaglio ink. `docs/themes/README.md` records them and why they changed.
  */
 @theme static {
-  --color-primary: #1447e6;
-  --color-primary-hover: #193cb8;
+  --color-primary: #3354cc;
+  --color-primary-hover: #24399a;
   --color-on-primary: #ffffff;
-  --color-danger: #c10007;
-  --color-danger-hover: #9f0712;
-  --color-surface: #ffffff;
-  --color-canvas: #f9fafb;
-  --color-ink: #101828;
-  --color-ink-muted: #4a5565;
-  --color-line: #d1d5dc;
-  --color-control: #6a7282;
+  --color-danger: #b0212d;
+  --color-danger-hover: #8c1a24;
+  --color-surface: #fbfcfe;
+  --color-canvas: #eef1f6;
+  --color-ink: #131a29;
+  --color-ink-muted: #47526a;
+  --color-line: #d3d9e4;
+  --color-control: #6b768d;
   --color-focus: #000000;
 }
 
 /*
- * The built-in dark palette (C160.4, review F13), for the flow only: the attribute is set by the
- * flow's theme application (`apps/flow/src/theme/`) when a session asks for dark with no theme set
- * of its own, and never by the console, which keeps its light look.
+ * The built-in dark palette (C160.4, review F13), for the flow only: the same document under a UV
+ * inspection lamp (deep navy paper, light cobalt ink). The attribute is set by the flow's theme
+ * application (`apps/flow/src/theme/`) when a session asks for dark with no theme set of its own, and
+ * never by the console, which keeps its light look.
  */
 :root[data-openverify-variant='dark'] {
   color-scheme: dark;
-  --color-primary: #3b8bff;
-  --color-primary-hover: #8ec5ff;
-  --color-on-primary: #030712;
-  --color-danger: #ff6467;
-  --color-danger-hover: #ffa2a2;
-  --color-surface: #101828;
-  --color-canvas: #030712;
-  --color-ink: #f9fafb;
-  --color-ink-muted: #99a1af;
-  --color-line: #364153;
-  --color-control: #6a7282;
+  --color-primary: #6a83ef;
+  --color-primary-hover: #93a7f6;
+  --color-on-primary: #0d121b;
+  --color-danger: #ff8f85;
+  --color-danger-hover: #ffb4ac;
+  --color-surface: #141b27;
+  --color-canvas: #0d121b;
+  --color-ink: #e4e9f2;
+  --color-ink-muted: #a6b0c3;
+  --color-line: #253043;
+  --color-control: #7884a0;
   --color-focus: #ffffff;
+}
+
+/*
+ * Decorative accents of the security-printing identity: guilloché line-work, the violet stamp ink and
+ * the camera's viewfinder stage (dark in both variants), with the light ink drawn on it. They are not
+ * colour tokens: a theme set never names them, the contrast gate never checks them, and nothing that
+ * carries meaning or text a person must read is drawn with them. When an operator's theme set is
+ * applied, the flow derives them from the operator's `primary` instead
+ * (`apps/flow/src/theme/apply.ts`), so a branded flow never shows OpenVerify's teal or violet.
+ */
+:root {
+  --ov-guilloche: #2b7774;
+  --ov-stamp: #5b3a9e;
+  --ov-stage: #0c1517;
+  --ov-stage-ink: #eaf2f0;
+}
+
+/* Under the UV lamp the line-work and the stamp fluoresce. */
+:root[data-openverify-variant='dark'] {
+  --ov-guilloche: #4fd1c1;
+  --ov-stamp: #c4a2ff;
+  --ov-stage: #0c1517;
+  --ov-stage-ink: #eaf2f0;
 }
 
 @layer base {
@@ -61,5 +87,10 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+    font-feature-settings: 'kern', 'calt';
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-primary) 24%, transparent);
   }
 }

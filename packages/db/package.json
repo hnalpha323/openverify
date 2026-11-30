@@ -31,7 +31,7 @@
     "db:check": "drizzle-kit check"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.16",
+    "@electric-sql/pglite": "0.4.6",
     "@openverify/config": "workspace:*",
     "@testcontainers/postgresql": "12.2.1",
     "@types/node": "catalog:",

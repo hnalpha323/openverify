@@ -329,8 +329,8 @@ test.describe('the README screenshots', () => {
     await scrollToTop(verifications);
     await shot(operator, 'dashboard-inquiry', BLUR_CONSOLE_PHOTOS);
 
-    // The location inquiry once its signals are computed: the device signals from its GPS
-    // precision on (the mock location check, the motion, the clock), in words with their tiers.
+    // The location inquiry once its signals are computed (the device's GPS precision among them):
+    // the combined signals, the GPS to IP distance with its tier and the DB-IP attribution.
     await expect
       .poll(
         async () => {
@@ -347,13 +347,11 @@ test.describe('the README screenshots', () => {
       .getByRole('row')
       .filter({ hasText: 'inquiry/gps_precision_meters' });
     await expect(precision).toContainText('±35 m');
+    const combined = signals.getByRole('table', { name: 'Combined signals' });
     await expect(
-      signals
-        .getByRole('table', { name: 'Combined signals' })
-        .getByRole('row')
-        .filter({ hasText: 'inquiry/gps_ip_distance_km' }),
+      combined.getByRole('row').filter({ hasText: 'inquiry/gps_ip_distance_km' }),
     ).toContainText('km');
-    await scrollBelowTop(precision, 120);
+    await scrollBelowTop(signals.getByRole('region', { name: 'Combined signals' }), 24);
     await shot(operator, 'dashboard-inquiry-signals');
 
     // A draft of the same template in the version editor: the Signal config document and its

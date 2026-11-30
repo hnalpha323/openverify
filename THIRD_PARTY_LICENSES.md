@@ -91,7 +91,7 @@ Versions are the ones `pnpm-lock.yaml`, `services/vision/uv.lock` and `android/g
 | Fastify, fastify-plugin, fastify-type-provider-zod, @fastify/swagger | 5.12.7, 6.0.1, 7.0.0, 9.9.2 | MIT | npm | `apps/api` HTTP server and OpenAPI | verified 2026-10-20 |
 | @fastify/cors, @fastify/multipart | 11.3.1, 10.1.3 | MIT | npm | `apps/api` flow CORS and uploads | verified 2026-10-20 |
 | @aws-sdk/client-s3 | 3.1150.0 | Apache-2.0 | npm | `apps/api` S3-compatible file storage | verified 2026-10-20 |
-| BullMQ, ioredis | 6.3.14 (§2.1.14), 5.11.1 | MIT | npm | `apps/api` queues and workers (Redis protocol). `msgpackr-extract`'s native build is denied (`allowBuilds`); msgpackr (MIT) falls back to JS | verified 2026-10-20 |
+| BullMQ, ioredis | 6.3.14 (§2.1.14), 6.0.0 | MIT | npm | `apps/api` queues and workers (Redis protocol). `msgpackr-extract`'s native build is denied (`allowBuilds`); msgpackr (MIT) falls back to JS | verified 2026-11-30 |
 | undici | 7.30.1 | MIT | npm | `apps/api` SSRF-guarded webhook sender | verified 2026-10-20 |
 | pino | 10.4.0 | MIT | npm | Worker logging with redaction | verified 2026-10-20 |
 | @node-rs/argon2 (+ `@node-rs/argon2-linux-x64-gnu` prebuilt) | 2.2.2 | MIT | npm | `apps/api` operator passwords (Argon2id). No install script | verified 2026-10-20 |

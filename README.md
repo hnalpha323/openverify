@@ -12,7 +12,7 @@ Government ID checks · selfie liveness and face match · NFC passport chips · 
 [![CI](https://github.com/hnalpha323/openverify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hnalpha323/openverify/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/hnalpha323/openverify/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/hnalpha323/openverify/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/hnalpha323/openverify/badge)](https://scorecard.dev/viewer/?uri=github.com/hnalpha323/openverify)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1447e6)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3354cc)](LICENSE)
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)](#project-status)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?logo=typescript&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white)
@@ -35,22 +35,32 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 
 ## Screenshots
 
-**The verification flow** (hosted on a phone; embedded and inline work the same way)
+<p align="center"><b>The verification flow</b>: hosted on a phone, embedded in your page or inline</p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/flow-consent.png" alt="The flow's consent screen" width="18%">
-  <img src="docs/assets/screenshots/flow-government-id.png" alt="Photographing the front of an ID" width="18%">
-  <img src="docs/assets/screenshots/flow-selfie.png" alt="The selfie step with its oval guide" width="18%">
-  <img src="docs/assets/screenshots/flow-location.png" alt="The optional location step, after the person shared their location" width="18%">
-  <img src="docs/assets/screenshots/flow-complete.png" alt="Verification submitted" width="18%">
+  <img src="docs/assets/screenshots/flow-consent.png" alt="The flow's consent screen: a specimen identity card above the consent text" width="19%">
+  <img src="docs/assets/screenshots/flow-government-id.png" alt="Photographing the front of an ID inside a dark viewfinder with a card frame" width="19%">
+  <img src="docs/assets/screenshots/flow-selfie.png" alt="The selfie step with its oval guide" width="19%">
+  <img src="docs/assets/screenshots/flow-location.png" alt="The optional location step, after the person shared their location" width="19%">
+  <img src="docs/assets/screenshots/flow-complete.png" alt="Verification submitted, with a dated stamp" width="19%">
 </p>
 
-**The operator console**
+<p align="center"><b>The Android SDK</b>, on a Pixel 9</p>
+
+<p align="center">
+  <img src="docs/assets/screenshots/android-consent.png" alt="The Android SDK's consent screen with the specimen card" width="19%">
+  <img src="docs/assets/screenshots/android-capture-id.png" alt="The Android SDK's guided ID capture" width="19%">
+  <img src="docs/assets/screenshots/android-selfie.png" alt="The Android SDK's guided selfie with an oval guide" width="19%">
+  <img src="docs/assets/screenshots/android-complete.png" alt="The Android SDK's completion screen with its stamp" width="19%">
+  <img src="docs/assets/screenshots/android-capture-id-dark.png" alt="The Android SDK's ID capture in dark mode" width="19%">
+</p>
+
+<p align="center"><b>The operator console</b></p>
 
 <table>
 <tr>
 <td width="50%"><img src="docs/assets/screenshots/dashboard-inquiries.png" alt="The inquiries list across every status"><br><sub>Inquiries in every status</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/dashboard-inquiry.png" alt="An inquiry's government ID and selfie verifications with their checks"><br><sub>An inquiry's verifications and checks</sub></td>
+<td width="50%"><img src="docs/assets/screenshots/dashboard-inquiry.png" alt="An inquiry's case file: key facts, a verdict stamp, verifications and checks"><br><sub>An inquiry's case file: verdict, verifications and checks</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/assets/screenshots/dashboard-workflow-editor.png" alt="The workflow editor with its outline and canvas"><br><sub>The workflow editor</sub></td>
@@ -63,22 +73,31 @@ Every component runs on infrastructure you control: the API, the worker, the mac
 </table>
 
 <details>
-<summary>More: cases, the flow builder, dark mode and the Android SDK</summary>
+<summary>More: cases, the flow builder, dark mode, Arabic and the Android demo app</summary>
 
 <p align="center">
   <img src="docs/assets/screenshots/dashboard-cases.png" alt="The cases list with bulk actions" width="49%">
   <img src="docs/assets/screenshots/dashboard-flow-builder.png" alt="The flow builder with its outline, canvas and diff against the published version" width="49%">
 </p>
 <p align="center">
-  <img src="docs/assets/screenshots/flow-consent-dark.png" alt="The consent screen in dark mode" width="22%">
-  <img src="docs/assets/screenshots/android-consent.png" alt="The Android SDK's consent screen" width="22%">
-  <img src="docs/assets/screenshots/android-capture-id.png" alt="The Android SDK's guided ID capture" width="22%">
-  <img src="docs/assets/screenshots/android-selfie.png" alt="The Android SDK's guided selfie" width="22%">
+  <img src="docs/assets/screenshots/flow-consent-dark.png" alt="The consent screen in dark mode" width="24%">
+  <img src="docs/assets/screenshots/flow-consent-ar.png" alt="The consent screen in Arabic, mirrored right to left" width="24%">
+  <img src="docs/assets/screenshots/android-demo-app.png" alt="The Android demo app's start screen in dark mode" width="24%">
 </p>
 
 </details>
 
-<sub>All screenshots come from the end-to-end stack's synthetic data; photos of faces are blurred.</sub>
+<sub>The web and console screenshots come from the end-to-end stack's synthetic data, with photos of faces blurred; the Android ones from a Pixel 9 against a local sandbox, with no real document or face in frame.</sub>
+
+## Design
+
+OpenVerify's look borrows from security printing, because every screen is a page of an identity document. In daylight it is cool security paper with cobalt ink; in dark mode it is the same page under an inspection lamp. Guilloché line-work, a specimen card, machine-readable microtext and a dated stamp on completion are decoration only: they are hidden from screen readers, never carry meaning, and switch off their one motion when a person asks for reduced motion.
+
+- **Yours to brand.** The twelve colour tokens, the corner radius and the logo come from the operator's theme. With a theme applied, the decorations follow its primary colour, so a branded flow never shows OpenVerify's accents.
+- **Built for everyone.** WCAG 2.2 AA contrast is checked by a gate on every token pair. There are visible focus rings and 44 px touch targets, and five languages ship, Arabic right to left.
+- **Strict by default.** No web fonts, no inline styles, a strict Content Security Policy, and the same palette on the web and in the Android SDK, held together by a shared contract fixture.
+
+See the [themes guide](docs/themes/README.md) for the tokens and how to brand the flow.
 
 ## Features
 

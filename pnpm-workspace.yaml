@@ -54,7 +54,7 @@ catalog:
   # The collector's in-test size budget (C94.1, F19): esbuild's JS API bundles the browser entry
   # inside the test (its build script stays denied); jsdom runs the collector's DOM tests.
   esbuild: 0.28.2
-  jsdom: 29.1.1
+  jsdom: 31.0.1
   # Phase 7 (Workflow 7B Stage 1a): exact pins, each at least 14 days old when adopted, all MIT.
   # The list importers' parser (C100.2): apps/api.
   csv-parse: 7.0.3

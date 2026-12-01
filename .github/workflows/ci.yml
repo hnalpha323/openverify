@@ -638,17 +638,37 @@ jobs:
       - name: Verify the Gradle wrapper JAR against services.gradle.org
         run: |
           version=$(sed -n 's#^distributionUrl=.*/gradle-\(.*\)-\(bin\|all\)\.zip$#\1#p' gradle/wrapper/gradle-wrapper.properties)
-          expected=$(curl -fsSL --proto '=https' "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")
+          expected=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")
           echo "${expected}  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-          cache-dependency-path: |
-            android/**/*.gradle*
-            android/**/gradle-wrapper.properties
-            android/gradle/libs.versions.toml
+      # Dependency downloads (docs/tdd/android-ci-download-resilience.tdd.md). setup-java's `cache: gradle`
+      # saved only on an exact-key miss, so the cache kept what the first run on a key fetched and every
+      # later run fetched the rest from Maven Central, where a 429 failed the job. The cache is restored
+      # from the newest entry with the same build files (or any entry), saved again on main whenever
+      # the set of downloaded files changed, and holds Robolectric's runtime jars (~/.m2) too.
+      - name: Restore the Gradle and Robolectric dependency cache
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}-${{ github.run_id }}
+          restore-keys: |
+            gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}-
+            gradle-deps-${{ runner.os }}-
+      # Gradle retries a 429, a 5xx or a timeout 3 times, 1 s then 2 s apart: too short for Maven
+      # Central's rate limit. 7 attempts from 2 s wait up to 126 s in all.
+      - name: Retry dependency downloads longer, and list the cached files
+        id: gradle-before
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' 'systemProp.org.gradle.internal.network.retry.max.attempts=7' 'systemProp.org.gradle.internal.network.retry.initial.backOff=2000' >> ~/.gradle/gradle.properties
+          echo "files=$(find ~/.gradle/caches/modules-2/files-2.1 ~/.m2/repository -type f 2>/dev/null | sort | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       # openverify-sdk is a Kotlin Multiplatform library (docs/plans/kmp-migration.plan.md K8). Its
       # `assemble` cross-compiles the iOS klibs with the Kotlin/Native toolchain, about 820 MB that
@@ -821,6 +841,23 @@ jobs:
         run: ./gradlew -PopenverifyDemoArtifacts=sdk,face :demo-app:testDebugUnitTest --stacktrace
       - name: The sdk,nfc,face merged manifest against its allowlist
         run: ./gradlew -PopenverifyDemoArtifacts=sdk,nfc,face :demo-app:testDebugUnitTest --stacktrace
+      # Saved from main only (pull requests read main's entries), also after a failed step, so what a
+      # failed run downloaded is not fetched again; skipped when no dependency file was added or removed.
+      - name: List the dependency files after the build
+        id: gradle-after
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          echo "files=$(find ~/.gradle/caches/modules-2/files-2.1 ~/.m2/repository -type f 2>/dev/null | sort | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          ./gradlew --stop || true
+      - name: Save the Gradle and Robolectric dependency cache
+        if: ${{ !cancelled() && steps.gradle-after.outputs.files != '' && steps.gradle-after.outputs.files != steps.gradle-before.outputs.files }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - name: Upload test and coverage reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -875,11 +912,28 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-          cache-dependency-path: |
-            android/**/*.gradle*
-            android/**/gradle-wrapper.properties
-            android/gradle/libs.versions.toml
+      # The android job's dependency cache and download retries (docs/tdd/android-ci-download-resilience.tdd.md),
+      # under this job's own key so the two jobs of one run never save the same entry.
+      - name: Restore the Gradle and Robolectric dependency cache
+        id: gradle-cache
+        if: steps.detect.outputs.present == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}-${{ github.run_id }}-device
+          restore-keys: |
+            gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}-
+            gradle-deps-${{ runner.os }}-
+      - name: Retry dependency downloads longer, and list the cached files
+        id: gradle-before
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' 'systemProp.org.gradle.internal.network.retry.max.attempts=7' 'systemProp.org.gradle.internal.network.retry.initial.backOff=2000' >> ~/.gradle/gradle.properties
+          echo "files=$(find ~/.gradle/caches/modules-2/files-2.1 ~/.m2/repository -type f 2>/dev/null | sort | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         if: steps.detect.outputs.present == 'true'
       # C205.3 (Workflow 10E): openverify-face's device-test APK holds the YuNet model and one
@@ -930,6 +984,22 @@ jobs:
             android/**/build/outputs/androidTest-results/
           if-no-files-found: warn
           retention-days: 14
+      - name: List the dependency files after the build
+        id: gradle-after
+        if: ${{ !cancelled() && steps.detect.outputs.present == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        working-directory: android
+        run: |
+          echo "files=$(find ~/.gradle/caches/modules-2/files-2.1 ~/.m2/repository -type f 2>/dev/null | sort | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          ./gradlew --stop || true
+      - name: Save the Gradle and Robolectric dependency cache
+        if: ${{ !cancelled() && steps.gradle-after.outputs.files != '' && steps.gradle-after.outputs.files != steps.gradle-before.outputs.files }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   e2e:
     name: e2e (mocked flow suite; full stack in Chromium with the API and dashboard UI specs)

@@ -509,6 +509,63 @@ android_runs = [str(s.get("run", "")) for s in android_steps]
 gradle_at = next((i for i, text in enumerate(android_runs) if android_gradle in text), None)
 check(f"android: runs {android_gradle} (KMP host tests, the iOS klibs, lint)", gradle_at is not None)
 
+# Dependency downloads (docs/tdd/android-ci-download-resilience.tdd.md): setup-java's `cache: gradle`
+# never saved again after its first run on a key, so every run fetched the rest from Maven Central and
+# a 429 failed the job. Each Android job restores from the newest entry (restore-keys), retries a
+# download 7 times from 2 s, and saves again from main when its dependency files changed.
+GRADLE_PATHS = ("~/.gradle/caches", "~/.gradle/wrapper", "~/.m2/repository")
+primary_keys = {}
+for job_name in ("android", "android-instrumented"):
+    job = jobs.get(job_name, {})
+    job_steps = steps(job)
+    java_cfg = [(s.get("with") or {}) for s in uses(job, "actions/setup-java@")]
+    check(f"{job_name}: setup-java does not cache Gradle (the job's own restore and save do)",
+          bool(java_cfg) and all("cache" not in cfg for cfg in java_cfg), str(java_cfg))
+    restore = uses(job, "actions/cache/restore@")
+    restore_with = (restore[0].get("with") or {}) if restore else {}
+    check(f"{job_name}: restores ~/.gradle/caches, ~/.gradle/wrapper and ~/.m2/repository",
+          len(restore) == 1 and all(p in str(restore_with.get("path", "")).split() for p in GRADLE_PATHS), str(restore_with))
+    restore_keys = [line.strip() for line in str(restore_with.get("restore-keys", "")).splitlines() if line.strip()]
+    key = str(restore_with.get("key", ""))
+    check(f"{job_name}: the restore falls back to the newest entry for the same build files, then any",
+          len(restore_keys) == 2 and "hashFiles(" in restore_keys[0] and restore_keys[0].endswith("-")
+          and key.startswith(restore_keys[0]) and key.startswith(restore_keys[1]) and "github.run_id" in key,
+          str(restore_keys))
+    primary_keys[job_name] = key
+    retry = [s for s in job_steps if "retry.max.attempts" in str(s.get("run", ""))]
+    retry_run = str(retry[0].get("run", "")) if retry else ""
+    check(f"{job_name}: Gradle retries a download 7 times from 2 s",
+          "systemProp.org.gradle.internal.network.retry.max.attempts=7" in retry_run
+          and "systemProp.org.gradle.internal.network.retry.initial.backOff=2000" in retry_run
+          and "~/.gradle/gradle.properties" in retry_run, retry_run)
+    if retry:
+        with tempfile.TemporaryDirectory(dir=scratch_root) as tmp:
+            rc, out, outs = run_step(f'export HOME="{tmp}"\n' + retry_run, tmp, os.path.join(tmp, "github-output"))
+            written = open(os.path.join(tmp, ".gradle", "gradle.properties"), encoding="utf-8").read() if rc == 0 else ""
+        check(f"{job_name}: the retry step writes both properties and lists the cached files on an empty home",
+              rc == 0 and "retry.max.attempts=7" in written and "initial.backOff=2000" in written
+              and re.fullmatch(r"[0-9a-f]{64}", outs.get("files", "")) is not None, out)
+    first_gradle = next((i for i, s in enumerate(job_steps) if "./gradlew" in str(s.get("run", "")) + str((s.get("with") or {}).get("script", ""))), None)
+    restore_at = next((i for i, s in enumerate(job_steps) if restore and s is restore[0]), None)
+    retry_at = next((i for i, s in enumerate(job_steps) if retry and s is retry[0]), None)
+    check(f"{job_name}: the restore and the retry settings come before the first Gradle call",
+          None not in (restore_at, retry_at, first_gradle) and restore_at < retry_at < first_gradle)
+    save = uses(job, "actions/cache/save@")
+    save_with = (save[0].get("with") or {}) if save else {}
+    after = [s for s in job_steps if s.get("id") == "gradle-after"]
+    after_if = str(after[0].get("if", "")) if after else ""
+    check(f"{job_name}: saves the same paths under the restore's primary key",
+          len(save) == 1 and str(save_with.get("path", "")).split() == str(restore_with.get("path", "")).split()
+          and re.fullmatch(rf"\$\{{\{{\s*steps\.{re.escape(str(restore[0].get('id', '')) if restore else '-')}\.outputs\.cache-primary-key\s*\}}\}}",
+                           str(save_with.get("key", "")).strip()) is not None, str(save_with))
+    check(f"{job_name}: saves only from a push to main, also after a failed step, and only when the files changed",
+          "!cancelled()" in after_if and "github.event_name == 'push'" in after_if and "refs/heads/main" in after_if
+          and bool(save) and "!cancelled()" in str(save[0].get("if", ""))
+          and "steps.gradle-after.outputs.files != steps.gradle-before.outputs.files" in str(save[0].get("if", "")),
+          after_if)
+check("android and android-instrumented save under different keys",
+      len(set(primary_keys.values())) == 2 and all(primary_keys.values()), str(primary_keys))
+
 # The Kotlin/Native toolchain (about 820 MB in ~/.konan) is cached, keyed on the Kotlin version.
 konan = [s for s in uses(android, "actions/cache@") if "~/.konan" in str((s.get("with") or {}).get("path", ""))]
 check("android: caches the Kotlin/Native toolchain (~/.konan) with actions/cache", len(konan) == 1)

@@ -60,26 +60,53 @@ internal class BarcodeSideCostTest {
         assertTrue(barcode.ratio < INTERVAL_BUDGET, "a barcode side's frame takes ${barcode.ratio} times the reference workload, over the budget of $INTERVAL_BUDGET")
     }
 
+    /**
+     * The two copies are measured against each other, not each against [CpuCost.reference] in its
+     * own run: both take about a millisecond, 1.2 to 1.5 times apart, and two medians taken seconds
+     * apart on a shared runner could swap (main CI, 2026-12-01). Each sample is a pair, the frame
+     * and the crop back to back on one thread, in alternating order, so a change in the host's load
+     * moves both halves; the figure is the median of the pairs' ratios (rule 6, as [CpuCost]).
+     */
     @Test
     fun `the copy of the barcode frame is cheaper than the copy of a full-resolution guide crop`() {
-        fun copy(width: Int, height: Int): CpuCost.Relative {
+        assertTrue(CpuCost.supported)
+        fun copier(width: Int, height: Int): () -> Unit {
             val rowStride = width * AnalysisFrame.BYTES_PER_PIXEL + 64
             val plane = ByteBuffer.allocateDirect(rowStride * height)
             val into = ByteArray(width * height * AnalysisFrame.BYTES_PER_PIXEL)
-            return CpuCost.relative(RUNS) { assertTrue(RgbaFrames.copy(plane, rowStride, AnalysisFrame.BYTES_PER_PIXEL, width, height, into)) }
+            return { assertTrue(RgbaFrames.copy(plane, rowStride, AnalysisFrame.BYTES_PER_PIXEL, width, height, into)) }
         }
         val cropWidth = (LARGEST_WIDTH * DocumentGuide.GUIDE_SHARE).toInt()
         val cropHeight = (cropWidth / DocumentGuide.CARD_ASPECT).toInt()
+        val frame = copier(AnalysisTarget.BARCODE.longSidePx, AnalysisTarget.BARCODE.shortSidePx)
+        val crop = copier(cropWidth, cropHeight)
 
-        val frame = copy(AnalysisTarget.BARCODE.longSidePx, AnalysisTarget.BARCODE.shortSidePx)
-        val crop = copy(cropWidth, cropHeight)
+        repeat(COPY_WARM_UPS) {
+            frame()
+            crop()
+        }
+        val pairs = List(COPY_RUNS) { run ->
+            if (run % 2 == 0) {
+                val frameMillis = CpuCost.millis(frame)
+                frameMillis to CpuCost.millis(crop)
+            } else {
+                val cropMillis = CpuCost.millis(crop)
+                CpuCost.millis(frame) to cropMillis
+            }
+        }
+        val (frameMillis, cropMillis) = pairs.sortedBy { (frameMs, cropMs) -> frameMs / cropMs }[COPY_RUNS / 2]
+        val ratio = frameMillis / cropMillis
 
-        println("copy CPU ms (median of $RUNS): frame 1280x960 ${"%.3f".format(frame.millis)}; guide crop ${cropWidth}x$cropHeight of 1856x1392 ${"%.3f".format(crop.millis)}; as multiples of the reference ${"%.4f".format(frame.ratio)} and ${"%.4f".format(crop.ratio)}")
-        assertTrue(frame.ratio < crop.ratio, "the 1,280 px frame (${frame.ratio} times the reference) against the crop (${crop.ratio})")
+        println("copy CPU ms (median pair of $COPY_RUNS): frame 1280x960 ${"%.3f".format(frameMillis)}; guide crop ${cropWidth}x$cropHeight of 1856x1392 ${"%.3f".format(cropMillis)}; the frame at ${"%.2f".format(ratio)} times the crop")
+        assertTrue(ratio < 1.0, "the 1,280 px frame's copy took $ratio times the crop's")
     }
 
     private companion object {
         const val RUNS = 11
+
+        /** The copies are cheap, so their comparison takes more samples than the analysis. */
+        const val COPY_RUNS = 31
+        const val COPY_WARM_UPS = 5
 
         /**
          * Half the 125 ms between two sampled frames (8 Hz), in units of [CpuCost.reference]: 62.5 ms

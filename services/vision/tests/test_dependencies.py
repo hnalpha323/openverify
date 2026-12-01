@@ -68,11 +68,14 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 NOTICE = Path(__file__).resolve().parents[1] / "NOTICE"
 THIRD_PARTY_LICENSES = REPO_ROOT / "THIRD_PARTY_LICENSES.md"
 
-PDF_PINS = {"pypdfium2": "5.14.0", "pypdf": "7.1.0"}
+PDF_PINS = {"pypdfium2": "5.15.2", "pypdf": "7.1.0"}
 """C60.3: the researched pins (decision 30: a fixed build is adopted once it is 14 days old)."""
 
-PDFIUM_BUILD = 8076
-"""The PDFium build pypdfium2 5.14.0 bundles (pdfium-binaries chromium/8076, 156.0.8076.0)."""
+PDFIUM_BUILD = 8149
+"""The PDFium build pypdfium2 5.15.2 bundles (its own build of chromium/8149, 159.0.8149.0)."""
+
+PDFIUM_ORIGIN = "sourcebuild-toolchained"
+"""pypdfium2's own source build since 5.15 (pdfium-binaries before), as ``version.json`` says."""
 
 BANNED_PDF_PACKAGES = frozenset(
     {
@@ -124,11 +127,27 @@ def test_the_installed_pdfium_is_the_build_the_cve_record_names() -> None:
     assert spec is not None
     assert spec.origin is not None
     version = json.loads((Path(spec.origin).parent / "version.json").read_text(encoding="utf-8"))
-    assert (version["major"], version["build"]) == (156, PDFIUM_BUILD)
+    assert (version["major"], version["build"], version["origin"]) == (
+        159,
+        PDFIUM_BUILD,
+        PDFIUM_ORIGIN,
+    )
+    # No V8 and no XFA: the record's JavaScript and XFA fixes concern code this build leaves out.
+    assert version["flags"] == []
     record = THIRD_PARTY_LICENSES.read_text(encoding="utf-8")
     assert "CVE-2026-113022" in record
     assert f"PDFium build {PDFIUM_BUILD}" in record
-    for needle in ("CVE-2026-110155", "CVE-2026-118345", "chromium/8125"):
+    for needle in (
+        "CVE-2026-110155",
+        "CVE-2026-118345",
+        "chromium/8125",
+        f"chromium/{PDFIUM_BUILD}",
+        # Published after the record's 2026-10-30 check, matched the same way on 2026-12-01.
+        "CVE-2026-121113",
+        "CVE-2026-121166",
+        "CVE-2026-121179",
+        "CVE-2026-130976",
+    ):
         assert needle in record, needle
 
 
@@ -151,6 +170,17 @@ def test_the_notice_carries_the_credits_the_bundled_licences_ask_for() -> None:
         "AFM",
         f"pypdfium2 {PDF_PINS['pypdfium2']}",
         f"pypdf {PDF_PINS['pypdf']}",
+        f"PDFium build {PDFIUM_BUILD}",
+        PDFIUM_ORIGIN,
+        # Build 8149's additions, accepted by the owner on 2026-12-01. HarfBuzz's "Old MIT" and
+        # libtiff's licence ask for their copyright notices with every copy; dragonbox is under
+        # Boost-1.0 or Apache-2.0 WITH LLVM-exception.
+        'HarfBuzz (the "Old MIT" licence',
+        "Google, Inc.",
+        "Sam Leffler",
+        "Silicon Graphics, Inc.",
+        "dragonbox",
+        "Boost Software License",
     ):
         assert needle in notice, needle
 
@@ -169,6 +199,11 @@ def test_third_party_licenses_lists_the_pdf_libraries_and_their_bundled_licences
         "LLVM-exception",
         "Adobe",
         "PyMuPDF",
+        # PDFium 8149's licences rule 4 does not name, bolded and tied to the owner's acceptance.
+        "**MIT-Modern-Variant**",
+        "**libtiff**",
+        "**BSL-1.0**",
+        "the owner's decision of 2026-12-01",
     ):
         assert needle in record, needle
 

@@ -744,7 +744,7 @@ Each item states the default the build uses until the owner decides, so none blo
 
 **Licences and versions**
 30. **Security releases of hostile-input parsers** (`pypdf`, `pypdfium2`, `pillow`): an exception to the 14-day rule with a 3-day cooling period and a hash-pinned lock. Until decided: the researched pins run inside the sandboxed child, PDFium 8076's CVE-2026-113022 status is recorded, and a fixed build is adopted the day it is 14 days old. Default: wait, isolated.
-31. **Permissive licences rule 4 does not name** (FTL with its credit line, Unicode-3.0, IJG, Zlib, libpng-2.0, AGG, the LLVM exception, the Adobe AFM notice). Default: adopted with rows; if refused, documents accept images only.
+31. **Permissive licences rule 4 does not name** (FTL with its credit line, Unicode-3.0, IJG, Zlib, libpng-2.0, AGG, the LLVM exception, the Adobe AFM notice). Default: adopted with rows; if refused, documents accept images only. *Note (2026-12-01, the owner's decision):* the owner accepted the licences PDFium build 8149 (pypdfium2 5.15.2) adds to its `BUILD_LICENSES`, HarfBuzz's "Old MIT" (SPDX MIT-Modern-Variant), libtiff's licence and dragonbox's BSL-1.0 (or Apache-2.0 WITH LLVM-exception), on the same terms as decision 31: rows in `THIRD_PARTY_LICENSES.md` and notices in `services/vision/NOTICE`. pypdfium2 5.15.2 is adopted under decision 30 the same day (`docs/tdd/pypdfium2-5-15-2.tdd.md`).
 32. **Nickname source** our own from Wikidata (CC0); libaddressinput CC-BY 4.0 attributed; USPS Pub 28 not copied. Default: as stated.
 
 **NFC**

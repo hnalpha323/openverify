@@ -588,7 +588,7 @@ def build_document_fixtures() -> dict[str, dict[str, Any]]:
     pdf_document = {
         "model_versions": {
             **_DOCUMENT_VERSIONS,
-            "pdf_renderer": "pdfium-156.0.8076.0",
+            "pdf_renderer": "pdfium-159.0.8149.0@sourcebuild-toolchained",
             "pdf_parser": "pypdf-7.1.0",
         },
         "source": "pdf",

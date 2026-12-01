@@ -100,12 +100,15 @@ models/manifest.json and THIRD_PARTY_LICENSES.md at the root of the repository.
 Runtime libraries with notice requirements (Phase 5, Workflow 5B)
 ----------------------------------------------------------------
 
-The service parses and renders PDF documents with pypdfium2 5.14.0 (Apache-2.0 or
-BSD-3-Clause), which bundles a build of PDFium (BSD-3-Clause and Apache-2.0; PDFium build
-8076, 156.0.8076.0, from pdfium-binaries, MIT, Copyright 2014-2025 Benoit Blanchon), and reads
-PDF metadata with pypdf 7.1.0 (BSD-3-Clause). Both are used unmodified, and each wheel carries
-its licence files in its dist-info directory. These notices are given because the components
-compiled into PDFium, or shipped inside pypdf, ask for them:
+The service parses and renders PDF documents with pypdfium2 5.15.2 (Apache-2.0 or
+BSD-3-Clause), which bundles a build of PDFium (BSD-3-Clause and Apache-2.0;
+PDFium build 8149, 159.0.8149.0, compiled from source by pypdfium2 itself, origin
+sourcebuild-toolchained, without V8 or XFA), and reads PDF metadata with pypdf 7.1.0
+(BSD-3-Clause). Both are used unmodified, and each wheel carries its licence files in its
+dist-info directory; pypdfium2's BUILD_LICENSES also carries the MIT licence of
+pdfium-binaries (Copyright 2014-2026 Benoit Blanchon), which built the PDFium of pypdfium2
+5.14.0. These notices are given because the components compiled into PDFium, or shipped
+inside pypdf, ask for them:
 
     FreeType (The FreeType Project LICENSE, FTL)
         Portions of this software are copyright (c) 2026
@@ -116,16 +119,32 @@ compiled into PDFium, or shipped inside pypdf, ask for them:
         This software is based in part on the work of the Independent JPEG Group.
 
     ICU (UNICODE LICENSE V3)
-        Copyright (c) 2016-2025 Unicode, Inc. Distributed under the
+        Copyright (c) 2016-2023 Unicode, Inc. Distributed under the
         UNICODE LICENSE V3, whose copyright and permission notice is in the wheel's
         BUILD_LICENSES/icu.txt.
 
     Anti-Grain Geometry 2.3 (its one-paragraph permissive notice)
         Copyright (C) 2002-2005 Maxim Shemanarev (http://www.antigrain.com).
 
+    HarfBuzz (the "Old MIT" licence, SPDX MIT-Modern-Variant)
+        Copyright (c) 2010-2022 Google, Inc., and the other copyright holders listed in the
+        wheel's BUILD_LICENSES/harfbuzz.txt, which carries the full copyright notice and the
+        licence's two paragraphs (its limitation of liability and its disclaimer of warranty).
+
+    libtiff (the libtiff licence)
+        Copyright (c) 1988-1997 Sam Leffler
+        Copyright (c) 1991-1997 Silicon Graphics, Inc.
+        The permission notice is in the wheel's BUILD_LICENSES/libtiff.txt. OpenVerify does not
+        use the names of Sam Leffler or Silicon Graphics in any advertising or publicity.
+
+    dragonbox (Boost Software License 1.0, or Apache License v2.0 with LLVM Exceptions)
+        Both licence texts are in the wheel's BUILD_LICENSES directory (dragonbox-Boost.txt and
+        dragonbox-Apache2-LLVM.txt).
+
     libpng (PNG Reference Library License version 2), zlib 1.3.2.1 (the zlib licence),
     llvm-libc (Apache License v2.0 with LLVM Exceptions), OpenJPEG (BSD-2-Clause),
-    Little CMS (MIT), abseil (Apache-2.0), fast_float (MIT) and simdutf (MIT)
+    Little CMS (MIT), abseil (Apache-2.0), highway (Apache-2.0), brotli (MIT), libyuv
+    (BSD-3-Clause), fast_float (MIT) and simdutf (MIT)
         Each licence text is in the wheel's BUILD_LICENSES directory.
 
     Adobe Core-14 font metrics in pypdf (pypdf/_codecs/core_font_metrics.py)

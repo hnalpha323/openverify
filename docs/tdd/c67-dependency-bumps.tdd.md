@@ -7,7 +7,7 @@ Each item is applied between Workflows, once its date has passed. A version is n
 | PDFium CVE record | done 2026-10-31 |
 | nodemailer 10.0.15 to 10.1.6 | done 2026-11-01 (10.1.7 was not yet 14 days old in the gap) |
 | pypdf 6.19.0 to 6.21.2 | from 2026-11-04T16:45Z, in the first gap after that (6.21.4 from 2026-11-11T17:01Z) |
-| pypdfium2 past PDFium 8125 | no qualifying release yet. It also needs the owner's answer on HarfBuzz's "Old MIT" licence |
+| pypdfium2 past PDFium 8125 | done 2026-12-01: 5.15.2 (PDFium build 8149), once the owner accepted HarfBuzz's "Old MIT", libtiff and dragonbox (`docs/tdd/pypdfium2-5-15-2.tdd.md`) |
 
 ## 2026-10-31: the PDFium CVE record
 

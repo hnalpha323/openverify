@@ -77,7 +77,7 @@ PDFium and OpenJPEG are large C and C++ parsers of untrusted input, so vision ne
 - **Static, in CI** (the `infra` job, on every push and pull request). It reads the compose configuration and the Dockerfile. It checks that vision sits alone on the internal network and runs as 10001 on a read-only root, with every capability dropped, no new privileges and Docker's default seccomp profile. It also checks for no published port, a memory limit and no `jbig2dec`.
 - **Live, on a developer machine only.** It builds the image and needs the model weights, so it is run by hand before a release:
   - From inside the vision container, `postgres` does not resolve and Postgres' address cannot be reached, while the running vision can (the control).
-  - The process runs as 10001 with no effective capability, no new privileges and a seccomp filter. `/` is read-only and `/tmp` writable. The image carries pypdfium2 5.14.0 and pypdf 7.1.0 and no `jbig2dec`.
+  - The process runs as 10001 with no effective capability, no new privileges and a seccomp filter. `/` is read-only and `/tmp` writable. The image carries pypdfium2 5.15.2 and pypdf 7.1.0 and no `jbig2dec`.
   - The guarded child is started inside the image as vision starts it. It reads back its limits, no new privileges and an empty environment. It can neither fork, start a thread nor read its non-dumpable parent's `/proc` entries.
   - A real PDF is analysed through the running vision: its page, its visible text and the OCR of it.
 
@@ -87,7 +87,7 @@ The vision suite checks the child itself: its limits read back, its imports, eve
 
 - Vision makes itself non-dumpable (`PR_SET_DUMPABLE` 0) when it starts, so a same-user child cannot read its `/proc` entries (the service token, the spooled uploads) or its memory, whatever Yama's `ptrace_scope` is. Keeping `ptrace_scope` at the distribution default of 1 or higher is still good practice.
 - No seccomp filter of our own ships: a hand-written denylist is bypassable and a correct allowlist for a process running PDFium is fragile (decision 48). Docker's default profile stays on.
-- The PDFium build pypdfium2 5.14.0 bundles (8076) carries the fix for CVE-2026-113022 but not those for CVE-2026-110155 (AGG) and CVE-2026-118345 (OpenJPEG); the child is the mitigation, and the first pypdfium2 bundling PDFium 8125 or later is adopted once it is 14 days old (`THIRD_PARTY_LICENSES.md`, decision 30).
+- The PDFium build pypdfium2 5.15.2 bundles (8149, adopted 2026-12-01) carries the fixes for CVE-2026-113022, CVE-2026-110155 (AGG) and CVE-2026-118345 (OpenJPEG), which build 8076 partly lacked, and for the four PDFium CVEs published since. The child stays the mitigation for PDFium bugs not yet fixed, and each later fixed build is adopted once it is 14 days old (`THIRD_PARTY_LICENSES.md`, decision 30).
 - Vision needs `OPENVERIFY_VISION_SERVICE_TOKEN` of at least 32 characters; the API and the worker send it.
 
 ## Classification

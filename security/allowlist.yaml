@@ -48,3 +48,9 @@
     No fixed release: OSV marks picomatch up to 4.0.7, its newest release, as affected (read 2026-11-18). Every path to it is a devDependency (vite, vitest, typescript-eslint, eslint's file-entry-cache; pnpm why picomatch -r shows no production path), so no image or published package holds it, and its ReDoS needs an attacker's extglob where only the tools' own globs reach it. Take the fix once it is 14 days old.
   expires: 2027-01-31
   added-by: fix-11d
+- id: GHSA-ghv9-86vm-4v8m
+  package: cross-spawn
+  reason: >-
+    Fixed in 7.1.0 (2026-11-28), younger than rule 4's 14 days; take 7.1.x from 2026-12-12. Windows-only argument injection through batch files. Its one path is eslint (pnpm why cross-spawn -r), a devDependency in no image or published package, which spawns only for --inspect-config (npx) and --env-info, with fixed commands and the developer's own arguments.
+  expires: 2027-01-15
+  added-by: dependabot-sweep-2026-11-30

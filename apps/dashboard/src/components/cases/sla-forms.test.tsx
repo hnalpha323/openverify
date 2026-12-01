@@ -45,8 +45,12 @@ describe('the holiday import (C133.2, C142.1)', () => {
     await waitFor(() => {
       expect(action).toHaveBeenCalledTimes(1);
     });
+    // The live region is always rendered (empty until a result), so finding it does not wait for
+    // the result: wait for its text instead.
     const result = await screen.findByRole('status', { name: 'Import result' });
-    expect(result).toHaveTextContent('Imported 2 holidays. 3 rows were refused.');
+    await waitFor(() => {
+      expect(result).toHaveTextContent('Imported 2 holidays. 3 rows were refused.');
+    });
     const refused = within(result).getByRole('list', { name: 'Refused rows' });
     expect(
       within(refused)

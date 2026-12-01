@@ -27,7 +27,7 @@ from openverify_vision.guarded.pdf_measure import analyze, render_page
 from openverify_vision.guarded.runner import GuardedRefusal, run_guarded
 from openverify_vision.guarded.worker import TaskRefusal
 
-PDFIUM: str = "pdfium-156.0.8076.0"
+PDFIUM: str = "pdfium-159.0.8149.0@sourcebuild-toolchained"
 PYPDF: str = "pypdf-7.1.0"
 
 

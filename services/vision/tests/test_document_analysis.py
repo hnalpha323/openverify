@@ -162,7 +162,7 @@ def test_a_bill_pdf_is_analysed_into_the_contract() -> None:
     assert analysis.model_versions.model_dump() == {
         "text_detector": "fake-det",
         "text_recognizer": "fake-rec",
-        "pdf_renderer": "pdfium-156.0.8076.0",
+        "pdf_renderer": "pdfium-159.0.8149.0@sourcebuild-toolchained",
         "pdf_parser": "pypdf-7.1.0",
     }
 

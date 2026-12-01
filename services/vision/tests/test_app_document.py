@@ -83,7 +83,7 @@ def test_a_pdf_is_analysed() -> None:
     analysis = DocumentAnalysis.model_validate(response.json())
     assert (analysis.source, analysis.page_count) == ("pdf", 1)
     assert analysis.pages[0].text_layer[0].text == "UTOPIA WATER BOARD"
-    assert analysis.model_versions.pdf_renderer == "pdfium-156.0.8076.0"
+    assert analysis.model_versions.pdf_renderer == "pdfium-159.0.8149.0@sourcebuild-toolchained"
 
 
 def test_a_photo_is_analysed() -> None:

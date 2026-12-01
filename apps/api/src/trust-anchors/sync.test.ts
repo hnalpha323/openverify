@@ -395,7 +395,8 @@ describe('syncTrustAnchors (C62.7)', () => {
   });
 
   // Workflow 5C review P002: CRLs come over plain http; one an on-path attacker re-tagged so that
-  // asn1js throws must be skipped like a CRL that fails its signature, not abort the run.
+  // asn1js cannot decode it (asn1js 3 threw) must be skipped like a CRL that fails its signature,
+  // not abort the run.
   it('skips a CRL asn1js cannot decode, and accepts the list', async () => {
     const der = buildCrl({ issuer: root, now: NOW, crlNumber: 5 });
     const hex = Buffer.from(der).toString('hex');

@@ -345,9 +345,10 @@ Added through the pnpm catalog for the workflow editor and the run graph (C142).
 
 | Component | Version | License | Source | Use | Status |
 |---|---|---|---|---|---|
-| @xyflow/react | 12.12.0 (2026-09-24) | MIT ("Copyright (c) 2019-2025 webkid GmbH") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the workflow editor's canvas (C142) | verified 2026-11-03 |
-| @xyflow/system | 0.0.83 (2026-09-24) | MIT ("Copyright (c) 2019-2025 webkid GmbH") | npm (through `@xyflow/react`, exact) | Runtime: the canvas's framework-free core | verified 2026-11-03 |
-| zustand | 4.5.7 (2025-05-15) | MIT ("Copyright (c) 2019 Paul Henschel") | npm (through `@xyflow/react`, ^4.4.0) | Runtime: the canvas's store | verified 2026-11-03 |
+| @xyflow/react | 13.0.1 (2026-11-16) | MIT ("Copyright (c) 2019-2025 webkid GmbH") | npm (catalog, `apps/dashboard`) | Runtime, `apps/dashboard`: the workflow editor's canvas (C142) | verified 2026-11-30 |
+| @xyflow/system | 1.0.0 (2026-11-16) | MIT ("Copyright (c) 2019-2025 webkid GmbH") | npm (through `@xyflow/react`, exact) | Runtime: the canvas's framework-free core | verified 2026-11-30 |
+| zustand | 5.1.0 (2026-11-06) | MIT ("Copyright (c) 2019 Paul Henschel") | npm (through `@xyflow/react`, ^5.0.15) | Runtime: the canvas's store | verified 2026-11-30 |
+| react-compiler-runtime | 1.0.0 (2025-10-07) | MIT (Meta Platforms, Inc. and affiliates; `package.json`, the package ships no `LICENSE` file) | npm (through `@xyflow/react` 13, ^1.0.0) | Runtime: the React Compiler's memo cache helper, which @xyflow/react 13 is compiled against | verified 2026-11-30 |
 | use-sync-external-store | 1.7.0 (2026-09-09) | MIT | npm (already locked; through `zustand`) | Runtime: React's store subscription shim | verified 2026-11-03 |
 | classcat | 5.0.5 (2024-04-02) | MIT ("Copyright © Jorge Bucaran") | npm (through `@xyflow/react`) | Runtime: class names | verified 2026-11-03 |
 | d3-drag | 3.0.0 (2021-06-09) | ISC (Mike Bostock) | npm (through `@xyflow/system`) | Runtime: node dragging | verified 2026-11-03 |

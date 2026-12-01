@@ -23,7 +23,7 @@ import {
   type Edge,
   type IsValidConnection,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type NodeProps,
 } from '@xyflow/react';
 import { memo, useId, useMemo, useState, useSyncExternalStore } from 'react';
@@ -197,13 +197,14 @@ function Canvas<T extends GraphAdapterTypes>({
     ),
   }));
 
-  const onNodesChange = (changes: NodeChange<GraphNodeType>[]) => {
+  // @xyflow/react 13 batches the changes in a NodeChangeset; graphChangesOf reads them as a list.
+  const onNodesChange = (changes: NodeChangeset<GraphNodeType>) => {
     const {
       select,
       dragging: moving,
       released,
       edits,
-    } = graphChangesOf(adapter, document, changes, labels, onEdit !== undefined);
+    } = graphChangesOf(adapter, document, changes.toArray(), labels, onEdit !== undefined);
     for (const id of select) {
       onSelect(id);
     }

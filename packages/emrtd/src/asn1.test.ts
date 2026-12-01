@@ -80,8 +80,9 @@ describe('decodeAsn1 (C62.1)', () => {
     expect(codeOf(() => decodeAsn1(bytes, 'test'))).toBe('chip_data_malformed');
   });
 
-  // Workflow 5C review P002: asn1js throws (rather than answering an error) for these, past the
-  // pre-scan; every parser must still throw only EmrtdError.
+  // Workflow 5C review P002: asn1js 3 threw (rather than answering an error) for these, past the
+  // pre-scan; asn1js 4 still throws for the GeneralizedTime and answers an error for the strings.
+  // Every parser must still throw only EmrtdError.
   it.each([
     ['a BMPString of odd length', '1e03414243'],
     ['a UniversalString whose length is no multiple of 4', '1c025554'],

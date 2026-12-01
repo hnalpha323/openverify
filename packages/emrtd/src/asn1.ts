@@ -1,5 +1,5 @@
 /**
- * C62.1: asn1js 3.1.0 behind the bounded pre-scan. {@link decodeAsn1} pre-scans the bytes within
+ * C62.1: asn1js 4.0.0 behind the bounded pre-scan. {@link decodeAsn1} pre-scans the bytes within
  * the caps, then hands them to asn1js with the same caps and `parseEmbedded: false` (an OCTET
  * STRING's contents stay bytes until a parser asks for them), and refuses trailing bytes; an
  * exception asn1js throws while decoding is `chip_data_malformed` too. The readers below take
@@ -61,9 +61,10 @@ export function decodeAsn1(
       parseEmbedded: false,
     });
   } catch {
-    // Workflow 5C review P002: asn1js throws (rather than answering an error) for a BMPString
-    // of odd length, a UniversalString whose length is no multiple of 4 or a GeneralizedTime
-    // that is no time; every caller handles EmrtdError only.
+    // Workflow 5C review P002: asn1js throws (rather than answering an error) for a GeneralizedTime
+    // that is no time, and asn1js 3 did for a BMPString of odd length or a UniversalString whose
+    // length is no multiple of 4 too (asn1js 4 answers those with offset -1, refused below);
+    // every caller handles EmrtdError only.
     malformed(step);
   }
   if (decoded.offset !== bytes.length) {

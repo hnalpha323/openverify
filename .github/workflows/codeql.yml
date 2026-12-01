@@ -101,17 +101,32 @@ jobs:
       - name: Verify the Gradle wrapper JAR against services.gradle.org
         run: |
           version=$(sed -n 's#^distributionUrl=.*/gradle-\(.*\)-\(bin\|all\)\.zip$#\1#p' gradle/wrapper/gradle-wrapper.properties)
-          expected=$(curl -fsSL --proto '=https' "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")
+          expected=$(curl -fsSL --proto '=https' --retry 5 --retry-all-errors "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")
           echo "${expected}  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-          cache-dependency-path: |
-            android/**/*.gradle*
-            android/**/gradle-wrapper.properties
-            android/gradle/libs.versions.toml
+      # The android job's dependency cache, restored only (CodeQL never saves it), and its download
+      # retries (docs/tdd/android-ci-download-resilience.tdd.md); copied from ci.yml's android job.
+      - name: Restore the Gradle and Robolectric dependency cache
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}-${{ github.run_id }}
+          restore-keys: |
+            gradle-deps-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}-
+            gradle-deps-${{ runner.os }}-
+      - name: Retry dependency downloads longer, and list the cached files
+        id: gradle-before
+        run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' 'systemProp.org.gradle.internal.network.retry.max.attempts=7' 'systemProp.org.gradle.internal.network.retry.initial.backOff=2000' >> ~/.gradle/gradle.properties
+          echo "files=$(find ~/.gradle/caches/modules-2/files-2.1 ~/.m2/repository -type f 2>/dev/null | sort | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       # C205.3: openverify-face's build copies the YuNet model into its AAR and fails without it;
       # both files are pinned by SHA-256 (the android job's step, unchanged).

@@ -33,7 +33,7 @@ In `.github/workflows/ci.yml`, both Android jobs (`android` and `android-instrum
 - **Separate keys.** The instrumented job adds `-device` to its key, so the two jobs of one run never save the same entry.
 - **Wrapper checksum.** The `curl` that reads the wrapper JAR's checksum retries 5 times.
 
-`codeql.yml` keeps `setup-java`'s cache. It builds fewer configurations and has not failed on a download.
+`codeql.yml`'s `analyze-java-kotlin` must copy the android job's setup steps (`infra/tests/codeql-workflow.test.sh`). It takes the same wrapper check, `setup-java` without a cache, the restore and the retry step. It never saves: a CodeQL run does not write the cache that `ci.yml` reads.
 
 ## RED
 
@@ -64,6 +64,23 @@ ok   - actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 is pinned 
 ```
 
 The retry step's script is run as the runner runs it, against an empty `HOME`. It writes both properties and outputs a 64-character file-list hash.
+
+### CodeQL
+
+On this pull request's first push, the supply-chain job's `codeql-workflow.test.sh` failed (run 46670155809). `codeql.yml` still had the old wrapper check and `setup-java`'s cache, and the test requires both to match ci.yml's android job. Four new checks were added, three of which fail against main's `codeql.yml`, along with the two copy checks that already failed:
+
+```text
+FAIL - analyze-java-kotlin: verifies the Gradle wrapper JAR against services.gradle.org, copied from ci.yml's android job and pinned the same way
+FAIL - analyze-java-kotlin: sets up Temurin 21 (actions/setup-java), copied from ci.yml's android job and pinned the same way
+FAIL - analyze-java-kotlin: restores the Gradle and Robolectric dependency cache, copied from ci.yml's android job and pinned the same way
+FAIL - analyze-java-kotlin: retries dependency downloads 7 times from 2 s, copied from ci.yml's android job and pinned the same way
+FAIL - analyze-java-kotlin: the cache and the retries are set up before the build
+# 95 passed, 5 failed, 0 skipped
+```
+
+With `codeql.yml` updated, the CodeQL test passes 102 of 102. That includes "never saves a cache", actionlint, and zizmor (no findings, 2 suppressed, as on main). The ci.yml test still passes 571 of 571.
+
+On that first push, the android job (14m55s) and android-instrumented (19m14s) both passed from an empty `gradle-deps-` cache.
 
 `zizmor .github/workflows/ci.yml` reports 15 findings before and after the change (11 low, 4 suppressed), none of them new.
 

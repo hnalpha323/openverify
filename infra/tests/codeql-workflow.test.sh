@@ -208,6 +208,14 @@ def copied(predicate, label):
 copied(lambda s: "-wrapper.jar.sha256" in str(s.get("run", "")), "verifies the Gradle wrapper JAR against services.gradle.org")
 copied(lambda s: uses_of(s).startswith("actions/setup-java@"), "sets up Temurin 21 (actions/setup-java)")
 copied(lambda s: uses_of(s).startswith("android-actions/setup-android@"), "sets up the Android SDK (android-actions/setup-android)")
+# docs/tdd/android-ci-download-resilience.tdd.md: the android job's dependency cache, restored only (a
+# save step here would let a CodeQL run write the cache ci.yml reads), and its download retries.
+copied(lambda s: uses_of(s).startswith("actions/cache/restore@"), "restores the Gradle and Robolectric dependency cache")
+copied(lambda s: "retry.max.attempts" in str(s.get("run", "")), "retries dependency downloads 7 times from 2 s")
+check("analyze-java-kotlin: never saves a cache", not any(uses_of(s).startswith(("actions/cache@", "actions/cache/save@")) for s in kt_steps))
+retry_at = index_of("analyze-java-kotlin", lambda s: "retry.max.attempts" in str(s.get("run", "")))
+check("analyze-java-kotlin: the cache and the retries are set up before the build",
+      retry_at is not None and bool(gradle_steps) and retry_at < gradle_steps[0][0])
 fetch = copied(lambda s: "scripts/fetch_models.py --only face_detection_yunet" in str(s.get("run", "")),
                "fetches the YuNet model openverify-face's build copies into its AAR (and the fixture face), pinned by SHA-256")
 fetch_at = index_of("analyze-java-kotlin", lambda s: "scripts/fetch_models.py" in str(s.get("run", "")))

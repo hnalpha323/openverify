@@ -733,7 +733,7 @@ Rule 4 allows permissive licences only, and section 5's exception covers tooling
 | MinIO server and `mc` client | AGPL-3.0 | Not permissive. Upstream repositories are archived (checked 2026-10-20) and the `minio/minio` and `minio/mc` images are no longer published on Docker Hub | RustFS (Apache-2.0) plus the AWS CLI (Apache-2.0). See `docs/adr/0001-stack.md` |
 | Redis 7.4+ / 8.x | RSALv2 or SSPLv1 (7.4); RSALv2, SSPLv1 or AGPLv3 (8.0+) | Source-available or copyleft, not permissive. Redis 7.2 and earlier are BSD-3, but that line is old | Valkey (BSD-3-Clause), wire-compatible |
 | `mrz` on PyPI | GPLv3 (PyPI 0.6.2 metadata, checked 2026-10-20) | Copyleft. `docs/PLAN.md` §3 lists it as MIT, which is wrong for the PyPI package | Own ICAO 9303 logic in Python; npm `mrz` (MIT) on the TS side |
-| gradle/actions (setup-gradle) | MIT plus a proprietary `gradle-actions-caching` component | Proprietary component | `actions/cache` restore and save in the Android jobs of `ci.yml` (`actions/setup-java` with `cache: gradle` in CodeQL), and a wrapper JAR checksum check in CI |
+| gradle/actions (setup-gradle) | MIT plus a proprietary `gradle-actions-caching` component | Proprietary component | `actions/cache` restore and save in the Android jobs of `ci.yml` (restore only in CodeQL), and a wrapper JAR checksum check in CI |
 | gitleaks/gitleaks-action | Custom license (GitHub reports NOASSERTION; organizations need a license key) | Not permissive | The gitleaks binary (MIT) via `infra/scripts/install-gitleaks.sh` |
 | FingerprintJS 4.x | BSL 1.1 | BSL (5.0.0 and later are MIT again, §2.2) | Our own collector (Phase 7 decision 14) |
 | ua-parser-js 2.x | AGPL-3.0 | Copyleft (refused by a lockfile test in `packages/checks`) | bowser 2.14.1 (MIT, §2.1.11) |

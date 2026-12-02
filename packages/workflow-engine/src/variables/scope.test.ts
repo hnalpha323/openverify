@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePath } from '../expressions/paths.js';
 import { action, backEdge, chain, edge, output, registry, tag } from '../graph/testing.js';
 import { indexGraph } from '../graph/structure.js';
-import { buildNodeScopes, type ScopeContext } from './scope.js';
+import { buildNodeScopes, triggerType, type ScopeContext } from './scope.js';
 import { objectType, resolvePath, scalarType } from './types.js';
 
 const context: ScopeContext = { registry };
@@ -87,6 +87,20 @@ describe('the trigger of each type (C115.3)', () => {
     expect(scope('inputs.code')).toMatchObject(known);
     expect(scope('trigger.status')).toMatchObject(unknown);
     expect(scope('trigger.fields')).toMatchObject(unknown);
+  });
+
+  it('keeps a declared name that names the prototype as a plain member (CodeQL js/remote-property-injection #65)', () => {
+    // The definition schema refuses such a name; the scope must not depend on that alone.
+    const type = triggerType(
+      chain([tag('a')], {
+        trigger: { type: 'trigger-api', config: {} } as WorkflowDefinition['trigger'],
+        inputs: [{ name: '__proto__', type: 'string', required: true }],
+      }),
+    );
+    const members = type?.kind === 'object' ? type.members : null;
+    expect(members).not.toBeNull();
+    expect(Object.getPrototypeOf(members)).toBe(Object.prototype);
+    expect(Object.keys(members ?? {})).toEqual(['__proto__']);
   });
 
   it('several events read what they all hold', () => {

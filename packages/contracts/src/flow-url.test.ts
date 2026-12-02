@@ -96,6 +96,27 @@ describe('buildOneTimeLinkUrl (C10)', () => {
   });
 });
 
+describe('trailing slashes of the base URL (CodeQL js/polynomial-redos #7, #8)', () => {
+  const hostile = `https://flow.example.test/${'/'.repeat(50_000)}x`;
+
+  it('are removed in linear time, even from a long run of slashes inside the path', () => {
+    const started = performance.now();
+    expect(buildFlowUrl(hostile, inquiryId, sessionToken)).toBe(
+      `${hostile}/#inquiry-id=${inquiryId}&session-token=${sessionToken}`,
+    );
+    expect(buildOneTimeLinkUrl(hostile, inquiryId, oneTimeToken)).toBe(
+      `${hostile}/#inquiry-id=${inquiryId}&one-time-token=${oneTimeToken}`,
+    );
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+
+  it('are all removed before the fragment', () => {
+    expect(buildFlowUrl('https://flow.example.test/flow///', inquiryId, sessionToken)).toBe(
+      `https://flow.example.test/flow/#inquiry-id=${inquiryId}&session-token=${sessionToken}`,
+    );
+  });
+});
+
 describe('parseOneTimeLinkFragment', () => {
   it('round-trips buildOneTimeLinkUrl', () => {
     const url = new URL(buildOneTimeLinkUrl('https://flow.example.test', inquiryId, oneTimeToken));

@@ -93,3 +93,18 @@ describe('ISO_ALPHA2_TO_ALPHA3', () => {
     expect(ISO_ALPHA2_TO_ALPHA3.get(two)).toBe(three);
   });
 });
+
+describe('trailing MRZ fillers (CodeQL js/polynomial-redos #5)', () => {
+  it('strips them in linear time, even from a long run of fillers that does not end the code', () => {
+    const hostile = `${'<'.repeat(50_000)}X`;
+    const started = performance.now();
+    expect(normalizeCountryCode(hostile)).toBeNull();
+    expect(alpha3ToAlpha2(hostile)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+
+  it('still strips every trailing filler', () => {
+    expect(normalizeCountryCode(`D${'<'.repeat(50_000)}`)).toBe('DEU');
+    expect(alpha3ToAlpha2(' fra<< ')).toBe('FR');
+  });
+});

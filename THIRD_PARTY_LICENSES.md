@@ -563,6 +563,15 @@ The load harness's uv project `load/` (C268.1, C268.2; review F09): httpx 0.28.1
 | ruff | 0.17.5 (2026-11-12) | MIT | PyPI | `load/` (lint and format). Dev tooling, never shipped | verified 2026-11-30 |
 | typing-extensions | 4.16.0 (2026-07-02) | PSF-2.0 | PyPI | `load/` (anyio and mypy). Dev tooling, never shipped | verified 2026-11-16 |
 
+### 2.1.25 Added for property-based testing (2026-12-01, `property-based-fuzzing`)
+
+Property-based tests over the parsers of untrusted input (OpenSSF Scorecard's Fuzzing check; `docs/tdd/property-based-fuzzing.tdd.md`). Added through the pnpm catalog as a dev dependency of `packages/checks`, `packages/contracts`, `packages/emrtd`, `packages/flow-spec` and `packages/workflow-engine`; only their `*.property.test.ts` files import it, and `tsconfig.build.json` leaves test files out, so nothing built or shipped loads it. Each version's date and licence were read on 2026-12-01 from the npm registry metadata and the `LICENSE` file of the installed tarball. fast-check 4.10.3 (2026-11-18) was 13 days old, so 4.10.2 is pinned; neither package has an install script, and `allowBuilds` gains no entry.
+
+| Component | Version | License | Source | Use | Status |
+|---|---|---|---|---|---|
+| fast-check | 4.10.2 (2026-09-19) | MIT ("Copyright (c) 2017 Nicolas DUBIEN") | npm | **Dev only**: the property-based tests (`*.property.test.ts`) of the MRZ, AAMVA, country-code and date readers, the flow link and ID helpers, the eMRTD TLV and chip-file parsers, the field-pattern matcher and the workflow conditions dialect | verified 2026-12-01 |
+| pure-rand | 8.4.2 (2026-07-10; through `fast-check`) | MIT ("Copyright (c) 2018 Nicolas DUBIEN") | npm | **Dev only**: fast-check's seeded random generators | verified 2026-12-01 |
+
 ### 2.1.4 Vendored source in Phase 3 (Workflow 3A Stage 2, `vision-ocr`, C33)
 
 Source code copied and rewritten into the repository. It is not a package dependency, so `pyproject.toml` and `uv.lock` are unchanged. Attribution is in `services/vision/NOTICE`, and each derived file keeps the upstream notices and says what was changed (`services/vision/tests/test_ocr_notice.py` checks both).

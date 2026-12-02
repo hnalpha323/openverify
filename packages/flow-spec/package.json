@@ -23,6 +23,7 @@
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "ajv": "^8.20.0",
+    "fast-check": "catalog:",
     "tsx": "^4.23.15",
     "typescript": "catalog:",
     "vitest": "catalog:"

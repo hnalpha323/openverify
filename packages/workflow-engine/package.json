@@ -31,6 +31,7 @@
     "@openverify/config": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "fast-check": "catalog:",
     "json-logic-js": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -111,6 +111,10 @@ catalog:
   openid-client: 6.9.0
   oauth4webapi: 3.8.8
   jose: 6.2.17
+  # Property-based tests over the parsers of untrusted input (OpenSSF Scorecard's Fuzzing check):
+  # a dev dependency only, MIT, an exact pin at least 14 days old when adopted (4.10.2 of
+  # 2026-09-19; 4.10.3 of 2026-11-18 was 13 days old). Brings pure-rand 8.x (MIT).
+  fast-check: 4.10.2
 
 # Optional dependencies that are never installed. `sharp` (optional for next) serves only the
 # image optimizer, which the dashboard turns off (`images.unoptimized`); its prebuilt binaries

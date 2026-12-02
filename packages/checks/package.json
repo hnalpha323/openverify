@@ -23,6 +23,7 @@
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "bitcoin-address-validation": "4.0.0",
+    "fast-check": "catalog:",
     "micro-eth-signer": "0.20.1",
     "mrz": "5.0.2",
     "typescript": "catalog:",

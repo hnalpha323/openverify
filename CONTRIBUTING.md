@@ -54,6 +54,16 @@ pnpm release:check              # the release checklist's machine-checkable rule
 
 A single package: `pnpm --filter @openverify/<name> test`. A single test file: `pnpm --filter @openverify/<name> exec vitest run <path> --coverage.enabled=false`.
 
+### Property-based tests
+
+The parsers of untrusted input (MRZ, AAMVA, eMRTD chip files, flow links, field patterns, workflow conditions) also have property-based tests with [fast-check](https://fast-check.dev), in `*.property.test.ts` files beside the unit tests; `pnpm test` runs them. Each file uses a fixed seed, so CI replays the same cases. To explore further, set a seed and more runs:
+
+```bash
+FAST_CHECK_SEED=$RANDOM FAST_CHECK_NUM_RUNS=5000 pnpm --filter @openverify/emrtd exec vitest run src/tlv.property.test.ts --coverage.enabled=false
+```
+
+A failing property prints its shrunk counterexample and `{ seed, path }`. Run again with that `FAST_CHECK_SEED` (and the same `FAST_CHECK_NUM_RUNS`) to replay it, or pass `{ seed: <seed>, path: '<path>', endOnFailure: true }` to that property's `fc.assert` options to go straight to the counterexample. Once the bug is fixed, keep the counterexample as a unit test too.
+
 ## The rules
 
 These are the project's non-negotiables. A pull request that breaks one is not merged, however good it is otherwise.

@@ -148,6 +148,13 @@ const SEX: Readonly<Record<string, 'M' | 'F' | 'X'>> = {
   F: 'F',
 };
 
+/**
+ * `DBC` read as a sex, by own keys only: the element is the cardholder's text, and `SEX[raw]` would
+ * read `constructor` or `__proto__` from Object's prototype (found by aamva.property.test.ts).
+ */
+const sexOf = (raw: string | undefined): 'M' | 'F' | 'X' | undefined =>
+  raw !== undefined && Object.hasOwn(SEX, raw) ? SEX[raw] : undefined;
+
 function headerError(field: string): AamvaParseError {
   return new AamvaParseError('aamva_header_invalid', `Not an AAMVA header (${field})`, { field });
 }
@@ -330,7 +337,7 @@ function readFields(
     ['name-middle', middle === 'NONE' ? undefined : middle],
     ['name-last', value('DCS') ?? value('DAB')],
     ['birthdate', date('DBB')],
-    ['sex', SEX[value('DBC') ?? '']],
+    ['sex', sexOf(value('DBC'))],
     ['identification-number', iin === QUEBEC_IIN ? compact(value('DAQ')) : value('DAQ')],
     ['issue-date', date('DBD')],
     ['expiration-date', date('DBA')],

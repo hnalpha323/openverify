@@ -127,6 +127,13 @@ describe('parseAamva', () => {
     expect(parsed.fields['address-street-2']).toBeUndefined();
   });
 
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+    'leaves out a sex code %j that names a member of Object.prototype (found by the property test)',
+    (value) => {
+      expect(parseAamva(payload([['DL', replaced('DBC', value)]])).fields.sex).toBeUndefined();
+    },
+  );
+
   it.each([
     ['958140000  ', '95814'],
     ['958141234', '95814-1234'],

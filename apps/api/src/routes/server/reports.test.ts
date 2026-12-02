@@ -313,9 +313,10 @@ describe('GET /reports and /reports/:id (C72.1, C70.3)', () => {
       links: { next: string | null };
     };
     expect(pending.data).toHaveLength(2);
-    expect(pending.links.next).toMatch(
-      /^\/api\/v1\/reports\?filter%5Bstatus%5D|filter\[status\]=pending/,
-    );
+    expect(pending.links.next).toMatch(/^\/api\/v1\/reports\?/);
+    expect(
+      new URL(pending.links.next ?? '', 'http://localhost').searchParams.get('filter[status]'),
+    ).toBe('pending');
     const typed = expectStatus(
       await get('/reports?filter[type]=report/email-address'),
       200,

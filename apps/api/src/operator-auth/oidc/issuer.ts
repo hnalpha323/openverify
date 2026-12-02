@@ -26,13 +26,24 @@ export const MULTI_TENANT_SEGMENTS: readonly string[] = Object.freeze([
  */
 export const SHARED_ISSUERS: readonly string[] = Object.freeze(['https://accounts.google.com']);
 
+const SLASH = 0x2f;
+
+/** `value` without its trailing slashes, in linear time (a `/\/+$/` replace is quadratic). */
+function withoutTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === SLASH) {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
 /** Whether `issuer` is one that many tenants share, so a provider needs a tenant pin. */
 export function isMultiTenantIssuer(
   issuer: string,
   sharedIssuers: readonly string[] = SHARED_ISSUERS,
 ): boolean {
-  const bare = issuer.replace(/\/+$/, '');
-  if (sharedIssuers.some((shared) => shared.replace(/\/+$/, '') === bare)) {
+  const bare = withoutTrailingSlashes(issuer);
+  if (sharedIssuers.some((shared) => withoutTrailingSlashes(shared) === bare)) {
     return true;
   }
   if (issuer.includes(TENANT_ID_PLACEHOLDER)) {

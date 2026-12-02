@@ -67,3 +67,17 @@ describe('issuers (C248.3, review P07)', () => {
     ).toBeNull();
   });
 });
+
+describe('isMultiTenantIssuer on long input (CodeQL js/polynomial-redos, alert 2)', () => {
+  it('trims trailing slashes in linear time', () => {
+    const slashes = '/'.repeat(50_000);
+    const started = performance.now();
+    expect(isMultiTenantIssuer(`${ORIGIN}${slashes}x`)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+
+  it('still treats a shared issuer with trailing slashes as shared', () => {
+    expect(isMultiTenantIssuer(`${SHARED_ISSUERS[0] ?? ''}///`)).toBe(true);
+    expect(isMultiTenantIssuer(`${ORIGIN}/`, [`${ORIGIN}//`])).toBe(true);
+  });
+});

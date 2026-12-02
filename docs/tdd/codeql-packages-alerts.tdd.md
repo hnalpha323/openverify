@@ -118,13 +118,15 @@ contracts        Tests  4923 passed (4923)
 flow-spec        Tests  5 failed | 524 passed (529)
 workflow-engine  Tests  38 failed | 2005 passed (2043)
 docs-tools       Tests  1 failed | 451 passed (452)
+db               Tests  1 failed | 2394 passed (2395)
 ```
 
 Every local failure is Windows-only and in a file this change does not touch: the flow-spec
 migration goldens record `path.relative` with a backslash (`contracts/fixtures/api\\flow-session-declined.json`),
 the workflow-engine failures are `src/code-runner/{socket,paths,pool}.test.ts` (Unix sockets and
 the sandbox's POSIX paths), and docs-tools' `catalog/route-table.test.ts` hits
-`ERR_UNSUPPORTED_ESM_URL_SCHEME` for a `c:` path. CI (Linux) runs the full suites and the coverage
+`ERR_UNSUPPORTED_ESM_URL_SCHEME` for a `c:` path, and db's `src/testing.test.ts` scans
+`C:\C:\ovcq-pkg\apps` (a URL path joined as a Windows path); `constraints.test.ts` passes. CI (Linux) runs the full suites and the coverage
 gate.
 
 `pnpm --filter <each touched package> lint` and `typecheck`: clean (the one lint finding,

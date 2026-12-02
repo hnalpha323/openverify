@@ -130,14 +130,19 @@ function declaredObject(
   }[],
   requiredOf: (name: string) => boolean,
 ): ScopeType {
-  const members: Record<string, ScopeType> = {};
-  for (const { name, type, pii } of items) {
-    const parsed = parseTypeDsl(type);
-    members[name] = withMarks(parsed.ok ? parsed.type : ANY_TYPE, {
-      nullable: !requiredOf(name),
-      pii: pii === true,
-    });
-  }
+  // `Object.fromEntries` defines each member: a name the schema missed (`__proto__`) stays a member.
+  const members: Record<string, ScopeType> = Object.fromEntries(
+    items.map(({ name, type, pii }) => {
+      const parsed = parseTypeDsl(type);
+      return [
+        name,
+        withMarks(parsed.ok ? parsed.type : ANY_TYPE, {
+          nullable: !requiredOf(name),
+          pii: pii === true,
+        }),
+      ];
+    }),
+  );
   return objectType(members);
 }
 

@@ -349,7 +349,9 @@ function calibrationSection(inputs: NotesInputs): string[] {
       ['Reverted or shipped off', (row) => row.verdict === 'revert'],
       [
         'Settings and figures for the operator',
-        (row) => row.verdict === 'reported' && /^C272|owner decision/.test(row.contract),
+        (row) =>
+          row.verdict === 'reported' &&
+          (row.contract.startsWith('C272') || row.contract.includes('owner decision')),
       ],
     ];
     for (const [title, test] of groups) {

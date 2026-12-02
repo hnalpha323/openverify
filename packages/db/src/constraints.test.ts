@@ -112,7 +112,7 @@ async function account(environmentId: string): Promise<string> {
 describe('identifier format', () => {
   it.each([
     ['another prefix', () => testId('env')],
-    ['lowercase base32', () => testId('org').toLowerCase().replace(/^org/, 'org')],
+    ['lowercase base32', () => testId('org').toLowerCase()],
     ['letters outside Crockford base32', () => `org_${'U'.repeat(26)}`],
     ['a uuid', () => '0c5d6a7e-3f1b-4c1e-9a0d-1f2e3d4c5b6a'],
   ])('rejects %s', async (_label, makeId) => {

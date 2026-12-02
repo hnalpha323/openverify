@@ -27,7 +27,13 @@ const ICAO_ALIASES: Readonly<Record<string, string>> = {
 
 /** Upper-cased, trimmed, trailing MRZ fillers removed. */
 function clean(code: string): string {
-  return code.trim().toUpperCase().replace(/<+$/, '');
+  const upper = code.trim().toUpperCase();
+  // A loop, not `/<+$/`: that pattern is quadratic on a long run of fillers before another character.
+  let end = upper.length;
+  while (end > 0 && upper[end - 1] === '<') {
+    end -= 1;
+  }
+  return upper.slice(0, end);
 }
 
 /**

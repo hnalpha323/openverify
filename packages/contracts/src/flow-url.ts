@@ -54,6 +54,18 @@ function assertBaseUrl(baseUrl: string): void {
 }
 
 /**
+ * `baseUrl` without its trailing slashes. A loop, not `/\/+$/`: that pattern is quadratic on a
+ * long run of slashes before another character, and the base URL is caller input.
+ */
+function withoutTrailingSlashes(baseUrl: string): string {
+  let end = baseUrl.length;
+  while (end > 0 && baseUrl[end - 1] === '/') {
+    end -= 1;
+  }
+  return baseUrl.slice(0, end);
+}
+
+/**
  * Builds the hosted-flow link for an inquiry session. IDs and tokens use URL-safe alphabets,
  * so no escaping is needed.
  * @throws {TypeError} for a malformed base URL, inquiry ID or session token.
@@ -66,7 +78,7 @@ export function buildFlowUrl(baseUrl: string, inquiryId: string, sessionToken: s
   if (!sessionTokenSchema.safeParse(sessionToken).success) {
     throw new TypeError('Malformed session token');
   }
-  const base = baseUrl.replace(/\/+$/, '');
+  const base = withoutTrailingSlashes(baseUrl);
   return `${base}/#${INQUIRY_ID_PARAM}=${inquiryId}&${SESSION_TOKEN_PARAM}=${sessionToken}`;
 }
 
@@ -86,7 +98,7 @@ export function buildOneTimeLinkUrl(
   if (!oneTimeLinkTokenSchema.safeParse(oneTimeToken).success) {
     throw new TypeError('Malformed one-time link token');
   }
-  const base = baseUrl.replace(/\/+$/, '');
+  const base = withoutTrailingSlashes(baseUrl);
   return `${base}/#${INQUIRY_ID_PARAM}=${inquiryId}&${ONE_TIME_TOKEN_PARAM}=${oneTimeToken}`;
 }
 

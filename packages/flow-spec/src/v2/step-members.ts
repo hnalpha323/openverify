@@ -20,15 +20,13 @@ export const V2_STEP_MEMBERS = Object.freeze([
 ] as const);
 export type V2StepMember = (typeof V2_STEP_MEMBERS)[number];
 
-/** A copy of `step` without the named members, every other member in its order. */
+/**
+ * A copy of `step` without the named members, every other member in its order. `Object.fromEntries`
+ * defines each member, so a member named `__proto__` stays a member and never becomes the copy's
+ * prototype.
+ */
 export function withoutMembers(step: object, members: readonly string[]): Record<string, unknown> {
-  const kept: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(step)) {
-    if (!members.includes(key)) {
-      kept[key] = value;
-    }
-  }
-  return kept;
+  return Object.fromEntries(Object.entries(step).filter(([key]) => !members.includes(key)));
 }
 
 const VERIFICATION_TYPES: ReadonlySet<string> = new Set(VERIFICATION_STEP_TYPES);

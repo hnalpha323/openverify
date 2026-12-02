@@ -134,6 +134,12 @@ describe('the cells a rule reads', () => {
     ).toEqual(['apps/api/src/x.ts', 'docs/flow/', 'e2e/tests/a.spec.ts']);
   });
 
+  it('reads a long run of slashes in linear time (CodeQL js/polynomial-redos #12)', () => {
+    const started = performance.now();
+    expect(pathsCitedIn(`\`-${'/'.repeat(50_000)} x\``)).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+
   it('finds files, and directories that hold files', () => {
     expect(evidencePathExists(repo, 'apps/flow/a.ts')).toBe(true);
     expect(evidencePathExists(repo, 'docs/guide/')).toBe(true);

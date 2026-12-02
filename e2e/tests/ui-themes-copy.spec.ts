@@ -14,7 +14,7 @@
  * the console's real header. Every object is made inside the spec and ended in `afterAll`; the
  * operator signs in through `signInAs`. No OTP is sent and no setting is changed.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
@@ -39,15 +39,21 @@ import { signInAs } from './support/ui.js';
 const suffix = themesCopySuffix();
 let themeSetId: string | undefined;
 let copyTemplate: CopyTemplate | undefined;
+/** The spec's own directory for the files it uploads: made with a random name, removed after. */
+let scratch: string | undefined;
 
 test.beforeAll(async () => {
   test.setTimeout(60_000);
+  scratch = mkdtempSync(join(tmpdir(), 'e2e-ui-themes-copy-'));
   const stack = readStackInfo();
   themeSetId = await specThemeSet(stack, suffix);
   copyTemplate = await specCopyTemplate(stack, suffix);
 });
 
 test.afterAll(async () => {
+  if (scratch !== undefined) {
+    rmSync(scratch, { recursive: true, force: true });
+  }
   const stack = readStackInfo();
   await archiveSpecThemeSet(stack, themeSetId);
   await archiveSpecTemplate(stack, copyTemplate);
@@ -117,7 +123,7 @@ test('a palette refused with its pairs, an accepted one saved and restored from 
   await expect(page.getByText(/Revision 3: flows that use this set render/)).toBeVisible();
   await expect(revisions.getByText('Restored from revision 1')).toBeVisible();
 
-  const logo = join(tmpdir(), `e2e-ui-logo-${suffix}.png`);
+  const logo = join(made(scratch), 'logo.png');
   writeFileSync(logo, syntheticPng(96, 32));
   const upload = page.getByRole('form', { name: 'Logo and font files' });
   await upload.locator('input[type="file"]').setInputFiles(logo);
@@ -156,7 +162,7 @@ test('translations: the machine-drafted locale said, a CSV round trip with the f
   expect(row[3]).not.toBe(FORMULA_TEXT);
   expect(row[3]).toContain(FORMULA_TEXT);
 
-  const edited = join(tmpdir(), `e2e-ui-translations-${suffix}.csv`);
+  const edited = join(made(scratch), 'translations.csv');
   writeFileSync(
     edited,
     [
@@ -172,7 +178,7 @@ test('translations: the machine-drafted locale said, a CSV round trip with the f
   await expect(page.getByRole('textbox', { name: `${COPY_KEY}, en` })).toHaveValue(FORMULA_TEXT);
   await expect(page.getByRole('textbox', { name: `${COPY_KEY}, ar` })).toHaveValue(ARABIC_TEXT);
 
-  const broken = join(tmpdir(), `e2e-ui-translations-broken-${suffix}.csv`);
+  const broken = join(made(scratch), 'translations-broken.csv');
   writeFileSync(
     broken,
     [

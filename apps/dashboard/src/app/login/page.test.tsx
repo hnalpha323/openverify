@@ -73,7 +73,7 @@ describe('login page', () => {
   it('ignores an unknown reason', async () => {
     await page({ reason: '<script>' });
 
-    expect(screen.queryByText(/<script>/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/<script>/iu)).not.toBeInTheDocument();
   });
 
   it('is titled for the browser tab', () => {

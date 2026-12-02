@@ -5,15 +5,29 @@
  * the page, verifies each webhook with `@openverify/node` and keeps only its id, status and event,
  * answers the page's result from a verified webhook or else from the API, and serves the built page.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClient, signWebhookPayload } from '@openverify/node';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDemoHandler, startDemoServer } from './app.ts';
 import type { DemoConfig } from './config.ts';
+
+// `realpathSync` passes through, so a test can remove a file just after the server resolves it.
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return { ...actual, realpathSync: vi.fn(actual.realpathSync) };
+});
 
 const REPO = join(import.meta.dirname, '../../../..');
 const fixture = (name: string): Record<string, unknown> =>
@@ -281,6 +295,26 @@ describe('the page', () => {
     expect((await fetch(`${base}/assets/linked.txt`)).status).toBe(404);
     rmSync(outside, { recursive: true, force: true });
     expect((await fetch(`${base}/`, { method: 'DELETE' })).status).toBe(405);
+  });
+
+  it('answers 404, and keeps serving, when a file goes away between its check and its read', async () => {
+    const vanishing = join(staticDir, 'assets', 'vanishing.js');
+    writeFileSync(vanishing, 'console.log(2);');
+    const resolve = vi.mocked(realpathSync);
+    const passThrough = resolve.getMockImplementation();
+    resolve.mockImplementation(((target: string) => {
+      const real = (passThrough as (path: string) => string)(target);
+      if (target.endsWith('vanishing.js')) {
+        rmSync(vanishing, { force: true });
+      }
+      return real;
+    }) as typeof realpathSync);
+    try {
+      expect((await fetch(`${base}/assets/vanishing.js`)).status).toBe(404);
+      expect((await fetch(`${base}/assets/page.js`)).status).toBe(200);
+    } finally {
+      resolve.mockImplementation(passThrough as typeof realpathSync);
+    }
   });
 });
 

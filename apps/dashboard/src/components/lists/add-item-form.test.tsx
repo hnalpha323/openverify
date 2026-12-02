@@ -32,7 +32,9 @@ describe('adding an item of each kind (C97.1)', () => {
     const form = screen.getByRole('form', { name: 'Add an item' });
     for (const label of FIELDS[kind]) {
       expect(
-        within(form).getByLabelText(new RegExp(`^${label.replace(/[()]/gu, '\\$&')}`, 'u')),
+        within(form).getByLabelText(
+          new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}`, 'u'),
+        ),
       ).toBeRequired();
     }
     if (kind === 'government-id-number') {

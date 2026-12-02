@@ -13,7 +13,7 @@
  * (22.18 or later) runs this file by stripping its types.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
@@ -34,6 +34,18 @@ const FLOW_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const CONSENT_TEXTS = 'contracts/fixtures/i18n/consent-texts.json';
 const check = process.argv.includes('--check');
+
+/** The file's text, or null when it does not exist: read without a separate existence check. */
+function readIfPresent(path: string): string | null {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  }
+}
 
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
@@ -56,9 +68,8 @@ const { module: localeExport } = await runnerImport<LocaleExportModule>(
 );
 
 const existingPath = join(REPO_ROOT, CONSENT_TEXTS);
-const existing = existsSync(existingPath)
-  ? (JSON.parse(readFileSync(existingPath, 'utf8')) as ConsentTextsTable)
-  : null;
+const existingText = readIfPresent(existingPath);
+const existing = existingText === null ? null : (JSON.parse(existingText) as ConsentTextsTable);
 
 const stale: string[] = [];
 for (const [path, content] of Object.entries(localeExport.exportFiles(existing, sha256))) {
@@ -68,7 +79,7 @@ for (const [path, content] of Object.entries(localeExport.exportFiles(existing, 
     typeof content === 'string' ? content : `${JSON.stringify(content, null, 2)}\n`,
     options,
   );
-  const current = existsSync(absolute) ? readFileSync(absolute, 'utf8') : null;
+  const current = readIfPresent(absolute);
   if (current === text) {
     continue;
   }

@@ -2,13 +2,14 @@
  * Workflow 8B spec helpers (C146.3): a published case template of the spec's own, and a synthetic
  * JPEG carrying GPS EXIF, to show that a rendition drops it. Every value is synthetic.
  */
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import type { OpenVerifyClient } from '@openverify/node';
 
 /** A key no other spec holds: `E` and nine upper-case letters or digits (C130.1). */
 export function caseTemplateKey(): string {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  return `E${[...randomBytes(9)].map((byte) => alphabet[byte % alphabet.length] ?? 'X').join('')}`;
+  // randomInt draws each index uniformly; a random byte modulo 36 would favour the first 4.
+  return `E${Array.from({ length: 9 }, () => alphabet[randomInt(alphabet.length)] ?? 'X').join('')}`;
 }
 
 /** A case template with the default statuses and every held type, published (C130.2). */

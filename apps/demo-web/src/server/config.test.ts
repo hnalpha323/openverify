@@ -57,6 +57,22 @@ describe('readDemoConfig', () => {
     });
   });
 
+  it('trims every trailing slash in linear time, however many slashes a URL holds', () => {
+    const many = '/'.repeat(100_000);
+    const started = performance.now();
+    const config = readDemoConfig(
+      {
+        ...ENV,
+        OPENVERIFY_DEMO_API_URL: `https://api.example.com/${many}x`,
+        OPENVERIFY_DEMO_FLOW_URL: `https://flow.example.com${many}`,
+      },
+      '/srv/demo',
+    );
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(config.apiUrl).toBe(`https://api.example.com/${many}x`);
+    expect(config.flowUrl).toBe('https://flow.example.com');
+  });
+
   it('names every missing or invalid setting and never echoes a secret', () => {
     const problems = problemsOf({
       OPENVERIFY_DEMO_API_URL: 'ftp://api.example.com',

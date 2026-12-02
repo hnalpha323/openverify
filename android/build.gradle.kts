@@ -23,6 +23,8 @@ buildscript {
         // With bcprov alone at 1.85, bcutil 1.80.2's older IANAObjectIdentifiers shadows bcprov's, and
         // AGP's debug-keystore creation (validateSigningDebug: new BouncyCastleProvider()) fails with
         // NoSuchFieldError id_MLDSA44_RSA2048_PSS_SHA256. All three 1.85 jars are already verified.
+        // commons-lang3 3.16.0 (GHSA-j288-q9x7-2f5v, medium) is here too, as in the lint tool below
+        // (docs/tdd/android-lockfile-vulnerabilities.tdd.md).
         resolutionStrategy.force(
             "org.jdom:jdom2:2.0.6.1",
             "org.bitbucket.b_c:jose4j:0.9.6",
@@ -33,6 +35,7 @@ buildscript {
             "org.bouncycastle:bcpkix-jdk18on:1.85",
             "org.bouncycastle:bcutil-jdk18on:1.85",
             "org.freemarker:freemarker:2.3.35",
+            "org.apache.commons:commons-lang3:3.18.0",
         )
     }
 }
@@ -72,8 +75,19 @@ allprojects {
 // release as a floor (a configuration that resolves a newer version keeps it; the flavour suffix of guava,
 // -jre or -android, is kept), every release at least 14 days old with its licence unchanged
 // (THIRD_PARTY_LICENSES.md 2.1.23). Jackson moves as one family (annotations has no patch level since 2.20).
+// OpenSSF Scorecard's osv-scanner pass (code-scanning alert 92) then reported the medium ones the gate
+// lists below it: the lint tool's httpclient 4.5.6, commons-lang3 3.16.0 and bcpkix 1.80.2, and the Kotlin
+// plugin's Swift export tooling's opentelemetry-api 1.41.0 (swiftExportClasspathResolvable). Each is raised
+// the same way (docs/tdd/android-lockfile-vulnerabilities.tdd.md, THIRD_PARTY_LICENSES.md 2.1.23); Bouncy
+// Castle and OpenTelemetry move as families, as the root buildscript's Bouncy Castle does.
 val toolingFloors: Map<String, String> = mapOf(
     "org.bouncycastle:bcprov-jdk18on" to "1.85", // the fixed release the test classpaths already use
+    "org.bouncycastle:bcpkix-jdk18on" to "1.85",
+    "org.bouncycastle:bcutil-jdk18on" to "1.85",
+    "org.apache.httpcomponents:httpclient" to "4.5.14",
+    "org.apache.commons:commons-lang3" to "3.18.0",
+    "io.opentelemetry:opentelemetry-api" to "1.67.0",
+    "io.opentelemetry:opentelemetry-context" to "1.67.0",
     "com.google.guava:guava" to "33.7.2",
     "org.freemarker:freemarker" to "2.3.35",
     "org.jsoup:jsoup" to "1.23.2",

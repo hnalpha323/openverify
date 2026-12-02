@@ -90,6 +90,18 @@ AssertionError: expected 3447.6046 to be less than 250
       Tests  1 failed | 19 passed (20)
 ```
 
+At 100,000 characters (the size of the bounded-time properties in PR #39, which measured 12.7 s
+for `clean()` and 14 s for the base URL there), a one-off script on this workstation
+(`node --experimental-transform-types --conditions=@openverify/source --import ./scripts/register-ts.mjs bench.mts`
+from `packages/docs-tools`) gave:
+
+```text
+new clean() 100k <: 0 ms
+new buildFlowUrl 100k /: 1 ms
+old /<+$/ 100k: 8821 ms
+old //+$/ 100k: 8801 ms
+```
+
 #86 is a refactor, so its test pins the current behaviour first and passed before the change
 (`vitest run src/release/notes.test.ts -t operator`: `Tests  1 passed | 15 skipped (16)`): a
 reported row whose contract starts with `C272` or names an owner decision is listed for the

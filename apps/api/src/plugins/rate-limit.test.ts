@@ -3,6 +3,7 @@ import fp from 'fastify-plugin';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RateLimitPolicy } from '@openverify/contracts';
 import { UnauthorizedError } from '../errors.js';
+import type { AuthenticatedOperator } from '../operator-auth/index.js';
 import type { RateLimiter, RateLimitRule } from '../ports.js';
 import { registerProblemDetails } from '../problem-details.js';
 import {
@@ -36,6 +37,9 @@ const USER = userPrincipal({
   userSessionId: 'uss_01M5CJXHG0RVK7X4H9941FSM5K',
 });
 
+/** The console session `USER_TOKEN` names on the dashboard API, as `operator.sessionId`. */
+const CONSOLE_SESSION_ID = USER.userSessionId;
+
 const apps: FastifyInstance[] = [];
 
 afterEach(async () => {
@@ -46,6 +50,7 @@ interface Built {
   app: FastifyInstance;
   handler: ReturnType<typeof vi.fn>;
   flowAuth: ReturnType<typeof vi.fn>;
+  consoleAuth: ReturnType<typeof vi.fn>;
   logs: Record<string, unknown>[];
 }
 
@@ -79,6 +84,33 @@ function build(limiter: RateLimiter, rules = rateLimitRules()): Built {
   });
   app.get('/health', { config: { public: true } }, () => ({ status: 'ok' }));
   app.get('/api/v1/dashboard/me', { config: { public: true } }, () => ({ me: true }));
+
+  // The console API authenticates its own `ovu_` sessions in its scope, as routes/dashboard does:
+  // every route is public to principal auth, a sign-in route stays open, the rest set the operator.
+  const consoleAuth = vi.fn();
+  void app.register(
+    async (dashboard) => {
+      dashboard.addHook('onRoute', (route) => {
+        route.config = { ...route.config, public: true, auth: 'user-session' };
+      });
+      dashboard.decorateRequest('operator', null);
+      dashboard.post('/sessions', () => ({ signedIn: true }));
+      await dashboard.register((authenticated, _options, registered) => {
+        authenticated.addHook('onRequest', async (request) => {
+          consoleAuth();
+          await Promise.resolve();
+          if (request.headers.authorization !== `Bearer ${USER_TOKEN}`) {
+            throw new UnauthorizedError('The dashboard session is not valid or has expired.');
+          }
+          request.operator = { sessionId: CONSOLE_SESSION_ID } as AuthenticatedOperator;
+        });
+        authenticated.get('/inquiries', handler);
+        authenticated.post('/inquiries/:id/notes', handler);
+        registered();
+      });
+    },
+    { prefix: '/api/v1/dashboard' },
+  );
 
   // The flow API authenticates its own session tokens in its scope, as routes/flow does.
   const flowAuth = vi.fn((authorization: string | undefined) => {
@@ -120,7 +152,7 @@ function build(limiter: RateLimiter, rules = rateLimitRules()): Built {
     },
     { prefix: '/api/v1/flow' },
   );
-  return { app, handler, flowAuth, logs };
+  return { app, handler, flowAuth, consoleAuth, logs };
 }
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
@@ -299,18 +331,113 @@ describe('server API rate limiting (C12)', () => {
     );
   });
 
-  it('limits neither unauthenticated requests nor public and dashboard routes', async () => {
+  it('limits neither unauthenticated requests nor public routes, the console sign-in included', async () => {
     const limiter = createAllowAllRateLimiter();
     const { app } = build(limiter);
 
     const unauthenticated = await app.inject({ url: '/api/v1/things' });
     const health = await app.inject({ url: '/health' });
     const dashboard = await app.inject({ url: '/api/v1/dashboard/me' });
+    const signIn = await app.inject({ method: 'POST', url: '/api/v1/dashboard/sessions' });
 
     expect(unauthenticated.statusCode).toBe(401);
     expect(health.headers['ratelimit-limit']).toBeUndefined();
     expect(dashboard.headers['ratelimit-limit']).toBeUndefined();
+    expect(signIn.statusCode).toBe(200);
+    expect(signIn.headers['ratelimit-limit']).toBeUndefined();
     expect(limiter.calls).toEqual([]);
+  });
+});
+
+describe('console API rate limiting (C12)', () => {
+  it('counts a signed-in console request against the api policy of its session', async () => {
+    const limiter = createAllowAllRateLimiter();
+    const { app, handler } = build(limiter);
+
+    const response = await app.inject({
+      url: '/api/v1/dashboard/inquiries',
+      headers: bearer(USER_TOKEN),
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(limiter.calls).toEqual([{ key: CONSOLE_SESSION_ID, policy: API_RULE }]);
+    expect(response.headers).toMatchObject({
+      'ratelimit-limit': '300',
+      'ratelimit-remaining': '299',
+      'ratelimit-reset': '60',
+    });
+  });
+
+  it('shares one bucket between the console and the server API for a session', async () => {
+    const limiter = createAllowAllRateLimiter();
+    const { app } = build(limiter);
+
+    await app.inject({ url: '/api/v1/things', headers: bearer(USER_TOKEN) });
+    const response = await app.inject({
+      url: '/api/v1/dashboard/inquiries',
+      headers: bearer(USER_TOKEN),
+    });
+
+    expect(limiter.calls.map(({ key }) => key)).toEqual([CONSOLE_SESSION_ID, CONSOLE_SESSION_ID]);
+    expect(response.headers['ratelimit-remaining']).toBe('298');
+  });
+
+  it('applies the configured api limit to the console', async () => {
+    const { app } = build(createAllowAllRateLimiter(), rateLimitRules({ api: 7 }));
+
+    const response = await app.inject({
+      url: '/api/v1/dashboard/inquiries',
+      headers: bearer(USER_TOKEN),
+    });
+
+    expect(response.headers['ratelimit-limit']).toBe('7');
+  });
+
+  it('answers 429 with Retry-After before the body is read or the handler runs', async () => {
+    const { app, handler } = build(createDenyRateLimiter(20));
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/dashboard/inquiries/inq_1/notes',
+      headers: { ...bearer(USER_TOKEN), 'content-type': 'application/json' },
+      payload: '{"not json',
+    });
+
+    expect(response.statusCode).toBe(429);
+    expect(response.headers['content-type']).toBe(PROBLEM_JSON);
+    expect(response.headers).toMatchObject({ 'retry-after': '20', 'ratelimit-remaining': '0' });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('does not count a request whose console session is refused', async () => {
+    const limiter = createAllowAllRateLimiter();
+    const { app, consoleAuth } = build(limiter);
+
+    const response = await app.inject({
+      url: '/api/v1/dashboard/inquiries',
+      headers: bearer('ovu_wrong'),
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(consoleAuth).toHaveBeenCalledOnce();
+    expect(limiter.calls).toEqual([]);
+  });
+
+  it('fails open on the console API too', async () => {
+    const { app, handler, logs } = build({
+      consume: () => Promise.reject(new Error('Valkey is unavailable')),
+    });
+
+    const response = await app.inject({
+      url: '/api/v1/dashboard/inquiries',
+      headers: bearer(USER_TOKEN),
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(response.headers['ratelimit-limit']).toBeUndefined();
+    expect(logs).toContainEqual(expect.objectContaining({ level: 50, policy: 'api' }));
   });
 });
 

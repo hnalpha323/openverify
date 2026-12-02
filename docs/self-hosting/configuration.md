@@ -91,7 +91,7 @@ How to read the tables:
 | `OPENVERIFY_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON` | The service account key that decodes Play Integrity tokens, as JSON; its _FILE form is the usual way to mount it (C211.4, orchestrator decision 8). | unset | yes | `OPENVERIFY_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON_FILE` | worker |
 | `OPENVERIFY_POSTGRES_CA_FILE` | Absolute path of the CA that signs Postgres' certificate, for sslmode=verify-full (C249.1). | unset | no | none | api, worker, migrate |
 | `OPENVERIFY_QUEUE_IN_FLIGHT_CAP_MAX` | The install ceiling of every per-environment queue cap (C251.2; 1-1,000; provisional). | `50` | no | none | api, worker |
-| `OPENVERIFY_RATE_LIMIT_API_PER_MINUTE` | The api rate policy: requests per minute per API key or user session (C12). | `300` | no | none | api |
+| `OPENVERIFY_RATE_LIMIT_API_PER_MINUTE` | The api rate policy: requests per minute per API key or user session, one bucket across the server and console APIs (C12). | `300` | no | none | api |
 | `OPENVERIFY_RATE_LIMIT_REPORTS_PER_MINUTE` | The reports rate policy: report creations per minute per environment (C72.5). | unset | no | none | api |
 | `OPENVERIFY_REDIS_CA_FILE` | Absolute path of the CA that signs Valkey's certificate, for rediss:// (C249.1). | unset | no | none | api, worker, migrate |
 | `OPENVERIFY_REPORTS_MAX_MEDIA_RUNS_PER_DAY` | The most adverse media runs one environment may make a day (C72.5). | unset | no | none | api, worker, dashboard |

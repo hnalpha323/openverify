@@ -607,7 +607,8 @@ export const CONFIG_REGISTRY: readonly ConfigVariable[] = [
   },
   {
     name: 'OPENVERIFY_RATE_LIMIT_API_PER_MINUTE',
-    description: 'The api rate policy: requests per minute per API key or user session (C12).',
+    description:
+      'The api rate policy: requests per minute per API key or user session, one bucket across the server and console APIs (C12).',
     default: '300',
     secret: false,
     fileForm: false,

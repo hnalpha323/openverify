@@ -1,10 +1,11 @@
 /**
- * C12 rate limits on the server and flow APIs, enforced with the injected `RateLimiter`
+ * C12 rate limits on the server, console and flow APIs, enforced with the injected `RateLimiter`
  * (GCRA in Valkey, `rate-limit/index.ts`).
  *
  * | Policy | Key | Where |
  * |---|---|---|
  * | `api` | the API key, or the dashboard user session | every server API request, after authentication |
+ * | `api` | the console session, in one bucket with its server API requests | every signed-in console API request, after the console scope authenticated it, before its body is read |
  * | `flow-ip` | the client address | every flow API request (CORS preflights excepted), before the session token is looked up |
  * | `flow-session` | the flow session | every authenticated flow API request, before its body is read |
  * | `one-time-link-redeem` | the client address | `POST /api/v1/flow/one-time-links/redeem`, before anything else |
@@ -208,8 +209,13 @@ const rateLimitPlugin: FastifyPluginCallback<RateLimitPluginOptions> = (app, opt
     }
   });
 
-  // After the flow scope authenticated the session token (its `onRequest`), before the body.
+  // After the flow and console scopes authenticated their tokens (their `onRequest`), before the body.
   app.addHook('preParsing', async (request, _reply, payload) => {
+    // Only the console scope decorates `operator`; it is null on its sign-in routes.
+    const operator: { sessionId: string } | null | undefined = request.operator;
+    if (operator) {
+      await enforce(request, rules.api, operator.sessionId);
+    }
     // Only the flow scope decorates `flowSession`; it is null on its public routes.
     const session: { id: string; inquiryId: string } | null | undefined = request.flowSession;
     if (isFlowRoute(request) && session) {
@@ -249,9 +255,10 @@ const rateLimitPlugin: FastifyPluginCallback<RateLimitPluginOptions> = (app, opt
 };
 
 /**
- * C12 rate limiting for the server API (`api`) and the flow API (`flow-ip`, `flow-session`,
- * `one-time-link-redeem`). Register it after principal auth, so the server API hook sees the
- * principal.
+ * C12 rate limiting for the server and console APIs (`api`) and the flow API (`flow-ip`,
+ * `flow-session`, `one-time-link-redeem`). Register it after principal auth, so the server API
+ * hook sees the principal. The console's sign-in routes are not counted here: the C4 login limiter
+ * throttles them per address and per email.
  */
 export default fp(rateLimitPlugin, { name: 'openverify-rate-limit', fastify: '5.x' });
 

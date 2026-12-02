@@ -96,7 +96,7 @@ The first lint run flagged two test-only lines (`no-misused-spread` on the mocke
 | 15 | missing-rate-limiting | `container.ts:593` | Dismissed, false positive: an `onReady` startup hook, not a request handler |
 | 16 | missing-rate-limiting | `plugins/principal-auth.ts:264` | Dismissed, won't fix: authenticated requests are counted by the C12 `api` policy in the next `onRequest` hook (`plugins/rate-limit.ts`, registered after `principalAuth` in `app.ts`); a bad token fails after one hash lookup, and keys and sessions carry 256 random bits |
 | 17 | missing-rate-limiting | `plugins/rate-limit.test.ts:100` | Dismissed, used in tests |
-| 18 | missing-rate-limiting | `routes/dashboard/admin.ts:110` | Dismissed, won't fix: the `authenticateOperator` hook; dashboard routes are deliberately outside the `api` policy (`rate-limit.test.ts`, "limits neither … dashboard routes") and need a 256-bit session token |
+| 18 | missing-rate-limiting | `routes/dashboard/admin.ts:110` | Dismissed, won't fix: the `authenticateOperator` hook; dashboard routes need a 256-bit session token, and since 2026-12-02 each signed-in console request is counted under the `api` policy per session ([console-session-rate-limit.tdd.md](console-session-rate-limit.tdd.md)), in a plugin hook CodeQL does not model |
 | 19 | missing-rate-limiting | `routes/dashboard/index.ts:85` | Dismissed, won't fix: same as 18 |
 | 20 | missing-rate-limiting | `routes/dashboard/mfa-factors.ts:236` | Dismissed, won't fix: WebAuthn registration options for the signed-in operator's own account, behind a session |
 | 21 | missing-rate-limiting | `routes/dashboard/mfa-factors.ts:262` | Dismissed, won't fix: WebAuthn registration verify, behind a session, bound to a single-use challenge |

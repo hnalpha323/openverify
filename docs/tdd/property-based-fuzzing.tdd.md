@@ -158,6 +158,17 @@ Counterexample: [40000]
 Caused by: AssertionError: expected 1234 to be less than 250
 ```
 
+**GREEN (2026-12-02).** Both fixes landed in pull request #38 (`docs/tdd/codeql-packages-alerts.tdd.md`), and the `.skip` is removed from both properties:
+
+```text
+$ pnpm --filter @openverify/contracts exec vitest run src/flow-url.property.test.ts --coverage.enabled=false
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+$ pnpm --filter @openverify/checks exec vitest run src/country-codes-dates.property.test.ts --coverage.enabled=false
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+```
+
 MRZ parsing calls `clean` only on fields of at most 3 characters, and the PDF417 payload is a few kilobytes at most. The cost shows only where a long string reaches `normalizeCountryCode` or the base URL directly.
 
 ## Checks run

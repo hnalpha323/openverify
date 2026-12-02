@@ -181,12 +181,9 @@ describe('the flow link builders (C2, C10, property-based)', () => {
     );
   });
 
-  // Deferred, not a regression of this change: `buildFlowUrl` strips trailing slashes with
-  // `/\/+$/`, which is quadratic on a long run of slashes before another character (CodeQL's
-  // polynomial-redos alert; 100,000 slashes took 14 s here). The fix lands with the CodeQL alert
-  // fixes on packages/contracts/src/flow-url.ts (docs/tdd/property-based-fuzzing.tdd.md); remove
-  // `.skip` once it has.
-  it.skip('builds a link in bounded time whatever runs of slashes the base URL holds', () => {
+  // Linear since the CodeQL fix (alerts 7 and 8, docs/tdd/codeql-packages-alerts.tdd.md); the old
+  // `/\/+$/` took 14 s on 100,000 slashes (docs/tdd/property-based-fuzzing.tdd.md).
+  it('builds a link in bounded time whatever runs of slashes the base URL holds', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 40_000, max: 60_000 }),

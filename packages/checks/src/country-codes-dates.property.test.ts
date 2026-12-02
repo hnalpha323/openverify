@@ -80,12 +80,9 @@ describe('country codes (C33, property-based)', () => {
     );
   });
 
-  // Deferred, not a regression of this change: `clean` strips trailing fillers with `/<+$/`, which is
-  // quadratic on a long run of fillers before another character (CodeQL's polynomial-redos alert;
-  // 100,000 took 12.7 s here). The fix lands with the CodeQL alert fixes on
-  // packages/checks/src/country-codes.ts (docs/tdd/property-based-fuzzing.tdd.md); remove `.skip`
-  // once it has.
-  it.skip('normalize a code in bounded time whatever runs of fillers it holds', () => {
+  // Linear since the CodeQL fix (alert 5, docs/tdd/codeql-packages-alerts.tdd.md); the old `/<+$/`
+  // took 12.7 s on 100,000 fillers (docs/tdd/property-based-fuzzing.tdd.md).
+  it('normalize a code in bounded time whatever runs of fillers it holds', () => {
     fc.assert(
       fc.property(fc.integer({ min: 40_000, max: 60_000 }), (fillers) => {
         const before = process.cpuUsage();

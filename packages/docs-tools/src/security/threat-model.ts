@@ -168,7 +168,7 @@ export function parseThreatModel(text: string): ThreatModel {
 
 const BACKTICKED = /`([^`]+)`/g;
 /** A repository-relative path: no space, a `/` inside, not a route (`/…`) or a scope (`a:b`). */
-const PATH_LIKE = /^[A-Za-z0-9._@-][^\s:]*\/[^\s:]*$/;
+const PATH_LIKE = /^[A-Za-z0-9._@-][^\s:/]*\/[^\s:]*$/; // up to the first `/`: linear, not quadratic
 /** A file's extension, so an event (`connect/share-token.created`) is never read as a path. */
 const FILE_NAME =
   /(?:\.(?:api|cjs|csv|gradle|js|json|kt|kts|lockfile|md|mjs|pro|properties|py|sh|sql|toml|ts|tsx|txt|xml|ya?ml)|^Dockerfile|\.Dockerfile|^pre-commit)$/;

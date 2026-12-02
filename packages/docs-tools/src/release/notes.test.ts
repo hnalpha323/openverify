@@ -139,6 +139,45 @@ describe('the rendered notes', () => {
   const inputs = readNotesInputs(repo);
   const text = inputs === null ? '' : renderNotes(inputs);
 
+  it('lists for the operator a reported row of a C272 contract or an owner decision, and no other', () => {
+    expect(inputs).not.toBeNull();
+    if (inputs === null) {
+      return;
+    }
+    const row = (id: string, contract: string) => ({
+      id,
+      title: id,
+      contract,
+      budget: null,
+      verdict: 'reported',
+      median: null,
+      unit: null,
+      gap: null,
+      configuration: 'synthetic',
+    });
+    const rendered = renderNotes({
+      ...inputs,
+      summaries: [
+        {
+          report: 'docs/calibration/synthetic.md',
+          workflow: '11D',
+          head: null,
+          machine: null,
+          rows: [
+            row('starts-c272', 'C272.3'),
+            row('owner', 'C269, owner decision 2026-11-01'),
+            row('names-c272-later', 'C269, C272.3'),
+          ],
+        },
+      ],
+    });
+    const group =
+      rendered.split('Settings and figures for the operator:')[1]?.split('\n\n')[1] ?? '';
+    expect(group).toContain('`starts-c272`');
+    expect(group).toContain('`owner`');
+    expect(group).not.toContain('`names-c272-later`');
+  });
+
   it('holds every required disclosure', () => {
     expect(inputs).not.toBeNull();
     const disclosures = inputs === null ? [] : requiredDisclosures(inputs);

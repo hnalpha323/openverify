@@ -150,7 +150,7 @@ The RED of both, with the `.skip` removed:
 ```text
      × builds a link in bounded time whatever runs of slashes the base URL holds 9672ms
 { seed: 20261201, path: "0:0:0:0:0:0:0", endOnFailure: true }
-Counterexample: [40000,"inq_00000000000000000000000000","ovs_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]
+Counterexample: [40000,"inq_00000000000000000000000000","ovs_A…A" (43 × A)]
 Caused by: AssertionError: expected 1109 to be less than 250
      × normalize a code in bounded time whatever runs of fillers it holds 3781ms
 { seed: 20261201, path: "0:0", endOnFailure: true }

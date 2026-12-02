@@ -59,11 +59,15 @@ function screening(statuses: readonly string[]): SQL {
       )}))`;
 }
 
-const LIST_MATCH_CONDITIONS: Readonly<Record<string, () => SQL>> = {
-  matched: () => openMatch(),
-  'not-matched': () => sql`(${screening(['completed'])} and not ${openMatch()})`,
-  unscreened: () => sql`(${screening(['pending', 'partial', 'errored'])} and not ${openMatch()})`,
-};
+/** A map, not an object, so a value naming an inherited member (`constructor`) finds nothing. */
+const LIST_MATCH_CONDITIONS: ReadonlyMap<string, () => SQL> = new Map([
+  ['matched', () => openMatch()],
+  ['not-matched', () => sql`(${screening(['completed'])} and not ${openMatch()})`],
+  [
+    'unscreened',
+    () => sql`(${screening(['pending', 'partial', 'errored'])} and not ${openMatch()})`,
+  ],
+]);
 
 /** A check of `name` with `status` on one of the inquiry's verifications. */
 function checkOutcome(name: string, status: string): SQL {
@@ -101,7 +105,7 @@ export function inquiryListFilters(
   }
   const listMatch = query['filter[list-match]'];
   if (listMatch !== undefined) {
-    const condition = LIST_MATCH_CONDITIONS[listMatch];
+    const condition = LIST_MATCH_CONDITIONS.get(listMatch);
     if (condition !== undefined) {
       where.push(condition());
     }

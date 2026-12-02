@@ -71,7 +71,15 @@ const LOCATION: Readonly<Record<FieldsWriteKind, string>> = {
   'copy-extractions': 'action',
 };
 
-const TAG = /<[^>]*>/gu;
+/** One tag: from a `<` to the next `>`, with no `<` between, so a scan never restarts a long run. */
+const TAG = /<[^<>]*>/gu;
+
+/**
+ * `strip-html` (C149.5): the value without its tags, then without any `<` left over (an unclosed
+ * tag, or one nested in another), so the result can open no element (CodeQL
+ * js/incomplete-multi-character-sanitization). Linear in the value's length.
+ */
+const withoutTags = (value: string): string => value.replaceAll(TAG, '').replaceAll('<', '');
 
 const isSet = (value: unknown) => value !== undefined && value !== null && value !== '';
 
@@ -114,10 +122,10 @@ function tooLong(field: TemplateField, value: unknown): boolean {
 
 function stripped(field: TemplateField, value: unknown): unknown {
   if (field['strip-html'] !== true) return value;
-  if (typeof value === 'string') return value.replaceAll(TAG, '');
+  if (typeof value === 'string') return withoutTags(value);
   if (!Array.isArray(value)) return value;
   const items: unknown[] = value;
-  return items.map((item) => (typeof item === 'string' ? item.replaceAll(TAG, '') : item));
+  return items.map((item) => (typeof item === 'string' ? withoutTags(item) : item));
 }
 
 /**

@@ -155,6 +155,23 @@ describe('the other write paths (C149.3, C149.5)', () => {
     });
   });
 
+  it('leaves no `<` to open a tag, even from an unclosed or nested one (CodeQL alerts 43, 44)', async () => {
+    const write = (bio: unknown) =>
+      validateInquiryFieldsWrite(api.database.db, {
+        kind: 'screen',
+        environmentId: api.environmentId,
+        versionId,
+        fields: { bio },
+      });
+    expect(await write('maps <script src=x')).toEqual({ bio: 'maps script src=x' });
+    expect(await write('<<script>script>alert(1)<')).toEqual({ bio: 'script>alert(1)' });
+    expect(await write('a < b')).toEqual({ bio: 'a  b' });
+    expect(await write('<scr<script>ipt>')).toEqual({ bio: 'script>' });
+    const started = performance.now();
+    expect(await write('<'.repeat(50_000))).toEqual({ bio: '' });
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it('keeps an untyped record for a version without field-schemas, under the size cap', async () => {
     const otherTemplate = await createTemplate(api, api.token);
     const response = await create({ name_first: 'Alex' });

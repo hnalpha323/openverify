@@ -137,13 +137,18 @@ function ipv4Value(address: string): bigint {
   return address.split('.').reduce((value, octet) => (value << 8n) | BigInt(Number(octet)), 0n);
 }
 
-/** An IPv6 address (validated by the body schema) as a 128-bit number. */
+/**
+ * An IPv6 address (validated by the body schema) as a 128-bit number. An embedded IPv4 tail
+ * (`::ffff:192.0.2.1`) is the text after the last colon; it is found without a regular expression,
+ * so the read stays linear in the address's length.
+ */
 function ipv6Value(address: string): bigint {
   let text = address;
-  const embedded = /(\d+\.\d+\.\d+\.\d+)$/.exec(text);
-  if (embedded?.[1] !== undefined) {
-    const v4 = ipv4Value(embedded[1]);
-    text = `${text.slice(0, -embedded[1].length)}${(v4 >> 16n).toString(16)}:${(v4 & 0xffffn).toString(16)}`;
+  const groupStart = text.lastIndexOf(':') + 1;
+  const lastGroup = text.slice(groupStart);
+  if (lastGroup.includes('.')) {
+    const v4 = ipv4Value(lastGroup);
+    text = `${text.slice(0, groupStart)}${(v4 >> 16n).toString(16)}:${(v4 & 0xffffn).toString(16)}`;
   }
   const [head = '', tail] = text.split('::');
   const groups = (part: string) => (part === '' ? [] : part.split(':'));

@@ -33,7 +33,7 @@
  * Owner: `api-network` (Workflow 7A Stage 3).
  */
 import { createHash } from 'node:crypto';
-import { open, stat } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -178,16 +178,23 @@ const NETWORK_LOCKS: SourceLocks<NetworkSourceState> = {
 const sha256Of = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 /** An import file, read whole into one buffer of its size, under the compressed cap. */
-async function readImport(path: string, cap: number): Promise<Buffer> {
-  const { size } = await stat(path);
-  if (size > cap) {
-    throw new NetworkRefusal('refused_size', 'the file is over the source’s byte cap');
-  }
+export async function readImport(path: string, cap: number): Promise<Buffer> {
+  // Sized and read through one handle (CodeQL js/file-system-race): the file checked is the file
+  // read, and the answer holds only the bytes read, should the file shrink while it is read.
   const handle = await open(path, 'r');
   try {
-    const buffer = Buffer.allocUnsafe(size);
-    await handle.read(buffer, 0, size, 0);
-    return buffer;
+    const { size } = await handle.stat();
+    if (size > cap) {
+      throw new NetworkRefusal('refused_size', 'the file is over the source’s byte cap');
+    }
+    const buffer = Buffer.alloc(size);
+    let filled = 0;
+    while (filled < size) {
+      const { bytesRead } = await handle.read(buffer, filled, size - filled, filled);
+      if (bytesRead === 0) break;
+      filled += bytesRead;
+    }
+    return buffer.subarray(0, filled);
   } finally {
     await handle.close();
   }

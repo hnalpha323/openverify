@@ -15,7 +15,7 @@
  * document value. The flow's completion in the browser is a hint; the server decides.
  */
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import {
@@ -89,6 +89,29 @@ const BASE_HEADERS = {
 function sendJson(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { ...BASE_HEADERS, 'content-type': 'application/json' });
   response.end(JSON.stringify(body));
+}
+
+/**
+ * The regular file at `relative` under the build, with its real path; undefined when it is
+ * missing, not a regular file, or resolves (links followed) outside the build's real path. The
+ * file is checked and read through one descriptor, so a file replaced or removed after its check
+ * is never read by name, and a removal answers 404 rather than throwing.
+ */
+function staticFile(root: string, relative: string): { real: string; body: Buffer } | undefined {
+  try {
+    const real = realpathSync(normalize(join(root, relative)));
+    if (!real.startsWith(`${realpathSync(root)}${sep}`)) {
+      return undefined;
+    }
+    const descriptor = openSync(real, 'r');
+    try {
+      return fstatSync(descriptor).isFile() ? { real, body: readFileSync(descriptor) } : undefined;
+    } finally {
+      closeSync(descriptor);
+    }
+  } catch {
+    return undefined;
+  }
 }
 
 /** The member at `path` of a parsed JSON value, if every step is an object. */
@@ -232,20 +255,18 @@ export function createDemoHandler(options: DemoServerOptions): DemoHandler {
     } catch {
       relative = '';
     }
-    // The real path, links resolved, must stay inside the build's real path.
-    const file = normalize(join(config.staticDir, relative));
-    const real = existsSync(file) ? realpathSync(file) : '';
-    const inside = real.startsWith(`${realpathSync(config.staticDir)}${sep}`);
-    if (relative === '' || !inside || !statSync(real).isFile()) {
+    const found = relative === '' ? undefined : staticFile(config.staticDir, relative);
+    if (found === undefined) {
       sendJson(response, 404, { error: 'not_found' });
       return;
     }
+    const { real, body } = found;
     const type = CONTENT_TYPES[extname(real)] ?? 'application/octet-stream';
     response.writeHead(200, {
       ...(type.startsWith('text/html') ? pageHeaders : BASE_HEADERS),
       'content-type': type,
     });
-    response.end(request.method === 'HEAD' ? undefined : readFileSync(real));
+    response.end(request.method === 'HEAD' ? undefined : body);
   };
 
   return (request, response) => {

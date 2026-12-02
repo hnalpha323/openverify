@@ -45,6 +45,15 @@ export class DemoConfigError extends Error {
 const TEMPLATE_ID = /^itmpl_[0-9A-HJKMNP-TV-Z]{26}$/;
 const LISTEN = /^([^:\s]+):(\d{1,5})$/;
 
+/** `value` without its trailing slashes, in linear time (a `/\/+$/` replace is quadratic). */
+function withoutTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
 export function readDemoConfig(
   env: Readonly<Record<string, string | undefined>>,
   defaultStaticDir: string,
@@ -62,7 +71,7 @@ export function readDemoConfig(
       problems.push(`${name} must be an http or https URL`);
       return '';
     }
-    return value.replace(/\/+$/, '');
+    return withoutTrailingSlashes(value);
   };
   const secret = (name: string): string => {
     const value = env[name] ?? '';

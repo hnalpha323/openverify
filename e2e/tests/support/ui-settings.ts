@@ -90,7 +90,7 @@ export async function expectScriptsCarryNonce(
   nonce: string,
 ): Promise<void> {
   const html = (await response?.text()) ?? '';
-  const scripts = html.match(/<script\b[^>]*>/gu) ?? [];
+  const scripts = html.match(/<script\b[^>]*>/giu) ?? [];
   expect(scripts.length).toBeGreaterThan(0);
   expect(scripts.filter((tag) => !tag.includes(` nonce="${nonce}"`))).toEqual([]);
 }

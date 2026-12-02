@@ -17,7 +17,7 @@
  */
 import { spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { E2E_COMPOSE_PROJECT, parseEnvFile } from '../src/env.js';
@@ -125,14 +125,17 @@ async function hold(): Promise<void> {
 
 /** Removes the compose project of a stack whose holder is gone (its env file names the ports). */
 async function removeOrphanedProject(): Promise<void> {
-  const exists = await access(ENV_FILE).then(
-    () => true,
-    () => false,
-  );
-  if (!exists) {
+  // Read rather than check first: a missing file means there is no project to remove.
+  const text = await readFile(ENV_FILE, 'utf8').catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return undefined;
+    }
+    throw error;
+  });
+  if (text === undefined) {
     return;
   }
-  const env = parseEnvFile(await readFile(ENV_FILE, 'utf8'));
+  const env = parseEnvFile(text);
   await runCommand(
     'docker',
     [

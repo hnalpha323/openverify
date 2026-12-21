@@ -33,7 +33,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.4.6",
     "@openverify/config": "workspace:*",
-    "@testcontainers/postgresql": "12.2.1",
+    "@testcontainers/postgresql": "12.2.2",
     "@types/node": "catalog:",
     "@types/pg": "8.23.1",
     "@vitest/coverage-v8": "catalog:",

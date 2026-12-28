@@ -20,7 +20,7 @@
     "@openverify/ui": "workspace:*",
     "@dagrejs/dagre": "catalog:",
     "@panzoom/panzoom": "catalog:",
-    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/browser": "14.2.0",
     "@xyflow/react": "catalog:",
     "cytoscape": "catalog:",
     "cytoscape-fcose": "catalog:",
